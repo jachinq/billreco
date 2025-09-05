@@ -1,0 +1,174 @@
+<template>
+  <div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+    <div class="max-w-md w-full space-y-8">
+      <!-- 头部 -->
+      <div class="text-center">
+        <div class="mx-auto h-16 w-16 bg-blue-600 rounded-xl flex items-center justify-center">
+          <span class="text-white font-bold text-2xl">B</span>
+        </div>
+        <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
+          登录你的账户
+        </h2>
+        <p class="mt-2 text-sm text-gray-600">
+          还没有账户？
+          <router-link to="/register" class="font-medium text-blue-600 hover:text-blue-500">
+            立即注册
+          </router-link>
+        </p>
+      </div>
+
+      <!-- 登录表单 -->
+      <form class="mt-8 space-y-6" @submit.prevent="handleLogin">
+        <div class="space-y-4">
+          <BaseInput
+            v-model="form.username"
+            type="text"
+            label="用户名"
+            placeholder="请输入用户名"
+            required
+            :error="errors.username"
+          />
+
+          <BaseInput
+            v-model="form.password"
+            type="password"
+            label="密码"
+            placeholder="请输入密码"
+            required
+            :error="errors.password"
+          />
+        </div>
+
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <input
+              id="remember-me"
+              v-model="rememberMe"
+              type="checkbox"
+              class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+            />
+            <label for="remember-me" class="ml-2 block text-sm text-gray-900">
+              记住我
+            </label>
+          </div>
+
+          <div class="text-sm">
+            <a href="#" class="font-medium text-blue-600 hover:text-blue-500">
+              忘记密码？
+            </a>
+          </div>
+        </div>
+
+        <BaseButton
+          type="primary"
+          block
+          :loading="loading"
+          html-type="submit"
+        >
+          登录
+        </BaseButton>
+
+        <!-- 错误提示 -->
+        <div v-if="errorMessage" class="text-red-600 text-sm text-center">
+          {{ errorMessage }}
+        </div>
+      </form>
+
+      <!-- 演示账户 -->
+      <div class="mt-6 p-4 bg-blue-50 rounded-lg">
+        <h3 class="text-sm font-medium text-blue-900 mb-2">演示账户</h3>
+        <div class="text-xs text-blue-700 space-y-1">
+          <p>用户名: demo</p>
+          <p>密码: demo123</p>
+        </div>
+        <button
+          type="button"
+          class="mt-2 text-xs text-blue-600 hover:text-blue-500 underline"
+          @click="fillDemoAccount"
+        >
+          使用演示账户
+        </button>
+      </div>
+    </div>
+  </div>
+</template>
+
+<script setup lang="ts">
+import { reactive, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+import type { LoginForm } from '@/types'
+import BaseInput from '@/components/BaseInput.vue'
+import BaseButton from '@/components/BaseButton.vue'
+
+const router = useRouter()
+const authStore = useAuthStore()
+
+const loading = ref(false)
+const errorMessage = ref('')
+const rememberMe = ref(false)
+
+// 表单数据
+const form = reactive<LoginForm>({
+  username: '',
+  password: ''
+})
+
+// 表单验证错误
+const errors = reactive({
+  username: '',
+  password: ''
+})
+
+// 表单验证
+function validateForm(): boolean {
+  clearErrors()
+  let isValid = true
+
+  if (!form.username.trim()) {
+    errors.username = '请输入用户名'
+    isValid = false
+  }
+
+  if (!form.password.trim()) {
+    errors.password = '请输入密码'
+    isValid = false
+  } else if (form.password.length < 6) {
+    errors.password = '密码长度不能少于6位'
+    isValid = false
+  }
+
+  return isValid
+}
+
+// 清空错误信息
+function clearErrors() {
+  Object.keys(errors).forEach(key => {
+    errors[key as keyof typeof errors] = ''
+  })
+  errorMessage.value = ''
+}
+
+// 处理登录
+async function handleLogin() {
+  if (!validateForm()) return
+
+  loading.value = true
+  try {
+    await authStore.login(form)
+    // 登录成功，跳转到首页
+    router.push('/')
+  } catch (error: any) {
+    console.error('登录失败:', error)
+    errorMessage.value = error.message || '登录失败，请检查用户名和密码'
+  } finally {
+    loading.value = false
+  }
+}
+
+// 填入演示账户信息
+function fillDemoAccount() {
+  form.username = 'demo'
+  form.password = 'demo123'
+}
+</script>

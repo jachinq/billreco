@@ -1,0 +1,164 @@
+import { createRouter, createWebHistory } from 'vue-router'
+import { useAuthStore } from '@/stores/auth'
+
+// 路由组件懒加载
+const LoginView = () => import('@/views/LoginView.vue')
+const RegisterView = () => import('@/views/RegisterView.vue')
+const AppLayout = () => import('@/components/Layout/AppLayout.vue')
+const HomeView = () => import('@/views/HomeView.vue')
+const StatisticsView = () => import('@/views/StatisticsView.vue')
+const AssetsView = () => import('@/views/AssetsView.vue')
+const ProfileView = () => import('@/views/ProfileView.vue')
+const CategoryManageView = () => import('@/views/CategoryManageView.vue')
+
+const routes = [
+  {
+    path: '/login',
+    name: 'Login',
+    component: LoginView,
+    meta: {
+      requiresAuth: false,
+      title: '登录'
+    }
+  },
+  {
+    path: '/register',
+    name: 'Register',
+    component: RegisterView,
+    meta: {
+      requiresAuth: false,
+      title: '注册'
+    }
+  },
+  {
+    path: '/',
+    component: AppLayout,
+    meta: {
+      requiresAuth: true
+    },
+    children: [
+      {
+        path: '',
+        name: 'Home',
+        component: HomeView,
+        meta: {
+          title: '首页'
+        }
+      },
+      {
+        path: '/statistics',
+        name: 'Statistics',
+        component: StatisticsView,
+        meta: {
+          title: '统计分析'
+        }
+      },
+      {
+        path: '/assets',
+        name: 'Assets',
+        component: AssetsView,
+        meta: {
+          title: '资产管理'
+        }
+      },
+      {
+        path: '/profile',
+        name: 'Profile',
+        component: ProfileView,
+        meta: {
+          title: '个人设置'
+        }
+      },
+      {
+        path: '/category-manage',
+        name: 'CategoryManage',
+        component: CategoryManageView,
+        meta: {
+          title: '分类管理'
+        }
+      }
+    ]
+  },
+  {
+    path: '/:pathMatch(.*)*',
+    redirect: '/'
+  }
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+  scrollBehavior(to: any, from: any, savedPosition: any) {
+    if (savedPosition) {
+      return savedPosition
+    } else {
+      return { top: 0 }
+    }
+  }
+})
+
+// 路由守卫
+router.beforeEach(async (to: any, from: any, next: any) => {
+  const authStore = useAuthStore()
+  
+  // 设置页面标题
+  if (to.meta.title) {
+    document.title = `${to.meta.title} - 记账助手`
+  } else {
+    document.title = '记账助手'
+  }
+  
+  // 检查是否需要认证
+  const requiresAuth = to.matched.some((record: any) => record.meta.requiresAuth !== false)
+
+  // 未登录且访问需要认证的路由，重定向到登录页
+  const noAuthPaths = ['/login', '/register']
+  if (noAuthPaths.includes(to.path)) {
+    next()
+    return
+  }
+
+
+  if (requiresAuth) {
+    // 需要认证的路由
+    if (!authStore.isAuthenticated) {
+      // 未登录，重定向到登录页
+      next({
+        path: '/login',
+        query: { redirect: to.fullPath }
+      })
+      return
+    }
+    
+    // 已登录但用户信息为空，尝试获取用户信息
+    if (!authStore.user && authStore.token) {
+      try {
+        await authStore.getCurrentUser()
+      } catch (error) {
+        // 获取用户信息失败，重定向到登录页
+        authStore.logout()
+        next({
+          path: '/login',
+          query: { redirect: to.fullPath }
+        })
+        return
+      }
+    }
+  } else {
+    // 不需要认证的路由
+    if (authStore.isAuthenticated && (to.path === '/login' || to.path === '/register')) {
+      // 已登录用户访问登录/注册页，重定向到首页
+      next('/')
+      return
+    }
+  }
+  
+  next()
+})
+
+// 路由错误处理
+router.onError((error: any) => {
+  console.error('路由错误:', error)
+})
+
+export default router
