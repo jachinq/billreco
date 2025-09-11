@@ -36,7 +36,7 @@
      <div class="flex flex-col">
        <div class="flex items-center justify-between">
          <input class="flex-2" v-model="form.amount" type="number" placeholder="请输入金额" />
-         <BaseButton type="text" size="sm" class="cursor-pointer" @click="showCaculator = !showCaculator">计算器</BaseButton>
+         <BaseButton type="text" size="sm" class="cursor-pointer" html-type="button" @click="showCaculator = !showCaculator">计算器</BaseButton>
        </div>
      </div>
     <span v-if="errors.amount" class="ml-1 text-sm text-red-600">{{ errors.amount }}</span>
@@ -66,6 +66,7 @@
       required 
       :error="errors.date"
       :clearable="false"
+      :enable-time="true"
       placeholder="请选择日期"
     />
 
@@ -311,7 +312,8 @@ const authStore = useAuthStore();
 // 提交表单
 function handleSubmit() {
   if (validateForm()) {
-    emit('submit', { ...form })
+    console.log('submit form', form)
+    // emit('submit', { ...form })
   }
 }
 </script>

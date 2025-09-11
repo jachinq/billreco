@@ -1,5 +1,6 @@
 <template>
   <button
+    :type="htmlType"
     :class="buttonClass"
     :disabled="disabled || loading"
     @click="handleClick"
@@ -15,6 +16,7 @@ import { computed } from 'vue'
 interface Props {
   type?: 'primary' | 'secondary' | 'danger' | 'success' | 'warning' | 'info' | 'text'
   size?: 'sm' | 'md' | 'lg'
+  htmlType?: 'button' | 'submit' | 'reset'
   disabled?: boolean
   loading?: boolean
   block?: boolean
@@ -24,6 +26,7 @@ interface Props {
 const props = withDefaults(defineProps<Props>(), {
   type: 'primary',
   size: 'md',
+  htmlType: 'button',
   disabled: false,
   loading: false,
   block: false,

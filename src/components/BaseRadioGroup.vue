@@ -171,7 +171,7 @@ const labelClass = computed(() => {
 // 处理选择变化
 function handleChange(value: string | number) {
   if (props.disabled) return
-  
+  // console.log('change', value)
   emit('update:modelValue', value)
   emit('change', value)
 }
