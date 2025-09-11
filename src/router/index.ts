@@ -6,12 +6,23 @@ const LoginView = () => import('@/views/LoginView.vue')
 const RegisterView = () => import('@/views/RegisterView.vue')
 const AppLayout = () => import('@/components/Layout/AppLayout.vue')
 const HomeView = () => import('@/views/HomeView.vue')
+const BillListView = () => import('@/views/BillListView.vue')
 const StatisticsView = () => import('@/views/StatisticsView.vue')
 const AssetsView = () => import('@/views/AssetsView.vue')
 const ProfileView = () => import('@/views/ProfileView.vue')
 const CategoryManageView = () => import('@/views/CategoryManageView.vue')
+const ServerView = () => import('@/views/ServerView.vue')
 
 const routes = [
+  {
+    path: '/server',
+    name: 'Server',
+    component: ServerView,
+    meta: {
+      requiresAuth: false,
+      title: '服务器设置'
+    }
+  },
   {
     path: '/login',
     name: 'Login',
@@ -43,6 +54,14 @@ const routes = [
         component: HomeView,
         meta: {
           title: '首页'
+        }
+      },
+      {
+        path: '/bills',
+        name: 'BillList',
+        component: BillListView,
+        meta: {
+          title: '账单查询'
         }
       },
       {
@@ -88,7 +107,7 @@ const routes = [
 const router = createRouter({
   history: createWebHistory(),
   routes,
-  scrollBehavior(to: any, from: any, savedPosition: any) {
+  scrollBehavior(_to: any, _from: any, savedPosition: any) {
     if (savedPosition) {
       return savedPosition
     } else {
@@ -98,7 +117,7 @@ const router = createRouter({
 })
 
 // 路由守卫
-router.beforeEach(async (to: any, from: any, next: any) => {
+router.beforeEach(async (to: any, _from: any, next: any) => {
   const authStore = useAuthStore()
   
   // 设置页面标题
@@ -110,15 +129,6 @@ router.beforeEach(async (to: any, from: any, next: any) => {
   
   // 检查是否需要认证
   const requiresAuth = to.matched.some((record: any) => record.meta.requiresAuth !== false)
-
-  // 未登录且访问需要认证的路由，重定向到登录页
-  const noAuthPaths = ['/login', '/register']
-  if (noAuthPaths.includes(to.path)) {
-    next()
-    return
-  }
-
-
   if (requiresAuth) {
     // 需要认证的路由
     if (!authStore.isAuthenticated) {

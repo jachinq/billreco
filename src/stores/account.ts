@@ -21,10 +21,10 @@ export const useAccountStore = defineStore('account', () => {
   const accountsByType = computed(() => {
     const result: Record<string, Account[]> = {}
     accounts.value.forEach(account => {
-      if (!result[account.type]) {
-        result[account.type] = []
+      if (!result[account.account_type]) {
+        result[account.account_type] = []
       }
-      result[account.type].push(account)
+      result[account.account_type].push(account)
     })
     return result
   })

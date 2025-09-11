@@ -6,121 +6,72 @@
         <h1 class="text-2xl font-bold text-gray-900">统计分析</h1>
         <p class="text-gray-600">查看您的财务数据分析</p>
       </div>
-      
+
       <!-- 时间筛选 -->
       <div class="mt-4 sm:mt-0 flex items-center space-x-4">
-        <BaseSelect
-          v-model="selectedPeriod"
-          :options="periodOptions"
-          size="sm"
-          @change="handlePeriodChange"
-        />
+        <BaseSelect v-model="selectedPeriod" :options="periodOptions" size="sm" @change="handlePeriodChange" />
         <div v-if="selectedPeriod === 'custom'" class="flex items-center space-x-2">
-          <BaseInput
-            v-model="customStartDate"
-            type="date"
-            size="sm"
-            @change="handleCustomDateChange"
-          />
+          <BaseInput v-model="customStartDate" type="date" size="sm" @change="handleCustomDateChange" />
           <span class="text-gray-500">至</span>
-          <BaseInput
-            v-model="customEndDate"
-            type="date"
-            size="sm"
-            @change="handleCustomDateChange"
-          />
+          <BaseInput v-model="customEndDate" type="date" size="sm" @change="handleCustomDateChange" />
         </div>
       </div>
     </div>
 
     <!-- 概览统计卡片 -->
     <div class="grid grid-cols-1 md:grid-cols-4 gap-6">
-      <StatisticsCard
-        title="总支出"
-        :value="overviewStats.totalExpense"
-        type="expense"
-        description="当前周期"
-      />
-      <StatisticsCard
-        title="总收入"
-        :value="overviewStats.totalIncome"
-        type="income"
-        description="当前周期"
-      />
-      <StatisticsCard
-        title="净收入"
-        :value="overviewStats.balance"
-        type="balance"
-        description="收入 - 支出"
-      />
-      <StatisticsCard
-        title="账单数量"
-        :value="overviewStats.billCount"
-        type="neutral"
-        description="当前周期"
-      />
+      <StatisticsCard title="总支出" :value="overviewStats.totalExpense" type="expense" description="当前周期" />
+      <StatisticsCard title="总收入" :value="overviewStats.totalIncome" type="income" description="当前周期" />
+      <StatisticsCard title="净收入" :value="overviewStats.balance" type="balance" description="收入 - 支出" />
+      <StatisticsCard title="账单数量" :value="overviewStats.billCount" type="neutral" description="当前周期" />
     </div>
 
     <!-- 图表分析 -->
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- 月度趋势图 -->
-      <ChartCard
-        title="月度收支趋势"
-        type="line"
-        :data="monthlyTrendData"
-        :options="lineChartOptions"
-      >
+      <ChartCard title="月度收支趋势" type="line" :data="monthlyTrendData" :options="lineChartOptions">
         <template #actions>
-          <BaseButton
-            type="secondary"
-            size="sm"
-            @click="exportMonthlyData"
-          >
+          <BaseButton type="secondary" size="sm" @click="exportMonthlyData">
             导出数据
           </BaseButton>
         </template>
       </ChartCard>
 
       <!-- 支出分类饼图 -->
-      <ChartCard
-        title="支出分类分布"
-        type="doughnut"
-        :data="expenseCategoryData"
-        :options="pieChartOptions"
-      >
+      <ChartCard title="支出分类分布" type="doughnut" :data="expenseCategoryData" :options="pieChartOptions">
         <template #legend>
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <div
-              v-for="(category, _index) in categoryStats.expense"
-              :key="category.categoryId"
-              class="flex items-center space-x-2"
-            >
-              <div
-                class="w-3 h-3 rounded-full"
-                :style="{ backgroundColor: category.color }"
-              ></div>
+            <div v-for="(category, _index) in categoryStats.expense" :key="category.categoryId"
+              class="flex items-center space-x-2">
+              <div class="w-3 h-3 rounded-full" :style="{ backgroundColor: category.color }"></div>
               <span class="truncate">{{ category.categoryName }}</span>
-              <span class="text-gray-500">{{ category.percentage }}%</span>
+              <span class="text-gray-500">{{ category.percentage }}</span>
             </div>
           </div>
         </template>
       </ChartCard>
 
       <!-- 收入分类柱状图 -->
-      <ChartCard
+      <!-- <ChartCard
         title="收入分类对比"
         type="bar"
         :data="incomeCategoryData"
         :options="barChartOptions"
-      />
+      /> -->
+
+      <!-- 近7天趋势图 -->
+      <div class="bg-white rounded-lg shadow-sm border border-gray-200">
+        <div class="p-6 border-b border-gray-200">
+          <h2 class="text-lg font-semibold text-gray-900">近7天趋势</h2>
+        </div>
+
+        <div class="p-6">
+          <ChartCard title="" type="line" :data="trendChartData" :options="trendChartOptions" :height="200" />
+        </div>
+      </div>
 
       <!-- 日均支出趋势 -->
-      <ChartCard
-        title="日均支出趋势"
-        type="line"
-        :data="dailyTrendData"
-        :options="lineChartOptions"
-      />
+      <ChartCard title="日均支出趋势" type="line" :data="dailyTrendData" :options="lineChartOptions" />
     </div>
 
     <!-- 详细分类统计 -->
@@ -129,17 +80,12 @@
         <div class="flex items-center justify-between">
           <h2 class="text-lg font-semibold text-gray-900">分类详细统计</h2>
           <div class="flex items-center space-x-2">
-            <button
-              v-for="type in ['expense', 'income']"
-              :key="type"
-              :class="[
-                'px-3 py-1 text-sm rounded-md transition-colors',
-                activeTab === type
-                  ? 'bg-blue-100 text-blue-700'
-                  : 'text-gray-500 hover:text-gray-700'
-              ]"
-              @click="activeTab = (type as 'expense' | 'income')"
-            >
+            <button v-for="type in ['expense', 'income']" :key="type" :class="[
+              'px-3 py-1 text-sm rounded-md transition-colors',
+              activeTab === type
+                ? 'bg-blue-100 text-blue-700'
+                : 'text-gray-500 hover:text-gray-700'
+            ]" @click="activeTab = (type as 'expense' | 'income')">
               {{ type === 'expense' ? '支出' : '收入' }}
             </button>
           </div>
@@ -148,27 +94,21 @@
 
       <div class="p-6">
         <LoadingSpinner v-if="statisticsStore.loading" size="sm" text="加载中..." />
-        
+
         <div v-else-if="currentCategoryStats.length === 0" class="text-center py-8">
           <p class="text-gray-500">暂无{{ activeTab === 'expense' ? '支出' : '收入' }}数据</p>
         </div>
 
         <div v-else class="space-y-4">
-          <div
-            v-for="category in currentCategoryStats"
-            :key="category.categoryId"
-            class="flex items-center justify-between p-4 bg-gray-50 rounded-lg"
-          >
+          <div v-for="category in currentCategoryStats" :key="category.categoryId"
+            class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
             <div class="flex items-center space-x-3">
-              <div
-                class="w-4 h-4 rounded-full"
-                :style="{ backgroundColor: category.color }"
-              ></div>
+              <div class="w-4 h-4 rounded-full" :style="{ backgroundColor: category.color }"></div>
               <span class="font-medium">{{ category.categoryName }}</span>
             </div>
             <div class="text-right">
               <div class="font-semibold">{{ formatAmount(category.amount) }}</div>
-              <div class="text-sm text-gray-500">{{ category.percentage }}%</div>
+              <div class="text-sm text-gray-500">{{ category.percentage }}</div>
             </div>
           </div>
         </div>
@@ -181,13 +121,10 @@
       <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
         <h3 class="text-lg font-semibold text-gray-900 mb-4">最大支出记录</h3>
         <div v-if="topExpenses.length > 0" class="space-y-3">
-          <div
-            v-for="(bill, index) in topExpenses"
-            :key="bill.id"
-            class="flex items-center justify-between"
-          >
+          <div v-for="(bill, index) in topExpenses" :key="bill.id" class="flex items-center justify-between">
             <div class="flex items-center space-x-3">
-              <div class="w-6 h-6 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-xs font-bold">
+              <div
+                class="w-6 h-6 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-xs font-bold">
                 {{ index + 1 }}
               </div>
               <div>
@@ -209,13 +146,10 @@
       <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
         <h3 class="text-lg font-semibold text-gray-900 mb-4">最大收入记录</h3>
         <div v-if="topIncomes.length > 0" class="space-y-3">
-          <div
-            v-for="(bill, index) in topIncomes"
-            :key="bill.id"
-            class="flex items-center justify-between"
-          >
+          <div v-for="(bill, index) in topIncomes" :key="bill.id" class="flex items-center justify-between">
             <div class="flex items-center space-x-3">
-              <div class="w-6 h-6 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-xs font-bold">
+              <div
+                class="w-6 h-6 bg-green-100 text-green-600 rounded-full flex items-center justify-center text-xs font-bold">
                 {{ index + 1 }}
               </div>
               <div>
@@ -325,21 +259,21 @@ const expenseCategoryData = computed(() => {
 })
 
 // 收入分类柱状图数据
-const incomeCategoryData = computed(() => {
-  const incomes = categoryStats.value.income
-  if (!incomes.length) return null
+// const incomeCategoryData = computed(() => {
+//   const incomes = categoryStats.value.income
+//   if (!incomes.length) return null
 
-  return {
-    labels: incomes.map(item => item.categoryName),
-    datasets: [{
-      label: '收入金额',
-      data: incomes.map(item => item.amount),
-      backgroundColor: incomes.map(item => item.color),
-      borderWidth: 1,
-      borderColor: '#fff'
-    }]
-  }
-})
+//   return {
+//     labels: incomes.map(item => item.categoryName),
+//     datasets: [{
+//       label: '收入金额',
+//       data: incomes.map(item => item.amount),
+//       backgroundColor: incomes.map(item => item.color),
+//       borderWidth: 1,
+//       borderColor: '#fff'
+//     }]
+//   }
+// })
 
 // 日均支出趋势数据
 const dailyTrendData = computed(() => {
@@ -358,10 +292,63 @@ const dailyTrendData = computed(() => {
   }
 })
 
+// 7日趋势图表数据
+const trendChartData = computed(() => {
+  if (!statisticsStore.trendData.length) return null
+
+  const labels = statisticsStore.trendData.map(item =>
+    dayjs(item.date).format('MM/DD')
+  )
+  const expenseData = statisticsStore.trendData.map(item => item.expense)
+  const incomeData = statisticsStore.trendData.map(item => item.income)
+  return {
+    labels,
+    datasets: [
+      {
+        label: '支出',
+        data: expenseData,
+        borderColor: 'rgb(239, 68, 68)',
+        backgroundColor: 'rgba(239, 68, 68, 0.1)',
+        tension: 0.1
+      },
+      {
+        label: '收入',
+        data: incomeData,
+        borderColor: 'rgb(34, 197, 94)',
+        backgroundColor: 'rgba(34, 197, 94, 0.1)',
+        tension: 0.1
+      }
+    ]
+  }
+
+})
+
+const trendChartOptions = {
+  responsive: true,
+  plugins: {
+    legend: {
+      position: 'bottom' as const,
+    },
+  },
+  scales: {
+    y: {
+      beginAtZero: true,
+      grid: {
+        color: 'rgba(0, 0, 0, 0.1)',
+      },
+    },
+    x: {
+      grid: {
+        display: false,
+      },
+    },
+  },
+}
+
 // 最大支出记录
 const topExpenses = computed(() => {
   return billStore.bills
-    .filter(bill => bill.type === 'expense')
+    .filter(bill => bill.bill_type === 'expense')
     .sort((a, b) => b.amount - a.amount)
     .slice(0, 5)
 })
@@ -369,7 +356,7 @@ const topExpenses = computed(() => {
 // 最大收入记录
 const topIncomes = computed(() => {
   return billStore.bills
-    .filter(bill => bill.type === 'income')
+    .filter(bill => bill.bill_type === 'income')
     .sort((a, b) => b.amount - a.amount)
     .slice(0, 5)
 })
@@ -398,19 +385,19 @@ const pieChartOptions = {
   },
 }
 
-const barChartOptions = {
-  responsive: true,
-  plugins: {
-    legend: {
-      display: false,
-    },
-  },
-  scales: {
-    y: {
-      beginAtZero: true,
-    },
-  },
-}
+// const barChartOptions = {
+//   responsive: true,
+//   plugins: {
+//     legend: {
+//       display: false,
+//     },
+//   },
+//   scales: {
+//     y: {
+//       beginAtZero: true,
+//     },
+//   },
+// }
 
 // 处理时间周期变化
 function handlePeriodChange() {
@@ -480,5 +467,6 @@ watch(activeTab, () => {
 // 页面初始化
 onMounted(() => {
   handlePeriodChange()
+  statisticsStore.fetchTrendData()
 })
 </script>

@@ -32,7 +32,7 @@ export function verifyToken(token: string): Promise<void> {
 }
 
 // 修改密码
-export function changePassword(data: { oldPassword: string; newPassword: string }): Promise<void> {
+export function changePassword(data: { old_password: string; new_password: string }): Promise<void> {
   return apiClient.put('/auth/password', data)
 }
 

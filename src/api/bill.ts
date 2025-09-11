@@ -1,5 +1,5 @@
 import { apiClient } from '@/utils/request'
-import type { Bill, BillForm, BillQueryParams, PaginatedResponse } from '@/types'
+import type { Bill, BillFormType, BillQueryParams, PaginatedResponse } from '@/types'
 
 // 获取账单列表
 export function getBills(params?: BillQueryParams): Promise<PaginatedResponse<Bill>> {
@@ -12,12 +12,12 @@ export function getBill(id: string): Promise<Bill> {
 }
 
 // 创建账单
-export function createBill(data: BillForm): Promise<Bill> {
+export function createBill(data: BillFormType): Promise<Bill> {
   return apiClient.post('/bills', data)
 }
 
 // 更新账单
-export function updateBill(id: string, data: Partial<BillForm>): Promise<Bill> {
+export function updateBill(id: string, data: Partial<BillFormType>): Promise<Bill> {
   return apiClient.put(`/bills/${id}`, data)
 }
 
@@ -41,8 +41,8 @@ export function searchBills(keyword: string, params?: Partial<BillQueryParams>):
   bills: Bill[]
   stats: {
     total: number
-    totalExpense: number
-    totalIncome: number
+    total_expense: number
+    total_income: number
   }
 }> {
   return apiClient.get('/bills/search', { 

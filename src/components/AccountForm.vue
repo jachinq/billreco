@@ -19,18 +19,18 @@
           type="button"
           :class="[
             'py-3 px-4 border rounded-lg text-sm font-medium transition-colors',
-            form.type === type.value
+            form.account_type === type.value
               ? 'border-blue-500 bg-blue-50 text-blue-700'
               : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
           ]"
-          @click="form.type = type.value"
+          @click="form.account_type = type.value"
         >
           <div class="text-lg mb-1">{{ type.icon }}</div>
           <div>{{ type.label }}</div>
         </button>
       </div>
-      <div v-if="errors.type" class="mt-1 text-sm text-red-600">
-        {{ errors.type }}
+      <div v-if="errors.account_type" class="mt-1 text-sm text-red-600">
+        {{ errors.account_type }}
       </div>
     </div>
 
@@ -133,7 +133,7 @@ const isEdit = computed(() => !!props.account)
 // 表单数据
 const form = reactive<AccountFormType>({
   name: '',
-  type: 'bank',
+  account_type: 'bank',
   balance: '',
   color: CHART_COLORS[0],
   description: ''
@@ -142,7 +142,7 @@ const form = reactive<AccountFormType>({
 // 表单验证错误
 const errors = reactive({
   name: '',
-  type: '',
+  account_type: '',
   balance: '',
   color: ''
 })
@@ -157,7 +157,7 @@ const colorOptions = CHART_COLORS
 if (props.account) {
   Object.assign(form, {
     name: props.account.name,
-    type: props.account.type,
+    account_type: props.account.account_type,
     balance: props.account.balance,
     color: props.account.color,
     description: props.account.description || ''
@@ -169,7 +169,7 @@ watch(() => props.account, (newAccount: Account | undefined) => {
   if (newAccount) {
     Object.assign(form, {
       name: newAccount.name,
-      type: newAccount.type,
+      account_type: newAccount.account_type,
       balance: newAccount.balance,
       color: newAccount.color,
       description: newAccount.description || ''
@@ -178,7 +178,7 @@ watch(() => props.account, (newAccount: Account | undefined) => {
     // 重置表单
     Object.assign(form, {
       name: '',
-      type: 'bank',
+      account_type: 'bank',
       balance: '',
       color: CHART_COLORS[0],
       description: ''
@@ -205,8 +205,8 @@ function validateForm(): boolean {
   }
 
   // 验证账户类型
-  if (!form.type) {
-    errors.type = '请选择账户类型'
+  if (!form.account_type) {
+    errors.account_type = '请选择账户类型'
     isValid = false
   }
 
@@ -243,7 +243,7 @@ function handleSubmit() {
   if (validateForm()) {
     const submitData: AccountFormType = {
       name: form.name.trim(),
-      type: form.type,
+      account_type: form.account_type,
       balance: Number(form.balance),
       color: form.color,
       description: form.description?.trim() || undefined

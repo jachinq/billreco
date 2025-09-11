@@ -34,7 +34,9 @@ import {
   Title,
   Tooltip,
   Legend,
-  type ChartConfiguration
+  type ChartConfiguration,
+  DoughnutController,
+  BarController
 } from 'chart.js'
 
 // 注册 Chart.js 组件
@@ -46,6 +48,8 @@ Chart.register(
   BarElement,
   PointElement,
   ArcElement,
+  DoughnutController,
+  BarController,
   Title,
   Tooltip,
   Legend

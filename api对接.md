@@ -49,7 +49,7 @@ interface User {
 interface Account {
   id: string
   name: string
-  type: 'bank' | 'cash' | 'credit' | 'alipay' | 'wechat' | 'other'
+  account_type: 'bank' | 'cash' | 'credit' | 'alipay' | 'wechat' | 'other'
   balance: number
   color: string
   description?: string
@@ -64,7 +64,7 @@ interface Account {
 interface Category {
   id: string
   name: string
-  type: 'expense' | 'income'
+  category_type: 'expense' | 'income'
   icon: string
   color: string
   parentId?: string
@@ -79,7 +79,7 @@ interface Category {
 ```typescript
 interface Bill {
   id: string
-  type: 'expense' | 'income' | 'transfer'
+  bill_type: 'expense' | 'income' | 'transfer'
   amount: number
   categoryId?: string
   category?: Category
@@ -268,7 +268,7 @@ Authorization: Bearer {token}
     {
       "id": "string",
       "name": "招商银行",
-      "type": "bank",
+      "account_type": "bank",
       "balance": 1000.00,
       "color": "#FF5722",
       "description": "工资卡",
@@ -299,7 +299,7 @@ Authorization: Bearer {token}
 ```json
 {
   "name": "招商银行",
-  "type": "bank",
+  "account_type": "bank",
   "balance": 1000.00,
   "color": "#FF5722",
   "description": "工资卡"
@@ -383,7 +383,7 @@ Authorization: Bearer {token}
     {
       "id": "string",
       "name": "餐饮",
-      "type": "expense",
+      "category_type": "expense",
       "icon": "food",
       "color": "#FF5722",
       "parentId": null,
@@ -407,7 +407,7 @@ Authorization: Bearer {token}
 ```json
 {
   "name": "餐饮",
-  "type": "expense",
+  "category_type": "expense",
   "icon": "food",
   "color": "#FF5722",
   "parentId": null
@@ -491,13 +491,13 @@ Authorization: Bearer {token}
     "list": [
       {
         "id": "string",
-        "type": "expense",
+        "bill_type": "expense",
         "amount": 100.00,
         "categoryId": "string",
         "category": {
           "id": "string",
           "name": "餐饮",
-          "type": "expense",
+          "category_type": "expense",
           "icon": "food",
           "color": "#FF5722"
         },
@@ -505,13 +505,13 @@ Authorization: Bearer {token}
         "account": {
           "id": "string",
           "name": "招商银行",
-          "type": "bank"
+          "account_type": "bank"
         },
         "targetAccountId": "string",
         "targetAccount": {
           "id": "string",
           "name": "支付宝",
-          "type": "alipay"
+          "account_type": "alipay"
         },
         "description": "午餐",
         "date": "2023-01-01",
@@ -546,7 +546,7 @@ Authorization: Bearer {token}
 **请求体**
 ```json
 {
-  "type": "expense",
+  "bill_type": "expense",
   "amount": 100.00,
   "categoryId": "string",
   "accountId": "string",

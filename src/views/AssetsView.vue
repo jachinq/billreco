@@ -178,10 +178,10 @@
             class="w-16 h-16 rounded-full mx-auto mb-4 flex items-center justify-center text-white"
             :style="{ backgroundColor: selectedAccount.color }"
           >
-            <component :is="getAccountTypeIcon(selectedAccount.type)" class="w-8 h-8" />
+            <component :is="getAccountTypeIcon(selectedAccount.account_type)" class="w-8 h-8" />
           </div>
           <h3 class="text-xl font-semibold text-gray-900">{{ selectedAccount.name }}</h3>
-          <p class="text-gray-600">{{ getAccountTypeName(selectedAccount.type) }}</p>
+          <p class="text-gray-600">{{ getAccountTypeName(selectedAccount.account_type) }}</p>
           <div class="text-3xl font-bold text-gray-900 mt-2">
             {{ formatAmount(selectedAccount.balance) }}
           </div>
@@ -191,11 +191,11 @@
         <div class="grid grid-cols-2 gap-4 text-sm">
           <div>
             <span class="text-gray-600">创建时间</span>
-            <div class="font-medium">{{ formatDate(selectedAccount.createdAt) }}</div>
+            <div class="font-medium">{{ formatDate(selectedAccount.created_at) }}</div>
           </div>
           <div>
             <span class="text-gray-600">最后更新</span>
-            <div class="font-medium">{{ formatDate(selectedAccount.updatedAt) }}</div>
+            <div class="font-medium">{{ formatDate(selectedAccount.updated_at) }}</div>
           </div>
         </div>
 
@@ -274,11 +274,11 @@ const accountTypeStats = computed(() => {
   const stats: Record<string, { count: number; balance: number }> = {}
   
   accountStore.accounts.forEach(account => {
-    if (!stats[account.type]) {
-      stats[account.type] = { count: 0, balance: 0 }
+    if (!stats[account.account_type]) {
+      stats[account.account_type] = { count: 0, balance: 0 }
     }
-    stats[account.type].count++
-    stats[account.type].balance += account.balance
+    stats[account.account_type].count++
+    stats[account.account_type].balance += account.balance
   })
   
   return stats
@@ -290,7 +290,7 @@ const filteredAccounts = computed(() => {
 
   // 类型筛选
   if (filterType.value !== 'all') {
-    accounts = accounts.filter(account => account.type === filterType.value)
+    accounts = accounts.filter(account => account.account_type === filterType.value)
   }
 
   // 搜索筛选

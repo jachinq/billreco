@@ -1,9 +1,10 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
 import type { ApiResponse } from '@/types'
+import { getServiceUrl } from './server'
 
 // 创建axios实例
 const request: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || await getServiceUrl() || 'http://localhost:3000/api',
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
@@ -18,8 +19,10 @@ request.interceptors.request.use(
     const isExcluded = excludeUrls.some(url => config.url?.includes(url))
     
     if (!isExcluded) {
-      const token = localStorage.getItem('token')
+      let token = localStorage.getItem('token')
       if (token) {
+        if (token.startsWith('"')) token = token.slice(1, -1)
+        if (token.endsWith('"')) token = token.slice(0, -1)
         config.headers.Authorization = `Bearer ${token}`
       }
     }

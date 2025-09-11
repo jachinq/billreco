@@ -17,7 +17,7 @@
         <!-- 账户信息 -->
         <div>
           <h3 class="text-lg font-semibold text-gray-900">{{ account.name }}</h3>
-          <p class="text-sm text-gray-500">{{ getAccountTypeName(account.type) }}</p>
+          <p class="text-sm text-gray-500">{{ getAccountTypeName(account.account_type) }}</p>
           <p v-if="account.description" class="text-xs text-gray-400 mt-1">
             {{ account.description }}
           </p>
@@ -76,7 +76,7 @@ const emit = defineEmits<{
 // 根据账户类型返回对应的图标组件
 const accountIcon = computed(() => {
   // 这里使用内联SVG，实际项目中可以使用图标库
-  switch (props.account.type) {
+  switch (props.account.account_type) {
     case 'bank':
       return 'svg' // 银行图标
     case 'cash':

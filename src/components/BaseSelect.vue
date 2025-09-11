@@ -8,7 +8,7 @@
     <div class="relative">
       <select
         :id="selectId"
-        :value="modelValue"
+        :value="currentValue"
         :disabled="disabled"
         :class="selectClass"
         @change="handleChange"
@@ -19,6 +19,7 @@
           :key="option.value"
           :value="option.value"
           :disabled="option.disabled"
+          :selected="option.value === currentValue"
         >
           {{ option.label }}
         </option>
@@ -51,6 +52,7 @@ interface Option {
 
 interface Props {
   modelValue?: string | number
+  defaultValue?: string | number
   options: Option[]
   label?: string
   placeholder?: string
@@ -73,6 +75,11 @@ const emit = defineEmits<{
 }>()
 
 const selectId = ref(`select-${Math.random().toString(36).substr(2, 9)}`)
+
+// 计算当前值：优先使用 modelValue，如果为空则使用 defaultValue
+const currentValue = computed(() => {
+  return props.modelValue !== undefined && props.modelValue !== '' ? props.modelValue : props.defaultValue
+})
 
 const selectClass = computed(() => {
   const baseClass = 'block w-full pr-10 border rounded-md shadow-sm focus:outline-none focus:ring-1 transition-colors appearance-none'

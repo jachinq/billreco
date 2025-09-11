@@ -41,12 +41,12 @@
 
     <!-- 额外内容 -->
     <div v-if="$slots.default" class="mt-4 pt-4 border-t border-gray-100">
-      <slot />
+      <slot></slot>
     </div>
 
     <!-- 操作按钮 -->
     <div v-if="$slots.actions" class="mt-4 flex justify-end">
-      <slot name="actions" />
+      <slot name="actions"></slot>
     </div>
   </div>
 </template>

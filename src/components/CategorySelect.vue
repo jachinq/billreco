@@ -7,11 +7,11 @@
     </label>
     
     <!-- 分类选择容器 -->
-    <div class="flex space-x-4">
+    <div class="flex flex-col gap-2">
       <!-- 一级分类选择 -->
       <div class="flex-1">
         <div class="text-xs text-gray-500 mb-2">一级分类</div>
-        <div class="grid grid-cols-2 gap-2">
+        <div class="flex gap-2">
           <button
             v-for="category in parentCategories"
             :key="category.id"
@@ -31,9 +31,9 @@
       </div>
       
       <!-- 二级分类选择 -->
-      <div class="flex-1">
+      <div class="flex-1" v-if="childCategories.length > 0">
         <div class="text-xs text-gray-500 mb-2">二级分类</div>
-        <div v-if="childCategories.length > 0" class="grid grid-cols-2 gap-2">
+        <div class="flex gap-2">
           <button
             v-for="category in childCategories"
             :key="category.id"
@@ -50,18 +50,17 @@
             <div>{{ category.name }}</div>
           </button>
         </div>
-        <div v-else class="text-gray-400 text-sm text-center py-8 border border-gray-200 rounded-lg">
+        <!-- <div v-else class="text-gray-400 text-sm text-center py-8 border border-gray-200 rounded-lg">
           {{ selectedParentId ? '该分类暂无子分类' : '请先选择一级分类' }}
-        </div>
+        </div> -->
       </div>
     </div>
     
     <!-- 当前选择显示 -->
-    <div v-if="selectedDisplay" class="text-sm text-gray-600 bg-gray-50 rounded p-2">
+    <div v-if="selectedDisplay" class="flex justify-between text-sm text-gray-600 bg-gray-50 rounded p-2">
       已选择：{{ selectedDisplay }}
-    </div>
-    
-    <!-- 清空选择按钮 -->
+
+      <!-- 清空选择按钮 -->
     <div v-if="selectedParentId || selectedChildId" class="flex justify-end">
       <button
         type="button"
@@ -71,6 +70,9 @@
         清空选择
       </button>
     </div>
+    </div>
+    
+    
     
     <!-- 错误提示 -->
     <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
@@ -80,7 +82,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { useCategoryStore } from '@/stores/category'
-import type { Category } from '@/types'
 
 interface Props {
   modelValue?: {
@@ -113,18 +114,13 @@ const parentCategories = computed(() => {
     ? categoryStore.expenseCategories 
     : categoryStore.incomeCategories
   
-  return categories.filter(cat => !cat.parentId)
+  return categories.filter(cat => !cat.parent_id)
 })
 
 // 获取当前选中一级分类的子分类
 const childCategories = computed(() => {
   if (!selectedParentId.value) return []
-  
-  const categories = props.type === 'expense' 
-    ? categoryStore.expenseCategories 
-    : categoryStore.incomeCategories
-  
-  return categories.filter(cat => cat.parentId === selectedParentId.value)
+  return categoryStore.categories.filter(cat => cat.parent_id === selectedParentId.value)
 })
 
 // 当前选择的显示文本

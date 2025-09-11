@@ -18,11 +18,11 @@ export const useCategoryStore = defineStore('category', () => {
   })
 
   const expenseCategories = computed(() => {
-    return categories.value.filter(cat => cat.type === 'expense')
+    return categories.value.filter(cat => cat.category_type === 'expense')
   })
 
   const incomeCategories = computed(() => {
-    return categories.value.filter(cat => cat.type === 'income')
+    return categories.value.filter(cat => cat.category_type === 'income')
   })
 
   const categoryTree = computed(() => {
@@ -31,17 +31,17 @@ export const useCategoryStore = defineStore('category', () => {
 
     // 先收集所有子分类
     categories.value.forEach(category => {
-      if (category.parentId) {
-        if (!childMap.has(category.parentId)) {
-          childMap.set(category.parentId, [])
+      if (category.parent_id) {
+        if (!childMap.has(category.parent_id)) {
+          childMap.set(category.parent_id, [])
         }
-        childMap.get(category.parentId)!.push(category)
+        childMap.get(category.parent_id)!.push(category)
       }
     })
 
     // 构建树形结构
     categories.value.forEach(category => {
-      if (!category.parentId) {
+      if (!category.parent_id) {
         const categoryWithChildren = {
           ...category,
           children: childMap.get(category.id) || []
@@ -66,9 +66,8 @@ export const useCategoryStore = defineStore('category', () => {
 
   // 创建分类
   async function createCategory(form: CategoryForm) {
-    const category = await categoryApi.createCategory(form)
-    categories.value.push(category)
-    return category
+    await categoryApi.createCategory(form)
+    await fetchCategories()
   }
 
   // 更新分类
@@ -97,8 +96,8 @@ export const useCategoryStore = defineStore('category', () => {
     const category = getCategoryById(id)
     if (!category) return ''
 
-    if (category.parentId) {
-      const parent = getCategoryById(category.parentId)
+    if (category.parent_id) {
+      const parent = getCategoryById(category.parent_id)
       return parent ? `${parent.name} > ${category.name}` : category.name
     }
 
@@ -112,11 +111,11 @@ export const useCategoryStore = defineStore('category', () => {
     children?: Array<{ value: string; label: string }>
   }> {
     const filteredCategories = type === 'expense' ? expenseCategories.value : incomeCategories.value
-    const tree = filteredCategories.filter(cat => !cat.parentId).map(parent => ({
+    const tree = filteredCategories.filter(cat => !cat.parent_id).map(parent => ({
       value: parent.id,
       label: parent.name,
       children: filteredCategories
-        .filter(cat => cat.parentId === parent.id)
+        .filter(cat => cat.parent_id === parent.id)
         .map(child => ({
           value: child.id,
           label: child.name

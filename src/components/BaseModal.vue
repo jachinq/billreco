@@ -6,8 +6,7 @@
       <div v-if="modelValue" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog"
         aria-modal="true">
         <!-- 背景遮罩 -->
-        <div class="fixed inset-0 bg-gray-100 opacity-80 transition-opacity z-[-10]" aria-hidden="true"
-          @click="handleBackdropClick"></div>
+        <div class="fixed inset-0 bg-gray-100 opacity-80 transition-opacity z-[-10]" aria-hidden="true" @click="handleBackdropClick"></div>
 
         <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
 
@@ -82,11 +81,11 @@ const modalClass = computed(() => {
   const baseClass = 'inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle'
 
   const sizeClass = {
-    sm: 'sm:max-w-sm sm:w-full',
-    md: 'sm:max-w-md sm:w-full',
-    lg: 'sm:max-w-lg sm:w-full',
-    xl: 'sm:max-w-2xl sm:w-full',
-    full: 'sm:max-w-6xl sm:w-full'
+    sm: 'sm:max-w-sm w-full',
+    md: 'sm:max-w-md w-full',
+    lg: 'sm:max-w-lg w-full',
+    xl: 'sm:max-w-2xl w-full',
+    full: 'sm:max-w-6xl w-full'
   }[props.size]
 
   return `${baseClass} ${sizeClass}`

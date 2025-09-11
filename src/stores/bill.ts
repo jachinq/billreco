@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { Bill, BillForm, BillQueryParams, PaginatedResponse } from '@/types'
+import type { Bill, BillFormType, BillQueryParams, PaginatedResponse } from '@/types'
 import * as billApi from '@/api/bill'
 
 export const useBillStore = defineStore('bill', () => {
@@ -53,7 +53,7 @@ export const useBillStore = defineStore('bill', () => {
   }
 
   // 创建账单
-  async function createBill(form: BillForm) {
+  async function createBill(form: BillFormType) {
     const bill = await billApi.createBill(form)
     bills.value.unshift(bill) // 添加到列表开头
     
@@ -67,7 +67,7 @@ export const useBillStore = defineStore('bill', () => {
   }
 
   // 更新账单
-  async function updateBill(id: string, form: Partial<BillForm>) {
+  async function updateBill(id: string, form: Partial<BillFormType>) {
     const updated = await billApi.updateBill(id, form)
     
     // 更新主列表

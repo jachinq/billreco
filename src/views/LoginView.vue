@@ -10,6 +10,11 @@
           登录你的账户
         </h2>
         <p class="mt-2 text-sm text-gray-600">
+          <router-link to="/server" class="font-medium text-blue-600 hover:text-blue-500">
+            查看服务器设置
+          </router-link>
+        </p>
+        <p class="mt-2 text-sm text-gray-600">
           还没有账户？
           <router-link to="/register" class="font-medium text-blue-600 hover:text-blue-500">
             立即注册
@@ -62,7 +67,7 @@
         <BaseButton
           type="primary"
           block
-          :loading="loading"
+          :loading="authStore.loading"
           html-type="submit"
         >
           登录
@@ -104,7 +109,6 @@ import BaseButton from '@/components/BaseButton.vue'
 const router = useRouter()
 const authStore = useAuthStore()
 
-const loading = ref(false)
 const errorMessage = ref('')
 const rememberMe = ref(false)
 
@@ -153,7 +157,7 @@ function clearErrors() {
 async function handleLogin() {
   if (!validateForm()) return
 
-  loading.value = true
+  authStore.loading = true
   try {
     await authStore.login(form)
     // 登录成功，跳转到首页
@@ -162,7 +166,7 @@ async function handleLogin() {
     console.error('登录失败:', error)
     errorMessage.value = error.message || '登录失败，请检查用户名和密码'
   } finally {
-    loading.value = false
+      authStore.loading = false
   }
 }
 

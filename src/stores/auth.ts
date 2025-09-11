@@ -49,6 +49,8 @@ export const useAuthStore = defineStore('auth', () => {
   async function getCurrentUser() {
     if (!token.value) return null
     
+    loading.value = true
+
     try {
       const userData = await authApi.getCurrentUser()
       user.value = userData
@@ -57,6 +59,8 @@ export const useAuthStore = defineStore('auth', () => {
       // 如果获取用户信息失败，清除token
       logout()
       throw error
+    } finally {
+      loading.value = false
     }
   }
 
@@ -76,7 +80,7 @@ export const useAuthStore = defineStore('auth', () => {
   }
 
   // 修改密码
-  async function changePassword(data: { oldPassword: string; newPassword: string }) {
+  async function changePassword(data: { old_password: string; new_password: string }) {
     return await authApi.changePassword(data)
   }
 
