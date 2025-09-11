@@ -9,6 +9,7 @@
     <!-- 输入框 -->
     <div class="relative">
       <input
+        ref="inputRef"
         :id="inputId"
         type="text"
         :value="displayValue"
@@ -35,7 +36,7 @@
         v-if="clearable && modelValue && !disabled"
         type="button"
         class="absolute inset-y-0 right-8 pr-1 flex items-center hover:text-gray-600"
-        @click="handleClear"
+        @click.stop="handleClear"
       >
         <svg class="h-4 w-4 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -57,6 +58,7 @@
         ref="pickerRef"
         class="absolute z-50 mt-1 bg-white rounded-lg shadow-lg border border-gray-200 p-4"
         :class="pickerClass"
+        @click.stop
       >
         <!-- 年月选择器 -->
         <div class="flex items-center justify-between mb-4">
@@ -240,9 +242,11 @@ const emit = defineEmits<{
 }>()
 
 const inputId = ref(`datepicker-${Math.random().toString(36).substr(2, 9)}`)
+const inputRef = ref<HTMLElement>()
 const pickerRef = ref<HTMLElement>()
 const showPicker = ref(false)
 const focusedInput = ref(false)
+const isOpening = ref(false)
 
 // 当前显示的年月
 const currentYear = ref(new Date().getFullYear())
@@ -451,9 +455,18 @@ function parseDate(value: string | Date): Date | null {
   return isNaN(date.getTime()) ? null : date
 }
 
-function handleInputClick() {
-  if (!props.disabled && !props.readonly) {
+function handleInputClick(event: MouseEvent) {
+  event.stopPropagation()
+  if (!props.disabled && !props.readonly && !isOpening.value) {
+    isOpening.value = true
     showPicker.value = true
+    
+    // 等待下一个事件循环后重置标志
+    nextTick(() => {
+      setTimeout(() => {
+        isOpening.value = false
+      }, 100)
+    })
   }
 }
 
@@ -545,9 +558,18 @@ function closePicker() {
 }
 
 function handleClickOutside(event: MouseEvent) {
-  if (pickerRef.value && !pickerRef.value.contains(event.target as Node)) {
-    closePicker()
+  const target = event.target as Node
+  
+  // 检查点击是否在输入框或选择器内部
+  if (
+    (inputRef.value && inputRef.value.contains(target)) ||
+    (pickerRef.value && pickerRef.value.contains(target))
+  ) {
+    return
   }
+  
+  // 点击在外部，关闭选择器
+  closePicker()
 }
 
 // 监听器
