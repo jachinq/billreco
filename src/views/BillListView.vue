@@ -175,10 +175,10 @@
     </div>
 
     <!-- 编辑账单模态框 -->
-    <BaseModal v-model="showEditModal" title="编辑账单" size="lg">
+    <!-- <BaseModal v-model="showEditModal" title="编辑账单" size="lg">
       <BillForm v-if="editingBill" :loading="billLoading" :bill="editingBill" @submit="handleUpdateBill"
         @cancel="showEditModal = false" />
-    </BaseModal>
+    </BaseModal> -->
 
     <!-- 账单详情模态框 -->
     <BaseModal v-model="showBillDetailModal" title="账单详情" size="md">
@@ -254,21 +254,22 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
+import { useRouter } from 'vue-router'
 import { useBillStore } from '@/stores/bill'
 import { useCategoryStore } from '@/stores/category'
 import { useAccountStore } from '@/stores/account'
-import type { Bill, BillFormType, BillQueryParams } from '@/types'
+import type { Bill, BillQueryParams } from '@/types'
 import { formatAmount, formatDate, getBillTypeName } from '@/utils'
 
 import BillCard from '@/components/BillCard.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import BaseModal from '@/components/BaseModal.vue'
-import BillForm from '@/components/BillForm.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseSelect from '@/components/BaseSelect.vue'
 import BaseRadioGroup from '@/components/BaseRadioGroup.vue'
 
+const router = useRouter()
 const billStore = useBillStore()
 const categoryStore = useCategoryStore()
 const accountStore = useAccountStore()
@@ -298,17 +299,14 @@ const pagination = ref({
 
 // 模态框状态
 const showMoreConditionModal = ref(false)
-const showEditModal = ref(false)
 const showBillDetailModal = ref(false)
 const showDeleteModal = ref(false)
 
 // 加载状态
-const billLoading = ref(false)
 const deleteLoading = ref(false)
 
 // 选中的账单
 const selectedBill = ref<Bill | null>(null)
-const editingBill = ref<Bill | null>(null)
 const deletingBill = ref<Bill | null>(null)
 
 // 搜索结果统计
@@ -488,16 +486,14 @@ function handleBillClick(bill: Bill) {
 
 // 编辑账单
 function handleEditBill(bill: Bill) {
-  editingBill.value = bill
-  showEditModal.value = true
+  router.push(`/bills/edit/${bill.id}`)
 }
 
 // 从详情页编辑
 function handleEditFromDetail() {
   if (selectedBill.value) {
-    editingBill.value = selectedBill.value
+    router.push(`/bills/edit/${selectedBill.value.id}`)
     showBillDetailModal.value = false
-    showEditModal.value = true
   }
 }
 
@@ -527,23 +523,23 @@ async function confirmDelete() {
 }
 
 // 更新账单
-async function handleUpdateBill(form: BillFormType) {
-  if (!editingBill.value) return
+// async function handleUpdateBill(form: BillFormType) {
+//   if (!editingBill.value) return
 
-  billLoading.value = true
-  try {
-    await billStore.updateBill(editingBill.value.id, form)
-    showEditModal.value = false
-    editingBill.value = null
+//   billLoading.value = true
+//   try {
+//     await billStore.updateBill(editingBill.value.id, form)
+//     showEditModal.value = false
+//     editingBill.value = null
 
-    // 重新搜索
-    await handleSearch()
-  } catch (error) {
-    console.error('更新账单失败:', error)
-  } finally {
-    billLoading.value = false
-  }
-}
+//     // 重新搜索
+//     await handleSearch()
+//   } catch (error) {
+//     console.error('更新账单失败:', error)
+//   } finally {
+//     billLoading.value = false
+//   }
+// }
 
 // 监听分页大小变化
 watch(pageSize, (newSize) => {

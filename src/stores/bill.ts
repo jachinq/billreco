@@ -115,6 +115,21 @@ export const useBillStore = defineStore('bill', () => {
     return billMap.value.get(id)
   }
 
+  // 从API获取账单详情
+  async function fetchBillById(id: string): Promise<Bill> {
+    const bill = await billApi.getBill(id)
+    
+    // 更新到本地缓存
+    const index = bills.value.findIndex(b => b.id === id)
+    if (index !== -1) {
+      bills.value[index] = bill
+    } else {
+      bills.value.push(bill)
+    }
+    
+    return bill
+  }
+
   // 清空账单列表
   function clearBills() {
     bills.value = []
@@ -154,6 +169,7 @@ export const useBillStore = defineStore('bill', () => {
     deleteBills,
     searchBills,
     getBillById,
+    fetchBillById,
     clearBills,
     updatePagination,
   }

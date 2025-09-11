@@ -7,6 +7,8 @@ const RegisterView = () => import('@/views/RegisterView.vue')
 const AppLayout = () => import('@/components/Layout/AppLayout.vue')
 const HomeView = () => import('@/views/HomeView.vue')
 const BillListView = () => import('@/views/BillListView.vue')
+const BillCreateView = () => import('@/views/BillCreateView.vue')
+const BillEditView = () => import('@/views/BillEditView.vue')
 const StatisticsView = () => import('@/views/StatisticsView.vue')
 const AssetsView = () => import('@/views/AssetsView.vue')
 const ProfileView = () => import('@/views/ProfileView.vue')
@@ -101,7 +103,24 @@ const routes = [
   {
     path: '/:pathMatch(.*)*',
     redirect: '/'
-  }
+  },
+
+  {
+    path: '/bills/create',
+    name: 'BillCreate',
+    component: BillCreateView,
+    meta: {
+      title: '新增账单'
+    }
+  },
+  {
+    path: '/bills/edit/:id',
+    name: 'BillEdit',
+    component: BillEditView,
+    meta: {
+      title: '编辑账单'
+    }
+  },
 ]
 
 const router = createRouter({
@@ -119,14 +138,14 @@ const router = createRouter({
 // 路由守卫
 router.beforeEach(async (to: any, _from: any, next: any) => {
   const authStore = useAuthStore()
-  
+
   // 设置页面标题
   if (to.meta.title) {
     document.title = `${to.meta.title} - 记账助手`
   } else {
     document.title = '记账助手'
   }
-  
+
   // 检查是否需要认证
   const requiresAuth = to.matched.some((record: any) => record.meta.requiresAuth !== false)
   if (requiresAuth) {
@@ -139,7 +158,7 @@ router.beforeEach(async (to: any, _from: any, next: any) => {
       })
       return
     }
-    
+
     // 已登录但用户信息为空，尝试获取用户信息
     if (!authStore.user && authStore.token) {
       try {
@@ -162,7 +181,7 @@ router.beforeEach(async (to: any, _from: any, next: any) => {
       return
     }
   }
-  
+
   next()
 })
 

@@ -15,7 +15,7 @@
           <!-- 右侧用户信息 -->
           <div class="flex items-center space-x-4">
             <!-- 添加账单按钮 -->
-            <BaseButton type="primary" size="sm" @click="showBillModal = true">
+            <BaseButton type="primary" size="sm" @click="router.push('/bills/create')">
               + 记账
             </BaseButton>
 
@@ -101,9 +101,9 @@
     </nav>
 
     <!-- 添加账单模态框 -->
-    <BaseModal v-model="showBillModal" title="添加账单" size="lg">
+    <!-- <BaseModal v-model="showBillModal" title="添加账单" size="lg">
       <BillForm :loading="billLoading" @submit="handleCreateBill" @cancel="showBillModal = false" />
-    </BaseModal>
+    </BaseModal> -->
   </div>
 </template>
 
@@ -111,23 +111,16 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { useBillStore } from '@/stores/bill'
 import { useAccountStore } from '@/stores/account'
 import { useCategoryStore } from '@/stores/category'
-import type { BillFormType } from '@/types'
 import BaseButton from '@/components/BaseButton.vue'
-import BaseModal from '@/components/BaseModal.vue'
-import BillForm from '@/components/BillForm.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
-const billStore = useBillStore()
 const accountStore = useAccountStore()
 const categoryStore = useCategoryStore()
 
 const showUserMenu = ref(false)
-const showBillModal = ref(false)
-const billLoading = ref(false)
 
 // 导航菜单
 const navigation = [
@@ -153,20 +146,20 @@ async function handleLogout() {
 }
 
 // 创建账单
-async function handleCreateBill(form: BillFormType) {
-  billLoading.value = true
-  try {
-    await billStore.createBill(form)
-    showBillModal.value = false
-    // 刷新相关数据
-    billStore.fetchRecentBills()
-    accountStore.fetchTotalAssets()
-  } catch (error) {
-    console.error('创建账单失败:', error)
-  } finally {
-    billLoading.value = false
-  }
-}
+// async function handleCreateBill(form: BillFormType) {
+//   billLoading.value = true
+//   try {
+//     await billStore.createBill(form)
+//     showBillModal.value = false
+//     // 刷新相关数据
+//     billStore.fetchRecentBills()
+//     accountStore.fetchTotalAssets()
+//   } catch (error) {
+//     console.error('创建账单失败:', error)
+//   } finally {
+//     billLoading.value = false
+//   }
+// }
 
 // 点击外部关闭用户菜单
 function handleClickOutside(event: MouseEvent) {

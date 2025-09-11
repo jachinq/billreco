@@ -79,7 +79,7 @@
             </svg>
           </div>
           <p class="text-gray-500">暂无账单记录</p>
-          <BaseButton type="primary" size="sm" class="mt-2" @click="showBillModal = true">
+          <BaseButton type="primary" size="sm" class="mt-2" @click="router.push('/bills/create')">
             添加第一笔账单
           </BaseButton>
         </div>
@@ -92,15 +92,15 @@
     </div>
 
     <!-- 添加账单模态框 -->
-    <BaseModal v-model="showBillModal" title="添加账单" size="lg">
+    <!-- <BaseModal v-model="showBillModal" title="添加账单" size="lg">
       <BillForm :loading="billLoading" @submit="handleCreateBill" @cancel="showBillModal = false" />
-    </BaseModal>
+    </BaseModal> -->
 
         <!-- 编辑账单模态框 -->
-    <BaseModal v-model="showEditModal" title="编辑账单" size="lg">
+    <!-- <BaseModal v-model="showEditModal" title="编辑账单" size="lg">
       <BillForm v-if="selectedBill" :loading="billLoading" :bill="selectedBill" @submit="handleUpdateBill"
         @cancel="showEditModal = false" />
-    </BaseModal>
+    </BaseModal> -->
 
     <!-- 账单详情模态框 -->
     <BaseModal v-model="showBillDetailModal" title="账单详情" size="md">
@@ -159,27 +159,25 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import { useBillStore } from '@/stores/bill'
 import { useStatisticsStore } from '@/stores/statistics'
-import type { Bill, BillFormType } from '@/types'
+import type { Bill } from '@/types'
 import { formatAmount, formatDate, getBillTypeName } from '@/utils'
 import dayjs from 'dayjs'
 
 import BillCard from '@/components/BillCard.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import BaseModal from '@/components/BaseModal.vue'
-import BillForm from '@/components/BillForm.vue'
 import BaseButton from '@/components/BaseButton.vue'
 
+const router = useRouter()
 const authStore = useAuthStore()
 const billStore = useBillStore()
 const statisticsStore = useStatisticsStore()
 
-const showBillModal = ref(false)
-const showEditModal = ref(false)
 const showBillDetailModal = ref(false)
-const billLoading = ref(false)
 const selectedBill = ref<Bill | null>(null)
 
 // 当前日期时间
@@ -243,51 +241,49 @@ function handleBillClick(bill: Bill) {
 
 // 编辑账单
 function handleEditBill(bill: Bill) {
-  selectedBill.value = bill
-  showBillDetailModal.value = false
-  showEditModal.value = true
+  router.push(`/bills/edit/${bill.id}`)
 }
 
 // 创建账单
-async function handleCreateBill(form: BillFormType) {
-  billLoading.value = true
-  try {
-    await billStore.createBill(form)
-    showBillModal.value = false
+// async function handleCreateBill(form: BillFormType) {
+//   billLoading.value = true
+//   try {
+//     await billStore.createBill(form)
+//     showBillModal.value = false
 
-    // 刷新数据
-    await Promise.all([
-      billStore.fetchRecentBills(),
-      statisticsStore.fetchCurrentMonthStats(),
-    ])
-  } catch (error) {
-    console.error('创建账单失败:', error)
-  } finally {
-    billLoading.value = false
-  }
-}
+//     // 刷新数据
+//     await Promise.all([
+//       billStore.fetchRecentBills(),
+//       statisticsStore.fetchCurrentMonthStats(),
+//     ])
+//   } catch (error) {
+//     console.error('创建账单失败:', error)
+//   } finally {
+//     billLoading.value = false
+//   }
+// }
 
 // 更新账单
-async function handleUpdateBill(form: BillFormType) {
-  if (!selectedBill.value) return
+// async function handleUpdateBill(form: BillFormType) {
+//   if (!selectedBill.value) return
 
-  billLoading.value = true
-  try {
-    await billStore.updateBill(selectedBill.value.id, form)
-    showEditModal.value = false
-    selectedBill.value = null
+//   billLoading.value = true
+//   try {
+//     await billStore.updateBill(selectedBill.value.id, form)
+//     showEditModal.value = false
+//     selectedBill.value = null
 
-    // 刷新数据
-    await Promise.all([
-      billStore.fetchRecentBills(),
-      statisticsStore.fetchCurrentMonthStats(),
-    ])
-  } catch (error) {
-    console.error('更新账单失败:', error)
-  } finally {
-    billLoading.value = false
-  }
-}
+//     // 刷新数据
+//     await Promise.all([
+//       billStore.fetchRecentBills(),
+//       statisticsStore.fetchCurrentMonthStats(),
+//     ])
+//   } catch (error) {
+//     console.error('更新账单失败:', error)
+//   } finally {
+//     billLoading.value = false
+//   }
+// }
 
 // 页面初始化
 onMounted(async () => {
