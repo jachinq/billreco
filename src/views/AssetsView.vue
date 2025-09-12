@@ -8,9 +8,9 @@
       </div>
       <BaseButton
         type="primary"
-        @click="showAccountModal = true"
+        @click="router.push('/account-manage')"
       >
-        + 添加账户
+        账户管理
       </BaseButton>
     </div>
 
@@ -93,7 +93,7 @@
             type="primary"
             size="sm"
             class="mt-2"
-            @click="showAccountModal = true"
+            @click="router.push('/account-manage')"
           >
             添加第一个账户
           </BaseButton>
@@ -152,18 +152,7 @@
     </div>
 
     <!-- 添加/编辑账户模态框 -->
-    <BaseModal
-      v-model="showAccountModal"
-      :title="editingAccount ? '编辑账户' : '添加账户'"
-      size="md"
-    >
-      <AccountForm
-        :account="editingAccount"
-        :loading="accountLoading"
-        @submit="handleSubmitAccount"
-        @cancel="handleCancelAccount"
-      />
-    </BaseModal>
+    <!-- 已移除，使用独立的账户管理页面 -->
 
     <!-- 账户详情模态框 -->
     <BaseModal
@@ -227,6 +216,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
+import { useRouter } from 'vue-router'
 import { useAccountStore } from '@/stores/account'
 import { useStatisticsStore } from '@/stores/statistics'
 import type { Account, AccountFormType } from '@/types'
@@ -240,15 +230,13 @@ import BaseModal from '@/components/BaseModal.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseSelect from '@/components/BaseSelect.vue'
-import AccountForm from '@/components/AccountForm.vue'
+// AccountForm 已移除，使用独立的账户管理页面
 
+const router = useRouter()
 const accountStore = useAccountStore()
 const statisticsStore = useStatisticsStore()
 
-const showAccountModal = ref(false)
 const showAccountDetailModal = ref(false)
-const accountLoading = ref(false)
-const editingAccount = ref<Account | null>(null)
 const selectedAccount = ref<Account | null>(null)
 const searchQuery = ref('')
 const filterType = ref('all')
@@ -375,18 +363,17 @@ function handleAccountClick(account: Account) {
   showAccountDetailModal.value = true
 }
 
-// 处理编辑账户
+// 处理编辑账户 - 跳转到账户管理页面
 function handleEditAccount(account: Account) {
-  editingAccount.value = account
-  showAccountModal.value = true
+  // 传递账户ID到账户管理页面
+  router.push({ path: '/account-manage', query: { edit: account.id } })
 }
 
-// 从详情页编辑
+// 从详情页编辑 - 跳转到账户管理页面
 function handleEditFromDetail() {
   if (selectedAccount.value) {
-    editingAccount.value = selectedAccount.value
     showAccountDetailModal.value = false
-    showAccountModal.value = true
+    router.push({ path: '/account-manage', query: { edit: selectedAccount.value.id } })
   }
 }
 
@@ -401,30 +388,8 @@ async function handleDeleteAccount(account: Account) {
   }
 }
 
-// 提交账户表单
-async function handleSubmitAccount(form: AccountFormType) {
-  accountLoading.value = true
-  try {
-    if (editingAccount.value) {
-      await accountStore.updateAccount(editingAccount.value.id, form)
-    } else {
-      await accountStore.createAccount(form)
-    }
-    
-    handleCancelAccount()
-    accountStore.fetchTotalAssets()
-  } catch (error) {
-    console.error('保存账户失败:', error)
-  } finally {
-    accountLoading.value = false
-  }
-}
-
-// 取消账户表单
-function handleCancelAccount() {
-  showAccountModal.value = false
-  editingAccount.value = null
-}
+// 删除不再需要的函数
+// handleSubmitAccount 和 handleCancelAccount 已移除
 
 // 页面初始化
 onMounted(() => {
