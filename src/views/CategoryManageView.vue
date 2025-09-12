@@ -128,7 +128,7 @@
                           @click="handleTransferBills(category)">
                           转移账单
                         </button>
-                        <button class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                        <button class="block w-full text-left px-4 py-2 text-sm text-error-text hover:bg-red-50"
                           @click="handleDeleteCategory(category)">
                           删除分类
                         </button>
@@ -182,7 +182,7 @@
                           @click="handleTransferBills(child)">
                           转移账单
                         </button>
-                        <button class="block w-full text-left px-4 py-2 text-sm text-red-600 hover:bg-red-50"
+                        <button class="block w-full text-left px-4 py-2 text-sm text-error-text hover:bg-red-50"
                           @click="handleDeleteCategory(child)">
                           删除分类
                         </button>
@@ -316,7 +316,7 @@
               </option>
             </optgroup>
           </select>
-          <div v-if="transferFormErrors.toCategoryId" class="mt-1 text-sm text-red-600">
+          <div v-if="transferFormErrors.toCategoryId" class="mt-1 text-sm text-error-text">
             {{ transferFormErrors.toCategoryId }}
           </div>
         </div>
@@ -393,7 +393,7 @@
               </div>
               <span :class="[
                 'font-semibold',
-                bill.bill_type === 'expense' ? 'text-red-600' : 'text-green-600'
+                bill.bill_type === 'expense' ? 'text-error-text' : 'text-green-600'
               ]">
                 {{ bill.bill_type === 'expense' ? '-' : '+' }}{{ formatAmount(bill.amount) }}
               </span>

@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+  <div class="card p-6">
     <!-- 标题和图标 -->
     <div class="flex items-center justify-between mb-4">
       <div class="flex items-center space-x-3">
@@ -12,8 +12,8 @@
           <component :is="icon" :class="['w-6 h-6', iconColorClass]" />
         </div>
         <div>
-          <h3 class="text-lg font-semibold text-gray-900">{{ title }}</h3>
-          <p v-if="subtitle" class="text-sm text-gray-500">{{ subtitle }}</p>
+          <h3 class="text-lg font-semibold text-text-primary">{{ title }}</h3>
+          <p v-if="subtitle" class="text-sm text-text-muted">{{ subtitle }}</p>
         </div>
       </div>
       
@@ -34,13 +34,13 @@
       <div :class="['text-3xl font-bold', valueColorClass]">
         {{ formatAmount(value) }}
       </div>
-      <p v-if="description" class="text-sm text-gray-500 mt-1">
+      <p v-if="description" class="text-sm text-text-muted mt-1">
         {{ description }}
       </p>
     </div>
 
     <!-- 额外内容 -->
-    <div v-if="$slots.default" class="mt-4 pt-4 border-t border-gray-100">
+    <div v-if="$slots.default" class="mt-4 pt-4 border-t border-border-secondary">
       <slot></slot>
     </div>
 
@@ -72,11 +72,11 @@ const props = withDefaults(defineProps<Props>(), {
 const valueColorClass = computed(() => {
   switch (props.type) {
     case 'expense':
-      return 'text-red-600'
+      return 'text-error-text'
     case 'income':
       return 'text-green-600'
     case 'balance':
-      return props.value >= 0 ? 'text-green-600' : 'text-red-600'
+      return props.value >= 0 ? 'text-green-600' : 'text-error-text'
     default:
       return 'text-gray-900'
   }
@@ -98,7 +98,7 @@ const iconBgClass = computed(() => {
 const iconColorClass = computed(() => {
   switch (props.type) {
     case 'expense':
-      return 'text-red-600'
+      return 'text-error-text'
     case 'income':
       return 'text-green-600'
     case 'balance':
@@ -125,9 +125,9 @@ const trendColorClass = computed(() => {
   if (props.trend === undefined) return ''
   
   if (props.trend > 0) {
-    return props.type === 'expense' ? 'text-red-500' : 'text-green-500'
+    return props.type === 'expense' ? 'text-error-text' : 'text-green-500'
   } else if (props.trend < 0) {
-    return props.type === 'expense' ? 'text-green-500' : 'text-red-500'
+    return props.type === 'expense' ? 'text-green-500' : 'text-error-text'
   } else {
     return 'text-gray-500'
   }

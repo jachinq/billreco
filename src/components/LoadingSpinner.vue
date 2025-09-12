@@ -36,7 +36,7 @@ const containerClass = computed(() => {
 const spinnerClass = computed(() => {
   const colorClass = {
     blue: 'text-blue-600',
-    red: 'text-red-600',
+    red: 'text-error-text',
     green: 'text-green-600',
     gray: 'text-gray-600'
   }[props.color] || 'text-blue-600'

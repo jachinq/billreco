@@ -17,6 +17,16 @@ export default defineConfig(async () => ({
     },
   },
 
+  // CSS 配置
+  css: {
+    // 确保处理 CSS 变量和暗色模式
+    preprocessorOptions: {
+      css: {
+        additionalData: '@import "@/css/index.css";'
+      }
+    }
+  },
+
   // Vite options tailored for Tauri development and only applied in `tauri dev` or `tauri build`
   //
   // 1. prevent Vite from obscuring rust errors

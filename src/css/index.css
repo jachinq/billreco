@@ -1,11 +1,16 @@
 @import "tailwindcss";
 
+@import "./theme.css" layer(theme);
+
+
 /* 自定义样式 */
 body {
   font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
   margin: 0;
   padding: 0;
-  background-color: #f9fafb;
+  background-color: var(--color-background-secondary);
+  color: var(--color-text-primary);
+  transition: background-color 0.3s ease, color 0.3s ease;
 }
 
 /* 滚动条样式 */
@@ -15,17 +20,18 @@ body {
 }
 
 ::-webkit-scrollbar-track {
-  background: #f1f1f1;
+  background: var(--color-background-secondary);
   border-radius: 3px;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #c1c1c1;
+  background: var(--color-border-primary);
   border-radius: 3px;
+  transition: background-color 0.3s ease;
 }
 
 ::-webkit-scrollbar-thumb:hover {
-  background: #a8a8a8;
+  background: var(--color-text-muted);
 }
 
 /* 表单元素通用样式 */
@@ -90,11 +96,50 @@ textarea:focus {
 
 /* 卡片阴影 */
 .card-shadow {
-  box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  box-shadow: 0 1px 3px 0 var(--color-card-shadow), 0 1px 2px 0 var(--color-card-shadow);
 }
 
 .card-shadow-lg {
-  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 10px 15px -3px var(--color-card-hover-shadow), 0 4px 6px -2px var(--color-card-shadow);
+}
+
+/* 卡片基础样式 */
+.card {
+  background-color: var(--color-card-background);
+  border: 1px solid var(--color-card-border);
+  border-radius: 0.5rem;
+  box-shadow: 0 1px 3px 0 var(--color-card-shadow), 0 1px 2px 0 var(--color-card-shadow);
+  transition: all 0.2s ease-in-out;
+}
+
+.card:hover {
+  box-shadow: 0 4px 6px -1px var(--color-card-hover-shadow), 0 2px 4px -1px var(--color-card-shadow);
+  background-color: var(--color-card-hover-bg);
+}
+
+/* 卡片状态样式 */
+.card-success {
+  background-color: var(--color-card-success-bg);
+  border-color: var(--color-card-success-border);
+  color: var(--color-card-success-text);
+}
+
+.card-warning {
+  background-color: var(--color-card-warning-bg);
+  border-color: var(--color-card-warning-border);
+  color: var(--color-card-warning-text);
+}
+
+.card-error {
+  background-color: var(--color-card-error-bg);
+  border-color: var(--color-card-error-border);
+  color: var(--color-card-error-text);
+}
+
+.card-info {
+  background-color: var(--color-card-info-bg);
+  border-color: var(--color-card-info-border);
+  color: var(--color-card-info-text);
 }
 
 /* 加载状态 */

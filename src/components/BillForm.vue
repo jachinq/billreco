@@ -2,13 +2,13 @@
   <form @submit.prevent="handleSubmit" class="space-y-6">
     <!-- 账单类型 -->
     <div>
-      <label class="block text-sm font-medium text-gray-700 mb-2">账单类型</label>
+      <label class="block text-sm font-medium text-text-secondary mb-2">账单类型</label>
       <div class="grid grid-cols-3 gap-3" v-if="!isEdit">
         <button v-for="type in billTypes" :key="type.value" type="button" :class="[
           'p-1 border rounded-lg text-sm font-medium transition-colors cursor-pointer',
           form.bill_type === type.value
-            ? 'border-blue-500 bg-blue-50 text-blue-700'
-            : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+            ? 'border-info-border bg-info-bg text-info-text'
+            : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
         ]" @click="form.bill_type = type.value">
           <span class="mr-1">{{ type.icon }}</span>
           <span>{{ type.label }}</span>
@@ -19,8 +19,8 @@
         <button v-if="type.value === form.bill_type" :key="type.value" type="button" :class="[
           'p-2 border rounded-lg text-sm font-medium transition-colors cursor-pointer',
           form.bill_type === type.value
-            ? 'border-blue-500 bg-blue-50 text-blue-700'
-            : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+             ? 'border-info-border bg-info-bg text-info-text'
+            : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
         ]" @click="form.bill_type = type.value">
           <span class="mr-1">{{ type.icon }}</span>
           <span>{{ type.label }}</span>
@@ -35,11 +35,11 @@
     <!-- 金额 -->
      <div class="flex flex-col">
        <div class="flex items-center justify-between">
-         <input class="flex-2" v-model="form.amount" type="number" placeholder="请输入金额" />
+         <input class="flex-2 bg-card-primary block w-full border border-muted rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" v-model="form.amount" type="number" placeholder="请输入金额" />
          <BaseButton type="text" size="sm" class="cursor-pointer" html-type="button" @click="showCaculator = !showCaculator">计算器</BaseButton>
        </div>
      </div>
-    <span v-if="errors.amount" class="ml-1 text-sm text-red-600">{{ errors.amount }}</span>
+    <span v-if="errors.amount" class="ml-1 text-sm text-error-text">{{ errors.amount }}</span>
 
     <Calculator v-if="showCaculator" :initial-value="form.amount" :precision="2" @result="handleResult"
       @cancel="showCaculator = false" />
@@ -73,7 +73,7 @@
     <!-- 备注 -->
     <div>
       <input type="text" v-model="form.description"
-        class="block w-full border border-gray-300 rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+        class="block w-full border border-muted rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
         placeholder="备注"></input>
     </div>
 

@@ -1,10 +1,10 @@
 <template>
-  <div class="space-y-6">
+  <div class="space-y-4">
     <!-- 页面标题 -->
     <div class="flex items-center justify-between">
       <div>
-        <h1 class="text-2xl font-bold text-gray-900">资产管理</h1>
-        <p class="text-gray-600">管理您的账户和查看资产概览</p>
+        <h1 class="text-2xl font-bold text-text-primary">资产管理</h1>
+        <p class="text-text-secondary">管理您的账户和查看资产概览</p>
       </div>
       <BaseButton
         type="primary"
@@ -15,7 +15,7 @@
     </div>
 
     <!-- 总资产概览 -->
-    <div class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-6 text-white">
+    <div class="bg-gradient-to-r from-blue-500 to-purple-600 rounded-lg p-6 text-text-primary">
       <div class="flex items-center justify-between">
         <div>
           <h2 class="text-lg font-medium opacity-90">总资产</h2>
@@ -36,30 +36,30 @@
     </div>
 
     <!-- 账户类型统计 -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+    <div class="grid grid-cols-2 lg:grid-cols-4 xl:grid-cols-6 gap-2">
       <div
         v-for="(typeData, type) in accountTypeStats"
         :key="type"
-        class="bg-white rounded-lg shadow-sm border border-gray-200 p-4"
+        class="bg-card-primary rounded-lg shadow-sm border border-card-secondary p-4"
       >
         <div class="flex items-center space-x-3">
-          <div class="w-10 h-10 bg-blue-100 rounded-lg flex items-center justify-center">
+          <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
             <component :is="getAccountTypeIcon(type)" class="w-5 h-5 text-blue-600" />
           </div>
           <div>
-            <div class="text-sm text-gray-600">{{ getAccountTypeName(type) }}</div>
+            <div class="text-sm text-text-primary">{{ getAccountTypeName(type) }}</div>
             <div class="font-semibold">{{ formatAmount(typeData.balance) }}</div>
-            <div class="text-xs text-gray-500">{{ typeData.count }} 个账户</div>
+            <div class="text-xs text-text-primary">{{ typeData.count }} 个账户</div>
           </div>
         </div>
       </div>
     </div>
 
     <!-- 账户列表 -->
-    <div class="bg-white rounded-lg shadow-sm border border-gray-200">
-      <div class="p-6 border-b border-gray-200">
+    <div class="bg-card-primary rounded-lg shadow-sm border border-card-secondary">
+      <div class="p-6 border-b border-card-secondary">
         <div class="flex items-center justify-between">
-          <h2 class="text-lg font-semibold text-gray-900">账户列表</h2>
+          <h2 class="text-lg font-semibold text-text-primary">账户列表</h2>
           <div class="flex items-center space-x-2">
             <!-- 搜索 -->
             <BaseInput

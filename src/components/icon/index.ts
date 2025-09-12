@@ -6,6 +6,12 @@ import WarningIcon from './WarningIcon.vue'
 import DangerIcon from './DangerIcon.vue'
 import InfoIcon from './InfoIcon.vue'
 import SuccessIcon from './SuccessIcon.vue'
+import CheckIcon from './CheckIcon.vue'
+import ComputerIcon from './ComputerIcon.vue'
+import MoonIcon from './MoonIcon.vue'
+import SunIcon from './SunIcon.vue'
+import ArrowLeftIcon from './ArrowLeftIcon.vue'
+import ArrowRightIcon from './ArrowRightIcon.vue'
 
 export {
   HomeIcon,
@@ -15,7 +21,13 @@ export {
   WarningIcon,
   DangerIcon,
   InfoIcon,
-  SuccessIcon
+  SuccessIcon,
+  CheckIcon,
+  ComputerIcon,
+  MoonIcon,
+  SunIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
 }
 
 // 图标映射对象，方便在模板中使用
@@ -27,7 +39,13 @@ export const iconMap = {
   warning: WarningIcon,
   danger: DangerIcon,
   info: InfoIcon,
-  success: SuccessIcon
+  success: SuccessIcon,
+  check: CheckIcon,
+  computer: ComputerIcon,
+  moon: MoonIcon,
+  sun: SunIcon,
+  arrowLeft: ArrowLeftIcon,
+  arrowRight: ArrowRightIcon,
 } as const
 
 // 导出图标类型

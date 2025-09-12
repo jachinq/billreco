@@ -48,7 +48,7 @@
         </BaseButton>
 
         <!-- 错误提示 -->
-        <div v-if="errorMessage" class="text-red-600 text-sm text-center">
+        <div v-if="errorMessage" class="text-error-text text-sm text-center">
           {{ errorMessage }}
         </div>
       </form>

@@ -29,7 +29,7 @@
           <div>{{ type.label }}</div>
         </button>
       </div>
-      <div v-if="errors.account_type" class="mt-1 text-sm text-red-600">
+      <div v-if="errors.account_type" class="mt-1 text-sm text-error-text">
         {{ errors.account_type }}
       </div>
     </div>
@@ -71,7 +71,7 @@
           title="选择自定义颜色"
         />
       </div>
-      <div v-if="errors.color" class="mt-1 text-sm text-red-600">
+      <div v-if="errors.color" class="mt-1 text-sm text-error-text">
         {{ errors.color }}
       </div>
     </div>

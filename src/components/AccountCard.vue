@@ -1,6 +1,6 @@
 <template>
   <div 
-    class="bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow cursor-pointer"
+    class="card p-4 cursor-pointer hover:animate-card-hover"
     @click="$emit('click', account)"
   >
     <div class="flex items-center justify-between">
@@ -8,7 +8,7 @@
       <div class="flex items-center space-x-3">
         <!-- 账户图标 -->
         <div 
-          class="w-12 h-12 rounded-full flex items-center justify-center text-white"
+          class="w-12 h-12 rounded-full flex items-center justify-center text-text-primary"
           :style="{ backgroundColor: account.color }"
         >
           <component :is="accountIcon" class="w-6 h-6" />
@@ -16,9 +16,9 @@
 
         <!-- 账户信息 -->
         <div>
-          <h3 class="text-lg font-semibold text-gray-900">{{ account.name }}</h3>
-          <p class="text-sm text-gray-500">{{ getAccountTypeName(account.account_type) }}</p>
-          <p v-if="account.description" class="text-xs text-gray-400 mt-1">
+          <h3 class="text-lg font-semibold text-text-primary">{{ account.name }}</h3>
+          <p class="text-sm text-text-muted">{{ getAccountTypeName(account.account_type) }}</p>
+          <p v-if="account.description" class="text-xs text-text-muted mt-1">
             {{ account.description }}
           </p>
         </div>
@@ -26,10 +26,10 @@
 
       <!-- 余额 -->
       <div class="text-right">
-        <div class="text-xl font-bold text-gray-900">
+        <div class="text-xl font-bold text-text-primary">
           {{ formatAmount(account.balance) }}
         </div>
-        <div class="text-xs text-gray-500">
+        <div class="text-xs text-text-muted">
           余额
         </div>
       </div>
@@ -44,7 +44,7 @@
         编辑
       </button>
       <button
-        class="text-red-600 hover:text-red-800 text-sm"
+        class="text-error-text hover:text-red-800 text-sm"
         @click.stop="$emit('delete', account)"
       >
         删除

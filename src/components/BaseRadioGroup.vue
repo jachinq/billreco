@@ -1,9 +1,9 @@
 <template>
   <div class="space-y-2">
     <!-- 标签 -->
-    <label v-if="label" class="block text-sm font-medium text-gray-700">
+    <label v-if="label" class="block text-sm font-medium text-text-muted">
       {{ label }}
-      <span v-if="required" class="text-red-500">*</span>
+      <span v-if="required" class="text-error-text">*</span>
     </label>
 
     <!-- Radio 选项 -->
@@ -37,23 +37,23 @@
           </div>
           
           <!-- 选项描述 -->
-          <div v-if="option.description" class="text-sm text-gray-500">
+          <div v-if="option.description" class="text-sm text-text-muted">
             {{ option.description }}
           </div>
         </div>
         
         <!-- 选项图标 -->
         <div v-if="option.icon" class="ml-2">
-          <component :is="option.icon" class="w-5 h-5 text-gray-400" />
+          <component :is="option.icon" class="w-5 h-5 text-text-muted" />
         </div>
       </label>
     </div>
 
     <!-- 错误提示 -->
-    <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
+    <p v-if="error" class="text-sm text-error-text">{{ error }}</p>
     
     <!-- 帮助文本 -->
-    <p v-if="help && !error" class="text-sm text-gray-500">{{ help }}</p>
+    <p v-if="help && !error" class="text-sm text-text-muted">{{ help }}</p>
   </div>
 </template>
 
@@ -127,9 +127,9 @@ const optionClass = computed(() => {
   const pClass = p[props.size]
 
   if (props.variant === 'card') {
-    return `${baseClass} ${pClass} border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors`
+    return `${baseClass} ${pClass} border border-card-border rounded-lg hover:bg-card-hover-bg transition-colors`
   } else if (props.variant === 'button') {
-    return `${baseClass} ${pClass} border border-gray-300 rounded-md text-center hover:bg-gray-50 transition-colors`
+    return `${baseClass} ${pClass} border border-border-primary rounded-md text-center hover:bg-card-hover-bg transition-colors`
   }
   
   return baseClass
@@ -163,7 +163,7 @@ const labelClass = computed(() => {
     lg: 'text-lg'
   }[props.size]
   
-  const colorClass = props.disabled ? 'text-gray-400' : 'text-gray-900'
+  const colorClass = props.disabled ? 'text-text-muted' : 'text-text-primary'
   
   return `${baseClass} ${sizeClass} ${colorClass}`
 })

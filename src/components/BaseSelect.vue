@@ -1,8 +1,8 @@
 <template>
   <div class="relative">
-    <label v-if="label" :for="selectId" class="block text-sm font-medium text-gray-700 mb-1">
+    <label v-if="label" :for="selectId" class="block text-sm font-medium text-text-muted mb-1">
       {{ label }}
-      <span v-if="required" class="text-red-500">*</span>
+      <span v-if="required" class="text-error-text">*</span>
     </label>
     
     <div class="relative">
@@ -13,13 +13,14 @@
         :class="selectClass"
         @change="handleChange"
       >
-        <option v-if="placeholder" value="" disabled>{{ placeholder }}</option>
+        <option v-if="placeholder" value="" disabled class="bg-primary text-text-secondary">{{ placeholder }}</option>
         <option
           v-for="option in options"
           :key="option.value"
           :value="option.value"
           :disabled="option.disabled"
           :selected="option.value === currentValue"
+          class="bg-primary text-text-secondary"
         >
           {{ option.label }}
         </option>
@@ -27,17 +28,17 @@
       
       <!-- 下拉箭头 -->
       <div class="absolute inset-y-0 right-0 flex items-center px-2 pointer-events-none">
-        <svg class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="h-5 w-5 text-text-secondary" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
         </svg>
       </div>
     </div>
     
     <!-- 错误提示 -->
-    <p v-if="error" class="mt-1 text-sm text-red-600">{{ error }}</p>
+    <p v-if="error" class="mt-1 text-sm text-error-text">{{ error }}</p>
     
     <!-- 帮助文本 -->
-    <p v-if="help && !error" class="mt-1 text-sm text-gray-500">{{ help }}</p>
+    <p v-if="help && !error" class="mt-1 text-sm text-text-muted">{{ help }}</p>
   </div>
 </template>
 
@@ -98,7 +99,7 @@ const selectClass = computed(() => {
   } else if (props.disabled) {
     stateClass = 'border-gray-300 bg-gray-50 text-gray-500 cursor-not-allowed'
   } else {
-    stateClass = 'border-gray-300 focus:border-blue-500 focus:ring-blue-500'
+    stateClass = 'border-muted focus:border-blue-500 focus:ring-blue-500'
   }
   
   return `${baseClass} ${sizeClass} ${stateClass}`

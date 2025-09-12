@@ -1,16 +1,16 @@
 <template>
   <div class="space-y-4">
     <!-- 标签 -->
-    <label v-if="label" class="block text-sm font-medium text-gray-700">
+    <label v-if="label" class="block text-sm font-medium text-text-scondary">
       {{ label }}
-      <span v-if="required" class="text-red-500">*</span>
+      <span v-if="required" class="text-error-text">*</span>
     </label>
     
     <!-- 分类选择容器 -->
     <div class="flex flex-col gap-2">
       <!-- 一级分类选择 -->
       <div class="flex-1">
-        <div class="text-xs text-gray-500 mb-2">一级分类</div>
+        <div class="text-xs text-text-muted mb-2">一级分类</div>
         <div class="flex gap-2">
           <button
             v-for="category in parentCategories"
@@ -19,8 +19,8 @@
             :class="[
               'p-3 border rounded-lg text-sm font-medium transition-colors text-center',
               selectedParentId === category.id
-                ? 'border-blue-500 bg-blue-50 text-blue-700'
-                : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+               ? 'border-info-border bg-info-bg text-info-text'
+               : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
             ]"
             @click="selectParent(category.id)"
           >
@@ -41,8 +41,8 @@
             :class="[
               'p-3 border rounded-lg text-sm font-medium transition-colors text-center',
               selectedChildId === category.id
-                ? 'border-blue-500 bg-blue-50 text-blue-700'
-                : 'border-gray-300 bg-white text-gray-700 hover:bg-gray-50'
+                 ? 'border-info-border bg-info-bg text-info-text'
+            : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
             ]"
             @click="selectChild(category.id)"
           >
@@ -57,14 +57,14 @@
     </div>
     
     <!-- 当前选择显示 -->
-    <div v-if="selectedDisplay" class="flex justify-between text-sm text-gray-600 bg-gray-50 rounded p-2">
+    <div v-if="selectedDisplay" class="flex justify-between text-sm text-text-muted bg-primary rounded p-2">
       已选择：{{ selectedDisplay }}
 
       <!-- 清空选择按钮 -->
     <div v-if="selectedParentId || selectedChildId" class="flex justify-end">
       <button
         type="button"
-        class="text-sm text-gray-500 hover:text-gray-700 underline"
+        class="text-sm text-text-secondary hover:text-text-muted underline cursor-pointer"
         @click="clearSelection"
       >
         清空选择
@@ -75,7 +75,7 @@
     
     
     <!-- 错误提示 -->
-    <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
+    <p v-if="error" class="text-sm text-error-text">{{ error }}</p>
   </div>
 </template>
 

@@ -1,5 +1,5 @@
 <template>
-  <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4 hover:shadow-md transition-shadow cursor-pointer"
+  <div class="bg-card-primary border-card-secondary rounded-lg p-4 cursor-pointer hover:animate-card-hover"
     @click="$emit('click', bill)">
     <div class="flex items-center justify-between">
       <!-- 左侧信息 -->
@@ -7,11 +7,10 @@
         <!-- 分类图标 -->
         <CategoryIcon :category="bill.category" />
 
-
         <!-- 账单信息 -->
         <div class="flex-1 min-w-0">
           <div class="flex items-center space-x-2">
-            <h3 class="text-sm font-medium text-gray-900 truncate">
+            <h3 class="text-sm font-medium text-text-primary truncate">
               {{ bill.category?.name || getBillTypeName(bill.bill_type) }}
             </h3>
             <span :class="[
@@ -22,7 +21,7 @@
             </span>
           </div>
 
-          <div class="mt-1 flex items-center space-x-2 text-xs text-gray-500">
+          <div class="mt-1 flex items-center space-x-2 text-xs text-text-muted">
             <!-- 账户信息 -->
             <span v-if="bill.account">{{ bill.account.name }}</span>
 
@@ -38,7 +37,7 @@
           </div>
 
           <!-- 备注 -->
-          <p v-if="bill.description" class="mt-1 text-xs text-gray-500 truncate">
+          <p v-if="bill.description" class="mt-1 text-xs text-text-muted truncate">
             {{ bill.description }}
           </p>
         </div>
@@ -52,21 +51,23 @@
         ]">
           {{ formatAmount(bill.amount) }}
         </div>
-        <div class="text-xs text-gray-500">
+        <div class="text-xs text-text-muted">
           {{ formatDate(bill.date, 'MM-DD') }}
+        </div>
+
+        <!-- 操作按钮 -->
+        <div v-if="showActions" class="flex justify-end space-x-2">
+          <button class="text-info-text hover:text-info-hover text-sm" @click.stop="$emit('edit', bill)">
+            编辑
+          </button>
+          <button class="text-error-text hover:text-error-hover text-sm" @click.stop="$emit('delete', bill)">
+            删除
+          </button>
         </div>
       </div>
     </div>
 
-    <!-- 操作按钮 -->
-    <div v-if="showActions" class="mt-3 flex justify-end space-x-2">
-      <button class="text-blue-600 hover:text-blue-800 text-sm" @click.stop="$emit('edit', bill)">
-        编辑
-      </button>
-      <button class="text-red-600 hover:text-red-800 text-sm" @click.stop="$emit('delete', bill)">
-        删除
-      </button>
-    </div>
+
   </div>
 </template>
 
@@ -94,11 +95,11 @@ defineEmits<{
 const typeColorClass = computed(() => {
   switch (props.bill.bill_type) {
     case 'expense':
-      return 'bg-red-100 text-red-800'
+      return 'bg-error-bg text-error-text'
     case 'income':
-      return 'bg-green-100 text-green-800'
+      return 'bg-success-bg text-success-text'
     case 'transfer':
-      return 'bg-blue-100 text-blue-800'
+      return 'bg-info-bg text-info-text'
     default:
       return 'bg-gray-100 text-gray-800'
   }
@@ -107,11 +108,11 @@ const typeColorClass = computed(() => {
 const amountColorClass = computed(() => {
   switch (props.bill.bill_type) {
     case 'expense':
-      return 'text-red-600'
+      return 'text-error-text'
     case 'income':
-      return 'text-green-600'
+      return 'text-success-text'
     case 'transfer':
-      return 'text-blue-600'
+      return 'text-info-text'
     default:
       return 'text-gray-600'
   }

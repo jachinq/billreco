@@ -1,0 +1,99 @@
+
+@theme {
+  --color-primary: var(--color-background-primary);
+  --color-secondary: var(--color-background-secondary);
+  --color-muted: var(--color-background-muted);
+  --color-text-primary: var(--color-text-primary);
+  --color-text-secondary: var(--color-text-secondary);
+  --color-text-muted: var(--color-text-muted);
+  --color-card-primary: var(--color-card-background);
+  --color-card-secondary: var(--color-card-border);
+  --color-card-shadow: var(--color-card-shadow);
+  --color-card-hover-shadow: var(--color-card-hover-shadow);
+  --color-card-hover-bg: var(--color-card-hover-bg);
+
+  --color-success-bg: var(--color-success-bg);
+  --color-success-border: var(--color-success-border);
+  --color-success-text: var(--color-success-text);
+  --color-warning-bg: var(--color-warning-bg);
+  --color-warning-border: var(--color-warning-border);
+  --color-warning-text: var(--color-warning-text);
+  --color-error-bg: var(--color-error-bg);
+  --color-error-border: var(--color-error-border);
+  --color-error-text: var(--color-error-text);
+  --color-error-hover: var(--color-error-hover);
+  --color-info-bg: var(--color-info-bg);
+  --color-info-border: var(--color-info-border);
+  --color-info-text: var(--color-info-text);
+  --color-info-hover: var(--color-info-hover);
+}
+
+/* CSS 变量定义 - 明亮主题 */
+:root {
+  --color-background-primary: #ffffff;
+  --color-background-secondary: #f9fafb;
+  --color-background-muted: #f3f4f6;
+  --color-text-primary: #111827;
+  --color-text-secondary: #374151;
+  --color-text-muted: #6b7280;
+  --color-border-primary: #e5e7eb;
+  --color-border-secondary: #f3f4f6;
+  
+  /* 卡片相关颜色 */
+  --color-card-background: #ffffff;
+  --color-card-border: #e5e7eb;
+  --color-card-shadow: rgba(0, 0, 0, 0.1);
+  --color-card-hover-shadow: rgba(0, 0, 0, 0.15);
+  --color-card-hover-bg: #f9fafb;
+  
+  /* 状态颜色 */
+  --color-success-bg: #f0fdf4;
+  --color-success-border: #bbf7d0;
+  --color-success-text: #166534;
+  --color-warning-bg: #fffbeb;
+  --color-warning-border: #fed7aa;
+  --color-warning-text: #b45309;
+  --color-error-bg: #fef2f2;
+  --color-error-border: #fecaca;
+  --color-error-text: #dc2626;
+  --color-error-hover: #f9a8a8;
+  --color-info-bg: #eff6ff;
+  --color-info-border: #bfdbfe;
+  --color-info-text: #2563eb;
+  --color-info-hover: #3b82f6;
+}
+
+/* CSS 变量定义 - 暗色主题 */
+.dark {
+  --color-background-primary: oklch(27.8% 0.033 256.848);
+  --color-background-secondary: oklch(32.8% 0.033 256.848);
+  --color-background-muted: oklch(42.7% 0.022 261.325);
+  --color-text-primary: #f9fafb;
+  --color-text-secondary: #e5e7eb;
+  --color-text-muted: #9ca3af;
+  --color-border-primary: #374151;
+  --color-border-secondary: #4b5563;
+  
+  /* 卡片相关颜色 */
+  --color-card-background: oklch(22.8% 0.033 256.848);
+  --color-card-border: #374151;
+  --color-card-shadow: rgba(0, 0, 0, 0.3);
+  --color-card-hover-shadow: rgba(0, 0, 0, 0.4);
+  --color-card-hover-bg: oklch(30.773% 0.03092 250.739);
+  
+  /* 状态颜色 */
+  --color-success-bg: #064e3b;
+  --color-success-border: #065f46;
+  --color-success-text: #34d399;
+  --color-warning-bg: #78350f;
+  --color-warning-border: #92400e;
+  --color-warning-text: #fbbf24;
+  --color-error-bg: #7f1d1d;
+  --color-error-border: #991b1b;
+  --color-error-text: #f87171;
+  --color-error-hover: #d24e4e;
+  --color-info-bg: #1e3a8a;
+  --color-info-border: #1e40af;
+  --color-info-text: #60a5fa;
+  --color-info-hover: #397ed2;
+}

@@ -1,21 +1,21 @@
 <template>
   <div class="p-10 flex justify-center">
-    <div class="w-full md:w-1/2 lg:1/3 xl:w-1/4">
+    <div class="w-full md:w-1/2 lg:1/3 xl:w-1/4 sm:min-w-[600px] flex flex-col gap-4">
       <!-- 页面标题 -->
       <div class="flex items-center gap-2">
-        <button @click="handleBack" class="p-2 rounded-lg hover:bg-gray-100 transition-colors">
-          <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <button @click="handleBack" class="p-2 rounded-lg bg-primary transition-colors">
+          <svg class="w-5 h-5 text-text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
         <div>
-          <h1 class="text-2xl font-bold text-gray-900">新增账单</h1>
-          <p class="text-gray-600">记录一笔新的收入、支出或转账</p>
+          <h1 class="text-2xl font-bold text-text-primary">新增账单</h1>
+          <p class="text-text-secondary">记录一笔新的收入、支出或转账</p>
         </div>
       </div>
 
       <!-- 表单区域 -->
-      <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+      <div class="bg-card-primary rounded-lg shadow-sm border border-card-secondary p-6">
         <BillForm :loading="loading" @submit="handleSubmit" @cancel="handleCancel" />
       </div>
     </div>

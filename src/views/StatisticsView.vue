@@ -124,7 +124,7 @@
           <div v-for="(bill, index) in topExpenses" :key="bill.id" class="flex items-center justify-between">
             <div class="flex items-center space-x-3">
               <div
-                class="w-6 h-6 bg-red-100 text-red-600 rounded-full flex items-center justify-center text-xs font-bold">
+                class="w-6 h-6 bg-red-100 text-error-text rounded-full flex items-center justify-center text-xs font-bold">
                 {{ index + 1 }}
               </div>
               <div>
@@ -132,7 +132,7 @@
                 <div class="text-xs text-gray-500">{{ formatDate(bill.date, 'MM-DD') }}</div>
               </div>
             </div>
-            <div class="text-red-600 font-semibold">
+            <div class="text-error-text font-semibold">
               {{ formatAmount(bill.amount) }}
             </div>
           </div>

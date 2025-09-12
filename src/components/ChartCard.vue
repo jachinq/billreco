@@ -1,8 +1,8 @@
 <template>
-  <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+  <div class="card p-6">
     <!-- 图表标题 -->
     <div class="flex items-center justify-between mb-4">
-      <h3 class="text-lg font-semibold text-gray-900">{{ title }}</h3>
+      <h3 class="text-lg font-semibold text-text-primary">{{ title }}</h3>
       <div v-if="$slots.actions" class="flex items-center space-x-2">
         <slot name="actions"></slot>
       </div>
@@ -14,7 +14,7 @@
     </div>
 
     <!-- 图表说明 -->
-    <div v-if="$slots.legend" class="mt-4 pt-4 border-t border-gray-100">
+    <div v-if="$slots.legend" class="mt-4 pt-4 border-t border-border-secondary">
       <slot name="legend"></slot>
     </div>
   </div>

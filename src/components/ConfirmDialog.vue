@@ -9,15 +9,15 @@
     @close="handleCancel"
   >
     <!-- 图标区域 -->
-    <div class="flex items-center mb-4" v-if="showIcon">
+    <div class="flex items-center" v-if="showIcon">
       <div :class="iconClass">
         <component :is="currentIcon" />
       </div>
     </div>
 
     <!-- 内容区域 -->
-    <div class="text-gray-900">
-      <p v-if="message" class="text-sm leading-relaxed">{{ message }}</p>
+    <div class="text-center">
+      <p v-if="message" class="leading-relaxed" :class="textClass">{{ message }}</p>
       <slot v-else></slot>
     </div>
 
@@ -93,13 +93,22 @@ const currentIcon = computed(() => {
 const iconClass = computed(() => {
   const baseClass = 'flex items-center justify-center w-12 h-12 mx-auto mb-4 rounded-full'
   const typeClass = {
-    warning: 'bg-yellow-100 text-yellow-600',
-    danger: 'bg-red-100 text-red-600',
-    info: 'bg-blue-100 text-blue-600',
-    success: 'bg-green-100 text-green-600'
+    warning: 'bg-warning-bg text-warning-text',
+    danger: 'bg-error-bg text-error-text',
+    info: 'bg-info-bg text-info-text',
+    success: 'bg-success-bg text-success-text'
   }[props.type]
   
   return `${baseClass} ${typeClass}`
+})
+
+const textClass = computed(() => {
+  return {
+    warning: 'text-warning-text',
+    danger: 'text-error-text',
+    info: 'text-info-text',
+    success: 'text-success-text'
+  }[props.type]
 })
 
 // 确认按钮类型

@@ -1,16 +1,16 @@
 <template>
   <div class="p-10 flex justify-center">
-    <div class="w-full md:w-1/2 lg:1/3 xl:w-1/4 sm:min-w-[600px]">
+    <div class="w-full md:w-1/2 lg:1/3 xl:w-1/4 sm:min-w-[600px] flex flex-col gap-4">
       <!-- 页面标题 -->
       <div class="flex items-center gap-2">
-        <button @click="handleBack" class="p-2 rounded-lg hover:bg-gray-100 transition-colors">
-          <svg class="w-5 h-5 text-gray-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <button @click="handleBack" class="p-2 rounded-lg bg-primary transition-colors">
+          <svg class="w-5 h-5 text-text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
           </svg>
         </button>
         <div>
-          <h1 class="text-2xl font-bold text-gray-900">编辑账单</h1>
-          <p class="text-gray-600">修改账单信息</p>
+          <h1 class="text-2xl font-bold text-text-primary">编辑账单</h1>
+          <p class="text-text-secondary">修改账单信息</p>
         </div>
       </div>
 
@@ -20,21 +20,21 @@
       </div>
 
       <!-- 账单不存在 -->
-      <div v-else-if="!bill" class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+      <div v-else-if="!bill" class="bg-primary rounded-lg shadow-sm border border-secondary p-6">
         <div class="text-center py-12">
-          <div class="text-gray-400 mb-4">
+          <div class="text-text-secondary mb-4">
             <svg class="mx-auto h-16 w-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                 d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
             </svg>
           </div>
-          <p class="text-gray-500 mb-4">账单不存在或已被删除</p>
+          <p class="text-text-secondary mb-4">账单不存在或已被删除</p>
           <BaseButton @click="handleBack">返回</BaseButton>
         </div>
       </div>
 
       <!-- 表单区域 -->
-      <div v-else class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+      <div v-else class="bg-primary rounded-lg shadow-sm border border-secondary p-6">
         <BillForm :bill="bill" :loading="loading" @submit="handleSubmit" @cancel="handleCancel" />
       </div>
     </div>

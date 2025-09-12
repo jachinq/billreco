@@ -1,8 +1,8 @@
 <template>
   <div class="relative">
-    <label v-if="label" :for="inputId" class="block text-sm font-medium text-gray-700 mb-1">
+    <label v-if="label" :for="inputId" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 transition-colors duration-200">
       {{ label }}
-      <span v-if="required" class="text-red-500">*</span>
+      <span v-if="required" class="text-error-text">*</span>
     </label>
     
     <div class="relative">
@@ -21,12 +21,12 @@
       
       <!-- 前缀图标 -->
       <div v-if="prefixIcon" class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-        <component :is="prefixIcon" class="h-5 w-5 text-gray-400" />
+        <component :is="prefixIcon" class="h-5 w-5 text-gray-400 dark:text-gray-500" />
       </div>
       
       <!-- 后缀图标 -->
       <div v-if="suffixIcon" class="absolute inset-y-0 right-0 pr-3 flex items-center">
-        <component :is="suffixIcon" class="h-5 w-5 text-gray-400" />
+        <component :is="suffixIcon" class="h-5 w-5 text-gray-400 dark:text-gray-500" />
       </div>
       
       <!-- 清除按钮 -->
@@ -36,17 +36,17 @@
         class="absolute inset-y-0 right-0 pr-3 flex items-center"
         @click="handleClear"
       >
-        <svg class="h-5 w-5 text-gray-400 hover:text-gray-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="h-5 w-5 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-400 transition-colors duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
     </div>
     
     <!-- 错误提示 -->
-    <p v-if="error" class="mt-1 text-sm text-red-600">{{ error }}</p>
+    <p v-if="error" class="mt-1 text-sm text-error-text">{{ error }}</p>
     
     <!-- 帮助文本 -->
-    <p v-if="help && !error" class="mt-1 text-sm text-gray-500">{{ help }}</p>
+    <p v-if="help && !error" class="mt-1 text-sm text-gray-500 dark:text-gray-400 transition-colors duration-200">{{ help }}</p>
   </div>
 </template>
 
@@ -87,7 +87,7 @@ const emit = defineEmits<{
 const inputId = ref(`input-${Math.random().toString(36).substr(2, 9)}`)
 
 const inputClass = computed(() => {
-  const baseClass = 'block w-full border rounded-md shadow-sm focus:outline-none focus:ring-1 transition-colors'
+  const baseClass = 'block w-full border rounded-md shadow-sm focus:outline-none focus:ring-1 transition-colors duration-200 bg-white dark:bg-gray-800 text-gray-900 dark:text-white'
   
   // 尺寸
   const sizeClass = {
@@ -99,11 +99,11 @@ const inputClass = computed(() => {
   // 状态颜色
   let stateClass = ''
   if (props.error) {
-    stateClass = 'border-red-300 focus:border-red-500 focus:ring-red-500'
+    stateClass = 'border-red-300 dark:border-red-600 focus:border-red-500 focus:ring-red-500'
   } else if (props.disabled) {
-    stateClass = 'border-gray-300 bg-gray-50 text-gray-500 cursor-not-allowed'
+    stateClass = 'border-gray-300 dark:border-gray-600 bg-gray-50 dark:bg-gray-700 text-gray-500 dark:text-gray-400 cursor-not-allowed'
   } else {
-    stateClass = 'border-gray-300 focus:border-blue-500 focus:ring-blue-500'
+    stateClass = 'border-gray-300 dark:border-gray-600 focus:border-blue-500 focus:ring-blue-500'
   }
   
   // 图标间距

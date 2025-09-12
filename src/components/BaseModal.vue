@@ -6,7 +6,7 @@
       <div v-if="modelValue" class="fixed inset-0 z-50 overflow-y-auto" aria-labelledby="modal-title" role="dialog"
         aria-modal="true">
         <!-- 背景遮罩 -->
-        <div class="fixed inset-0 bg-gray-100 opacity-80 transition-opacity z-[-10]" aria-hidden="true" @click="handleBackdropClick"></div>
+        <div class="fixed inset-0 bg-primary opacity-80 transition-opacity z-[-10]" aria-hidden="true" @click="handleBackdropClick"></div>
 
         <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
 
@@ -22,14 +22,14 @@
             leave-to-class="opacity-0 translate-y-4 sm:translate-y-0 sm:scale-95">
             <div v-if="modelValue" :class="modalClass">
               <!-- 头部 -->
-              <div v-if="title || $slots.header" class="px-6 py-4 border-b border-gray-200">
+              <div v-if="title || $slots.header" class="px-6 py-4 border-b border-muted">
                 <div class="flex items-center justify-between">
-                  <h3 v-if="title" class="text-lg font-medium text-gray-900">
+                  <h3 v-if="title" class="text-lg font-medium text-text-primary">
                     {{ title }}
                   </h3>
                   <slot name="header"></slot>
 
-                  <button v-if="closable" type="button" class="text-gray-400 hover:text-gray-600 focus:outline-none"
+                  <button v-if="closable" type="button" class="text-text-secondary hover:text-text-muted cursor-pointer focus:outline-none"
                     @click="handleClose">
                     <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
                       <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
@@ -44,7 +44,7 @@
               </div>
 
               <!-- 底部 -->
-              <div v-if="$slots.footer" class="px-6 py-4 border-t border-gray-200 bg-gray-50">
+              <div v-if="$slots.footer" class="px-6 py-4 border-t border-muted bg-secondary">
                 <slot name="footer"></slot>
               </div>
             </div>
@@ -78,7 +78,7 @@ const emit = defineEmits<{
 }>()
 
 const modalClass = computed(() => {
-  const baseClass = 'inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle'
+  const baseClass = 'inline-block align-bottom bg-card-primary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle'
 
   const sizeClass = {
     sm: 'sm:max-w-sm w-full',
