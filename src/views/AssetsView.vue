@@ -219,10 +219,9 @@ import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAccountStore } from '@/stores/account'
 import { useStatisticsStore } from '@/stores/statistics'
-import type { Account, AccountFormType } from '@/types'
+import type { Account } from '@/types'
 import { formatAmount, formatDate, getAccountTypeName } from '@/utils'
 
-import StatisticsCard from '@/components/StatisticsCard.vue'
 import AccountCard from '@/components/AccountCard.vue'
 import ChartCard from '@/components/ChartCard.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
@@ -352,7 +351,7 @@ const lineChartOptions = {
 }
 
 // 获取账户类型图标
-function getAccountTypeIcon(type: string) {
+function getAccountTypeIcon(_type: string) {
   // 返回对应的图标组件
   return 'svg' // 这里应该根据类型返回不同的图标
 }

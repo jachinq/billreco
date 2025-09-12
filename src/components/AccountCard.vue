@@ -67,7 +67,7 @@ const props = withDefaults(defineProps<Props>(), {
   showActions: false
 })
 
-const emit = defineEmits<{
+defineEmits<{
   click: [account: Account]
   edit: [account: Account]
   delete: [account: Account]

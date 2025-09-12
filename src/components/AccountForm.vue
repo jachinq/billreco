@@ -115,7 +115,7 @@ import BaseInput from './BaseInput.vue'
 import BaseButton from './BaseButton.vue'
 
 interface Props {
-  account?: Account | null
+  account?: Account | undefined
   loading?: boolean
 }
 

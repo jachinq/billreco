@@ -189,8 +189,8 @@ const accountStore = useAccountStore()
 const showAccountForm = ref(false)
 const showAccountDetailModal = ref(false)
 const accountLoading = ref(false)
-const editingAccount = ref<Account | null>(null)
-const selectedAccount = ref<Account | null>(null)
+const editingAccount = ref<Account | undefined>(undefined)
+const selectedAccount = ref<Account | undefined>(undefined)
 const searchQuery = ref('')
 const filterType = ref('all')
 
@@ -227,14 +227,14 @@ const filteredAccounts = computed(() => {
 })
 
 // 获取账户类型图标
-function getAccountTypeIcon(type: string) {
+function getAccountTypeIcon(_type: string) {
   // 返回对应的图标组件
   return 'svg' // 这里应该根据类型返回不同的图标
 }
 
 // 处理新增账户
 function handleCreateAccount() {
-  editingAccount.value = null
+  editingAccount.value = undefined
   showAccountForm.value = true
 }
 
@@ -292,7 +292,7 @@ async function handleSubmitAccount(form: AccountFormType) {
 // 取消账户表单
 function handleCancelAccount() {
   showAccountForm.value = false
-  editingAccount.value = null
+  editingAccount.value = undefined
 }
 
 // 页面初始化

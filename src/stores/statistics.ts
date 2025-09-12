@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import type { StatisticsData, MonthlyStats, TrendData, CategoryStats } from '@/types'
+import type { MonthlyStats, TrendData, CategoryStats } from '@/types'
 import * as statisticsApi from '@/api/statistics'
 
 export const useStatisticsStore = defineStore('statistics', () => {
