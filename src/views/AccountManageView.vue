@@ -173,6 +173,7 @@ import { useRouter, useRoute } from 'vue-router'
 import { useAccountStore } from '@/stores/account'
 import type { Account, AccountFormType } from '@/types'
 import { formatAmount, formatDate, getAccountTypeName } from '@/utils'
+import { $confirm } from '@/utils/confirm'
 
 import AccountCard from '@/components/AccountCard.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
@@ -261,7 +262,15 @@ function handleEditFromDetail() {
 
 // 处理删除账户
 async function handleDeleteAccount(account: Account) {
-  if (confirm(`确定要删除账户 "${account.name}" 吗？`)) {
+  const confirmed = await $confirm({
+    title: '删除账户',
+    message: `确定要删除账户 "${account.name}" 吗？此操作无法撤销。`,
+    type: 'danger',
+    confirmText: '删除',
+    cancelText: '取消'
+  })
+  
+  if (confirmed) {
     try {
       await accountStore.deleteAccount(account.id)
     } catch (error) {

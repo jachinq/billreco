@@ -422,6 +422,7 @@ import { useCategoryStore } from '@/stores/category'
 import * as categoryApi from '@/api/category'
 import type { Category, CategoryForm } from '@/types'
 import { formatAmount, formatDate } from '@/utils'
+import { $confirm } from '@/utils/confirm'
 
 import BaseButton from '@/components/BaseButton.vue'
 import BaseInput from '@/components/BaseInput.vue'
@@ -692,7 +693,15 @@ async function handleDeleteCategory(category: Category) {
     ? `确定要删除分类"${category.name}"吗？删除后其 ${category.children?.length} 个子分类也将被删除。`
     : `确定要删除分类"${category.name}"吗？`
 
-  if (!confirm(confirmText)) {
+  const confirmed = await $confirm({
+    title: '删除分类',
+    message: confirmText,
+    type: 'danger',
+    confirmText: '删除',
+    cancelText: '取消'
+  })
+
+  if (!confirmed) {
     return
   }
 
