@@ -85,7 +85,7 @@
         </div>
 
         <div v-else class="space-y-3">
-          <BillCard v-for="bill in billStore.recentBills.slice(0, 5)" :key="bill.id" :bill="bill"
+          <BillCard v-for="bill in billStore.recentBills.slice(0, 10)" :key="bill.id" :bill="bill"
             @click="handleBillClick" />
         </div>
       </div>

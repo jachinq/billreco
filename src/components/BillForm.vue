@@ -284,8 +284,6 @@ function validateForm(): boolean {
   if (!authStore.user) {
     errors.date = '请先登录'
     isValid = false
-  } else {
-    form.account_id = authStore.user.id
   }
 
   if (form.target_account_id === '') {
@@ -312,8 +310,8 @@ const authStore = useAuthStore();
 // 提交表单
 function handleSubmit() {
   if (validateForm()) {
-    console.log('submit form', form)
-    // emit('submit', { ...form })
+    // console.log('submit form', form)
+    emit('submit', { ...form })
   }
 }
 </script>
