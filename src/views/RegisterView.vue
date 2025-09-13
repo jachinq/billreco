@@ -1,17 +1,17 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="min-h-screen flex items-center justify-center bg-primary py-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-md w-full space-y-8">
       <!-- 头部 -->
       <div class="text-center">
-        <div class="mx-auto h-16 w-16 bg-blue-600 rounded-xl flex items-center justify-center">
-          <span class="text-white font-bold text-2xl">B</span>
+        <div class="mx-auto h-16 w-16 bg-info-bg rounded-xl flex items-center justify-center">
+          <span class="text-text-primary font-bold text-2xl">B</span>
         </div>
-        <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
+        <h2 class="mt-6 text-3xl font-extrabold text-text-primary">
           创建新账户
         </h2>
-        <p class="mt-2 text-sm text-gray-600">
+        <p class="mt-2 text-sm text-text-muted">
           已有账户？
-          <router-link to="/login" class="font-medium text-blue-600 hover:text-blue-500">
+          <router-link to="/login" class="font-medium  text-info-text hover:text-info-hover">
             立即登录
           </router-link>
         </p>
@@ -62,13 +62,13 @@
             id="agree-terms"
             v-model="agreeTerms"
             type="checkbox"
-            class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+            class="h-4 w-4 bg-primary text-info-text focus:ring-info-hover border-muted rounded"
           />
-          <label for="agree-terms" class="ml-2 block text-sm text-gray-900">
+          <label for="agree-terms" class="ml-2 block text-sm text-text-muted">
             我同意
-            <a href="#" class="text-blue-600 hover:text-blue-500">服务条款</a>
+            <a href="#" class=" text-info-text hover:text-info-hover">服务条款</a>
             和
-            <a href="#" class="text-blue-600 hover:text-blue-500">隐私政策</a>
+            <a href="#" class=" text-info-text hover:text-info-hover">隐私政策</a>
           </label>
         </div>
 
@@ -92,7 +92,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import type { RegisterForm } from '@/types'
@@ -194,4 +194,11 @@ async function handleRegister() {
     loading.value = false
   }
 }
+
+// 引入主题
+import { useThemeStore } from '@/stores'
+const themeStore = useThemeStore()
+onMounted(() => {
+  themeStore.initialize()
+})
 </script>

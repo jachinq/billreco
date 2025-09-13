@@ -12,23 +12,13 @@ import MoonIcon from './MoonIcon.vue'
 import SunIcon from './SunIcon.vue'
 import ArrowLeftIcon from './ArrowLeftIcon.vue'
 import ArrowRightIcon from './ArrowRightIcon.vue'
-
-export {
-  HomeIcon,
-  StatisticsIcon,
-  AssetsIcon,
-  ProfileIcon,
-  WarningIcon,
-  DangerIcon,
-  InfoIcon,
-  SuccessIcon,
-  CheckIcon,
-  ComputerIcon,
-  MoonIcon,
-  SunIcon,
-  ArrowLeftIcon,
-  ArrowRightIcon,
-}
+import UserIcon from './UserIcon.vue'
+import AlipayIcon from './AlipayIcon.vue'
+import WeixinIcon from './WeixinIcon.vue'
+import CashIcon from './CashIcon.vue'
+import CreditIcon from './CreditIcon.vue'
+import InvestIncon from './InvestIcon.vue'
+import TopUpIcon from './TopUpIcon.vue'
 
 // 图标映射对象，方便在模板中使用
 export const iconMap = {
@@ -46,6 +36,13 @@ export const iconMap = {
   sun: SunIcon,
   arrowLeft: ArrowLeftIcon,
   arrowRight: ArrowRightIcon,
+  user: UserIcon,
+  alipay: AlipayIcon,
+  weixin: WeixinIcon,
+  cash: CashIcon,
+  credit: CreditIcon,
+  invest: InvestIncon,
+  topUp: TopUpIcon,
 } as const
 
 // 导出图标类型

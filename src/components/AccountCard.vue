@@ -1,17 +1,12 @@
 <template>
-  <div 
-    class="card p-4 cursor-pointer hover:animate-card-hover"
-    @click="$emit('click', account)"
-  >
+  <div class="card p-4 cursor-pointer hover:animate-card-hover" @click="$emit('click', account)">
     <div class="flex items-center justify-between">
       <!-- 左侧信息 -->
       <div class="flex items-center space-x-3">
         <!-- 账户图标 -->
-        <div 
-          class="w-12 h-12 rounded-full flex items-center justify-center text-text-primary"
-          :style="{ backgroundColor: account.color }"
-        >
-          <component :is="accountIcon" class="w-6 h-6" />
+        <div class="w-12 h-12 rounded-full flex items-center justify-center text-text-primary"
+          :style="{ backgroundColor: account.color }">
+          <component :is="iconMap[account.account_type as IconType]" class="w-8 h-8 fill-text-secondary" />
         </div>
 
         <!-- 账户信息 -->
@@ -32,38 +27,34 @@
         <div class="text-xs text-text-muted">
           余额
         </div>
+
+        <!-- 操作按钮 -->
+        <div v-if="showActions" class="flex justify-end space-x-2">
+          <button class="text-blue-600 hover:text-blue-800 text-sm" @click.stop="$emit('edit', account)">
+            编辑
+          </button>
+          <button class="text-error-text hover:text-red-800 text-sm" @click.stop="$emit('delete', account)">
+            删除
+          </button>
+        </div>
       </div>
     </div>
 
-    <!-- 操作按钮 -->
-    <div v-if="showActions" class="mt-4 flex justify-end space-x-2">
-      <button
-        class="text-blue-600 hover:text-blue-800 text-sm"
-        @click.stop="$emit('edit', account)"
-      >
-        编辑
-      </button>
-      <button
-        class="text-error-text hover:text-red-800 text-sm"
-        @click.stop="$emit('delete', account)"
-      >
-        删除
-      </button>
-    </div>
+
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed } from 'vue'
 import type { Account } from '@/types'
 import { formatAmount, getAccountTypeName } from '@/utils'
+import { iconMap, IconType } from './icon'
 
 interface Props {
   account: Account
   showActions?: boolean
 }
 
-const props = withDefaults(defineProps<Props>(), {
+withDefaults(defineProps<Props>(), {
   showActions: false
 })
 
@@ -73,22 +64,4 @@ defineEmits<{
   delete: [account: Account]
 }>()
 
-// 根据账户类型返回对应的图标组件
-const accountIcon = computed(() => {
-  // 这里使用内联SVG，实际项目中可以使用图标库
-  switch (props.account.account_type) {
-    case 'bank':
-      return 'svg' // 银行图标
-    case 'cash':
-      return 'svg' // 现金图标
-    case 'credit':
-      return 'svg' // 信用卡图标
-    case 'alipay':
-      return 'svg' // 支付宝图标
-    case 'wechat':
-      return 'svg' // 微信图标
-    default:
-      return 'svg' // 默认图标
-  }
-})
 </script>

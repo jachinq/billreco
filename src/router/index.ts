@@ -60,14 +60,6 @@ const routes = [
         }
       },
       {
-        path: '/bills',
-        name: 'BillList',
-        component: BillListView,
-        meta: {
-          title: '账单查询'
-        }
-      },
-      {
         path: '/statistics',
         name: 'Statistics',
         component: StatisticsView,
@@ -89,22 +81,6 @@ const routes = [
         component: ProfileView,
         meta: {
           title: '个人设置'
-        }
-      },
-      {
-        path: '/category-manage',
-        name: 'CategoryManage',
-        component: CategoryManageView,
-        meta: {
-          title: '分类管理'
-        }
-      },
-      {
-        path: '/account-manage',
-        name: 'AccountManage',
-        component: AccountManageView,
-        meta: {
-          title: '账户管理'
         }
       }
     ]
@@ -128,6 +104,30 @@ const routes = [
     component: BillEditView,
     meta: {
       title: '编辑账单'
+    }
+  },
+  {
+    path: '/bills',
+    name: 'BillList',
+    component: BillListView,
+    meta: {
+      title: '账单查询'
+    }
+  },
+  {
+    path: '/category-manage',
+    name: 'CategoryManage',
+    component: CategoryManageView,
+    meta: {
+      title: '分类管理'
+    }
+  },
+  {
+    path: '/account-manage',
+    name: 'AccountManage',
+    component: AccountManageView,
+    meta: {
+      title: '账户管理'
     }
   },
 ]

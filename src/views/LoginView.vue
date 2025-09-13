@@ -1,22 +1,22 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4 sm:px-6 lg:px-8">
+  <div class="min-h-screen flex items-center justify-center bg-primary py-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-md w-full space-y-8">
       <!-- 头部 -->
       <div class="text-center">
-        <div class="mx-auto h-16 w-16 bg-blue-600 rounded-xl flex items-center justify-center">
-          <span class="text-white font-bold text-2xl">B</span>
+        <div class="mx-auto h-16 w-16 bg-info-bg rounded-xl flex items-center justify-center">
+          <span class="text-text-primary font-bold text-2xl">B</span>
         </div>
-        <h2 class="mt-6 text-3xl font-extrabold text-gray-900">
+        <h2 class="mt-6 text-3xl font-extrabold text-text-primary">
           登录你的账户
         </h2>
-        <p class="mt-2 text-sm text-gray-600">
-          <router-link to="/server" class="font-medium text-blue-600 hover:text-blue-500">
+        <p class="mt-2 text-sm text-text-muted">
+          <router-link to="/server" class="font-medium text-info-text hover:text-info-hover">
             查看服务器设置
           </router-link>
         </p>
-        <p class="mt-2 text-sm text-gray-600">
+        <p class="mt-2 text-sm text-text-muted">
           还没有账户？
-          <router-link to="/register" class="font-medium text-blue-600 hover:text-blue-500">
+          <router-link to="/register" class="font-medium text-info-text hover:text-info-hover">
             立即注册
           </router-link>
         </p>
@@ -50,15 +50,15 @@
               id="remember-me"
               v-model="rememberMe"
               type="checkbox"
-              class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
+              class="h-4 w-4  text-info-text hover:text-info-hover border-muted rounded"
             />
-            <label for="remember-me" class="ml-2 block text-sm text-gray-900">
+            <label for="remember-me" class="ml-2 block text-sm text-text-muted">
               记住我
             </label>
           </div>
 
           <div class="text-sm">
-            <a href="#" class="font-medium text-blue-600 hover:text-blue-500">
+            <a href="#" class="font-medium  text-info-text hover:text-info-hover">
               忘记密码？
             </a>
           </div>
@@ -80,15 +80,15 @@
       </form>
 
       <!-- 演示账户 -->
-      <div class="mt-6 p-4 bg-blue-50 rounded-lg">
-        <h3 class="text-sm font-medium text-blue-900 mb-2">演示账户</h3>
-        <div class="text-xs text-blue-700 space-y-1">
+      <div class="mt-6 p-4 bg-card-primary rounded-lg">
+        <h3 class="text-sm font-medium  text-info-text mb-2">演示账户</h3>
+        <div class="text-xs  text-info-text space-y-1">
           <p>用户名: demo</p>
           <p>密码: demo123</p>
         </div>
         <button
           type="button"
-          class="mt-2 text-xs text-blue-600 hover:text-blue-500 underline"
+          class="mt-2 text-xs  text-info-text hover:text-info-hover underline"
           @click="fillDemoAccount"
         >
           使用演示账户
@@ -99,7 +99,7 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import type { LoginForm } from '@/types'
@@ -175,4 +175,11 @@ function fillDemoAccount() {
   form.username = 'demo'
   form.password = 'demo123'
 }
+
+// 引入主题
+import { useThemeStore } from '@/stores'
+const themeStore = useThemeStore()
+onMounted(() => {
+  themeStore.initialize()
+})
 </script>

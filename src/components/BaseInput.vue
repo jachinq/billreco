@@ -1,6 +1,6 @@
 <template>
   <div class="relative">
-    <label v-if="label" :for="inputId" class="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-1 transition-colors duration-200">
+    <label v-if="label" :for="inputId" class="block text-sm font-medium text-text-muted mb-1 transition-colors duration-200">
       {{ label }}
       <span v-if="required" class="text-error-text">*</span>
     </label>
@@ -21,12 +21,12 @@
       
       <!-- 前缀图标 -->
       <div v-if="prefixIcon" class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-        <component :is="prefixIcon" class="h-5 w-5 text-gray-400 dark:text-gray-500" />
+        <component :is="prefixIcon" class="h-5 w-5 text-text-muted" />
       </div>
       
       <!-- 后缀图标 -->
       <div v-if="suffixIcon" class="absolute inset-y-0 right-0 pr-3 flex items-center">
-        <component :is="suffixIcon" class="h-5 w-5 text-gray-400 dark:text-gray-500" />
+        <component :is="suffixIcon" class="h-5 w-5 text-muted" />
       </div>
       
       <!-- 清除按钮 -->
@@ -36,7 +36,7 @@
         class="absolute inset-y-0 right-0 pr-3 flex items-center"
         @click="handleClear"
       >
-        <svg class="h-5 w-5 text-gray-400 hover:text-gray-600 dark:text-gray-500 dark:hover:text-gray-400 transition-colors duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg class="h-5 w-5 text-text-muted hover:text-text-secondary transition-colors duration-200" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
         </svg>
       </button>
@@ -46,7 +46,7 @@
     <p v-if="error" class="mt-1 text-sm text-error-text">{{ error }}</p>
     
     <!-- 帮助文本 -->
-    <p v-if="help && !error" class="mt-1 text-sm text-gray-500 dark:text-gray-400 transition-colors duration-200">{{ help }}</p>
+    <p v-if="help && !error" class="mt-1 text-sm text-text-muted transition-colors duration-200">{{ help }}</p>
   </div>
 </template>
 
@@ -87,7 +87,7 @@ const emit = defineEmits<{
 const inputId = ref(`input-${Math.random().toString(36).substr(2, 9)}`)
 
 const inputClass = computed(() => {
-  const baseClass = 'block w-full border rounded-md shadow-sm focus:outline-none focus:ring-1 transition-colors duration-200 bg-white dark:bg-gray-800 text-gray-900 dark:text-white'
+  const baseClass = 'block w-full border rounded-md shadow-sm focus:outline-none focus:ring-1 transition-colors duration-200 bg-card-primary text-text-primary'
   
   // 尺寸
   const sizeClass = {

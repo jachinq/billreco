@@ -1,5 +1,5 @@
 <template>
-  <div class="space-y-6">
+  <div class="space-y-6 max-w-6xl mx-auto p-6 bg-background">
     <!-- 页面标题 -->
     <div class="flex items-center justify-between gap-2">
       <button @click="$router.back()"
@@ -31,56 +31,58 @@
     <!-- 更多筛选条件 -->
     <BaseModal v-model="showMoreConditionModal" title="更多筛选条件" size="xl">
 
-      <div class="flex flex-col gap-4">
+
+
+      <div class="grid sm:grid-cols-2 gap-4">
+
         <!-- 账单类型 -->
-        <div class="">
+        <div class="col-span-2">
           <label class="block text-sm font-medium text-text-muted mb-2">账单类型</label>
           <!-- <BaseSelect v-model="searchForm.bill_type" :options="billTypeOptions" placeholder="全部类型" /> -->
           <BaseRadioGroup v-model="searchForm.bill_type" :options="billTypeOptions" variant="card" size="sm"
             layout="horizontal" />
         </div>
 
-        <div class="grid sm:grid-cols-2 gap-4">
+        <!-- 分类筛选 -->
+        <div>
+          <label class="block text-sm font-medium text-text-muted mb-2">分类</label>
+          <BaseSelect v-model="searchForm.categoryId" :options="categoryOptions" placeholder="全部分类" />
+        </div>
 
-          <!-- 分类筛选 -->
-          <div>
-            <label class="block text-sm font-medium text-text-muted mb-2">分类</label>
-            <BaseSelect v-model="searchForm.categoryId" :options="categoryOptions" placeholder="全部分类" />
-          </div>
+        <!-- 账户筛选 -->
+        <div>
+          <label class="block text-sm font-medium text-text-muted mb-2">账户</label>
+          <BaseSelect v-model="searchForm.accountId" :options="accountOptions" placeholder="全部账户" />
+        </div>
 
-          <!-- 账户筛选 -->
-          <div>
-            <label class="block text-sm font-medium text-text-muted mb-2">账户</label>
-            <BaseSelect v-model="searchForm.accountId" :options="accountOptions" placeholder="全部账户" />
-          </div>
-
-          <!-- 日期范围筛选 -->
+        <!-- 日期范围筛选 -->
+        <div class="col-span-2">
           <BaseRadioGroup label="日期范围" v-model="searchForm.date_range" :options="dateRangeOptions" variant="card"
             layout="horizontal" size="sm" />
+        </div>
 
-          <template v-if="searchForm.date_range === 0">
-            <!-- 开始日期 -->
-            <div>
-              <label class="block text-sm font-medium text-text-muted mb-2">开始日期</label>
-              <BaseInput v-model="searchForm.startDate" type="date" placeholder="选择开始日期" />
-            </div>
-
-            <!-- 结束日期 -->
-            <div>
-              <label class="block text-sm font-medium text-text-muted mb-2">结束日期</label>
-              <BaseInput v-model="searchForm.endDate" type="date" placeholder="选择结束日期" />
-            </div>
-          </template>
-
-          <!-- 操作按钮 -->
-          <div class="flex items-end space-x-2">
-            <BaseButton type="primary" @click="handleSearch">
-              搜索
-            </BaseButton>
-            <BaseButton type="secondary" @click="handleReset">
-              重置
-            </BaseButton>
+        <template v-if="searchForm.date_range === 0">
+          <!-- 开始日期 -->
+          <div>
+            <label class="block text-sm font-medium text-text-muted mb-2">开始日期</label>
+            <BaseInput v-model="searchForm.startDate" type="date" placeholder="选择开始日期" />
           </div>
+
+          <!-- 结束日期 -->
+          <div>
+            <label class="block text-sm font-medium text-text-muted mb-2">结束日期</label>
+            <BaseInput v-model="searchForm.endDate" type="date" placeholder="选择结束日期" />
+          </div>
+        </template>
+
+        <!-- 操作按钮 -->
+        <div class="flex items-end space-x-2">
+          <BaseButton type="primary" @click="handleSearch">
+            搜索
+          </BaseButton>
+          <BaseButton type="secondary" @click="handleReset">
+            重置
+          </BaseButton>
         </div>
       </div>
 
@@ -139,37 +141,8 @@
       </div>
 
       <!-- 分页 -->
-      <div v-if="pagination.totalPages > 1" class="border-t border-gray-200 px-6 py-4">
-        <div class="flex items-center justify-between">
-          <div class="text-sm text-text-muted">
-            显示第 {{ (pagination.page - 1) * pagination.pageSize + 1 }} -
-            {{ Math.min(pagination.page * pagination.pageSize, pagination.total) }}
-            条，共 {{ pagination.total }} 条
-          </div>
-          <div class="flex items-center space-x-2">
-            <BaseButton type="secondary" size="sm" :disabled="pagination.page <= 1"
-              @click="handlePageChange(pagination.page - 1)">
-              <component :is="iconMap.arrowLeft" class="w-4 h-4" />
-            </BaseButton>
-
-            <div class="flex items-center space-x-1">
-              <button v-for="page in visiblePages" :key="page" :class="[
-                'px-3 py-1 text-sm rounded',
-                page === pagination.page
-                  ? 'bg-info-bg text-text-muted'
-                  : 'text-text-secondary hover:bg-info-hover'
-              ]" @click="handlePageChange(page)">
-                {{ page }}
-              </button>
-            </div>
-
-            <BaseButton type="secondary" size="sm" :disabled="pagination.page >= pagination.totalPages"
-              @click="handlePageChange(pagination.page + 1)">
-              <component :is="iconMap.arrowRight" class="w-4 h-4" />
-            </BaseButton>
-          </div>
-        </div>
-      </div>
+      <BasePagination :current-page="pagination.page" :page-size="pagination.pageSize" :total="pagination.total"
+        :total-pages="pagination.totalPages" @page-change="handlePageChange" />
     </div>
 
     <!-- 账单详情模态框 -->
@@ -243,8 +216,8 @@ import BaseButton from '@/components/BaseButton.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseSelect from '@/components/BaseSelect.vue'
 import BaseRadioGroup from '@/components/BaseRadioGroup.vue'
+import BasePagination from '@/components/BasePagination.vue'
 import { $confirm } from '@/utils/confirm'
-import { iconMap } from '@/components/icon'
 
 const router = useRouter()
 const billStore = useBillStore()
@@ -317,7 +290,7 @@ const dateRangeOptions = [
 
 // 分页大小选项
 const pageSizeOptions = [
-  { value: '1', label: '1' },
+  // { value: '1', label: '1' },
   { value: '10', label: '10' },
   { value: '20', label: '20' },
   { value: '50', label: '50' },
@@ -348,28 +321,7 @@ const accountOptions = computed(() => {
   return options
 })
 
-// 可见的分页页码
-const visiblePages = computed(() => {
-  const current = pagination.value.page
-  const total = pagination.value.totalPages
-  const pages: number[] = []
-
-  if (total <= 7) {
-    for (let i = 1; i <= total; i++) {
-      pages.push(i)
-    }
-  } else {
-    if (current <= 4) {
-      pages.push(1, 2, 3, 4, 5)
-    } else if (current >= total - 3) {
-      pages.push(total - 4, total - 3, total - 2, total - 1, total)
-    } else {
-      pages.push(current - 2, current - 1, current, current + 1, current + 2)
-    }
-  }
-
-  return pages
-})
+// 可见的分页页码逻辑已移至BasePagination组件
 
 // 搜索账单
 async function handleSearch() {

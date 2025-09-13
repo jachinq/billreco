@@ -56,12 +56,13 @@ export const DEFAULT_CATEGORIES = {
 
 // 账户类型配置
 export const ACCOUNT_TYPES = [
-  { value: 'bank', label: '银行卡', icon: '🏦' },
-  { value: 'cash', label: '现金', icon: '💵' },
-  { value: 'credit', label: '信用卡', icon: '💳' },
-  { value: 'alipay', label: '支付宝', icon: '📱' },
-  { value: 'wechat', label: '微信', icon: '💬' },
-  { value: 'other', label: '其他', icon: '🔗' }
+  { value: 'credit', label: '银行卡' },
+  { value: 'alipay', label: '支付宝' },
+  { value: 'weixin', label: '微信' },
+  { value: 'topUp', label: '充值卡' },
+  { value: 'invest', label: '理财' },
+  { value: 'cash', label: '现金' },
+  { value: 'other', label: '其他' }
 ]
 
 // 图表颜色配置

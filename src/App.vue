@@ -16,7 +16,7 @@ onMounted(async () => {
 </script>
 
 <template>
-  <div id="app">
+  <div id="app" class="bg-background">
     <router-view />
   </div>
 </template>

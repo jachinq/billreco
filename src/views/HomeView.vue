@@ -13,7 +13,7 @@
     </div>
 
     <!-- 本月统计卡片 -->
-     <div class="flex flex-col gap-4 bg-primary rounded-lg shadow-sm border border-secondary p-6 transition-colors duration-300">
+     <div class="flex flex-col gap-4 sm:flex-row sm:justify-between bg-primary rounded-lg shadow-sm border border-secondary p-6 transition-colors duration-300">
       <div class="flex flex-col">
         <p>
           本月结余

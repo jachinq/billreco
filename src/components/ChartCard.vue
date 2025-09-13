@@ -2,7 +2,7 @@
   <div class="card p-6">
     <!-- 图表标题 -->
     <div class="flex items-center justify-between mb-4">
-      <h3 class="text-lg font-semibold text-text-primary">{{ title }}</h3>
+      <h3 v-if="title" class="text-lg font-semibold text-text-primary">{{ title }}</h3>
       <div v-if="$slots.actions" class="flex items-center space-x-2">
         <slot name="actions"></slot>
       </div>

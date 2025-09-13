@@ -30,7 +30,7 @@
         />
         
         <!-- 选项内容 -->
-        <div class="ml-3 flex-1">
+        <div class="ml-1 flex-1">
           <!-- 选项标题 -->
           <div :class="labelClass">
             {{ option.label }}
@@ -120,14 +120,14 @@ const optionClass = computed(() => {
   const baseClass = 'group'
   
   const p = {
-    sm: 'px-2 py-2',
-    md: 'px-3 py-3',
-    lg: 'px-4 py-4'
+    sm: 'px-2 py-1',
+    md: 'px-3 py-2',
+    lg: 'px-4 py-3'
   }
   const pClass = p[props.size]
 
   if (props.variant === 'card') {
-    return `${baseClass} ${pClass} border border-card-border rounded-lg hover:bg-card-hover-bg transition-colors`
+    return `${baseClass} ${pClass} bg-card-secondary rounded-lg hover:bg-card-hover-bg transition-colors`
   } else if (props.variant === 'button') {
     return `${baseClass} ${pClass} border border-border-primary rounded-md text-center hover:bg-card-hover-bg transition-colors`
   }

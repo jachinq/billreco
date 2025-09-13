@@ -63,7 +63,7 @@ export interface StatisticsData {
 
 export interface CategoryStats {
   categoryId: string
-  categoryName: string
+  category_name: string
   amount: number
   percentage: number
   color: string

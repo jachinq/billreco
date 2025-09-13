@@ -1,4 +1,5 @@
 import dayjs from 'dayjs'
+import { ACCOUNT_TYPES } from './constants'
 
 // 格式化金额
 export function formatAmount(amount: number): string {
@@ -98,15 +99,7 @@ export function deepClone<T>(obj: T): T {
 
 // 获取账户类型中文名
 export function getAccountTypeName(type: string): string {
-  const typeMap: Record<string, string> = {
-    bank: '银行卡',
-    cash: '现金',
-    credit: '信用卡',
-    alipay: '支付宝',
-    wechat: '微信',
-    other: '其他'
-  }
-  return typeMap[type] || '未知'
+  return ACCOUNT_TYPES.find(item => item.value === type)?.label || '未知'
 }
 
 // 获取账单类型中文名

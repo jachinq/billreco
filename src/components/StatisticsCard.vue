@@ -32,7 +32,7 @@
     <!-- 主要数值 -->
     <div class="mb-4">
       <div :class="['text-3xl font-bold', valueColorClass]">
-        {{ formatAmount(value) }}
+        {{ props.type === 'neutral' ? value : formatAmount(value) }}
       </div>
       <p v-if="description" class="text-sm text-text-muted mt-1">
         {{ description }}
@@ -60,7 +60,7 @@ interface Props {
   subtitle?: string
   value: number
   description?: string
-  type?: 'expense' | 'income' | 'balance' | 'neutral'
+  type?: 'expense' | 'income' | 'balance' | 'neutral' // neutral：无类型
   trend?: number // 趋势百分比，正数表示上升，负数表示下降
   icon?: any
 }
@@ -78,7 +78,7 @@ const valueColorClass = computed(() => {
     case 'balance':
       return props.value >= 0 ? 'text-green-600' : 'text-error-text'
     default:
-      return 'text-gray-900'
+      return 'text-info-text'
   }
 })
 

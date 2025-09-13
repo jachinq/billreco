@@ -9,10 +9,8 @@
     <!-- 用户信息卡片 -->
     <div class="bg-primary rounded-lg shadow-sm border border-secondary p-6">
       <div class="flex items-center space-x-4">
-        <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center">
-          <span class="text-text-primary text-3xl font-bold">
-            {{ userInitial }}
-          </span>
+        <div class="w-16 h-16 bg-info-bg rounded-full flex items-center justify-center">
+          <component :is="iconMap.user" class="fill-text-secondary w-8 h-8"/>
         </div>
         <div>
           <h2 class="text-xl font-semibold text-text-primary">{{ authStore.user?.username }}</h2>
@@ -229,6 +227,7 @@ import dayjs from 'dayjs'
 import BaseButton from '@/components/BaseButton.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import BaseInput from '@/components/BaseInput.vue'
+import { iconMap } from '@/components/icon'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -244,11 +243,6 @@ const showLogoutModal = ref(false)
 // 加载状态
 const passwordLoading = ref(false)
 const profileLoading = ref(false)
-
-// 用户名首字母
-const userInitial = computed(() => {
-  return authStore.user?.username?.charAt(0).toUpperCase() || 'U'
-})
 
 // 统计数据
 const totalBills = computed(() => billStore.bills.length)
