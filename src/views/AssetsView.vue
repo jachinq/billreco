@@ -25,8 +25,8 @@
         </div>
         <div class="text-right">
           <div class="text-sm opacity-75">本月变化</div>
-          <div class="text-xl font-semibold">
-            +{{ formatAmount(monthlyChange) }}
+          <div class="text-xl font-semibold" :class="monthlyChange > 0 ? 'text-success-text' : 'text-error-text'">
+            {{ monthlyChange > 0 ? '+' : '-' }}{{ formatAmount(monthlyChange) }}
           </div>
         </div>
       </div>
@@ -38,7 +38,7 @@
         class="bg-card-primary rounded-lg shadow-sm border border-card-secondary p-4">
         <div class="flex items-center space-x-3">
           <div class="w-10 h-10 bg-primary rounded-lg flex items-center justify-center">
-            <component :is="getAccountTypeIcon(type)" class="w-5 h-5 text-blue-600" />
+            <component :is="iconMap[type as IconType]" class="w-5 h-5 fill-text-secondary" />
           </div>
           <div>
             <div class="text-sm text-text-primary">{{ getAccountTypeName(type) }}</div>
@@ -130,6 +130,7 @@ import BaseInput from '@/components/BaseInput.vue'
 import BaseSelect from '@/components/BaseSelect.vue'
 import { ACCOUNT_TYPES } from '@/utils/constants'
 import AccountDetailModal from '@/components/AccountDetailModal.vue'
+import { iconMap, IconType } from '@/components/icon'
 // AccountForm 已移除，使用独立的账户管理页面
 
 const router = useRouter()
@@ -243,12 +244,6 @@ const lineChartOptions = {
       beginAtZero: true,
     },
   },
-}
-
-// 获取账户类型图标
-function getAccountTypeIcon(_type: string) {
-  // 返回对应的图标组件
-  return 'svg' // 这里应该根据类型返回不同的图标
 }
 
 // 处理账户点击

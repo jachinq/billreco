@@ -35,7 +35,7 @@
       </div>
 
       <!-- 操作按钮 -->
-      <div class="flex justify-end space-x-3 pt-4 border-t">
+      <div class="flex justify-end space-x-3 pt-4 border-t border-muted">
         <BaseButton type="secondary" @click="handleClose">
           关闭
         </BaseButton>

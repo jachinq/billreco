@@ -1,80 +1,90 @@
 <template>
-  <div class="space-y-6 max-w-6xl mx-auto p-6 bg-background">
-    <!-- 页面标题 -->
-    <div class="flex items-center justify-between">
-      <div class="flex items-center gap-2">
-        <button @click="$router.back()" class="p-2 rounded-lg hover:bg-muted transition-colors">
-          <component :is="iconMap.arrowLeft" class="w-6 h-6" />
-        </button>
-        <div>
-          <h1 class="text-2xl font-bold text-text-primary">账户管理</h1>
-          <p class="text-text-secondary">新增、编辑和管理您的账户</p>
-        </div>
-      </div>
-      <BaseButton type="primary" @click="handleCreateAccount">
-        + 新增账户
-      </BaseButton>
-    </div>
-
-    <!-- 账户表单页面 -->
-    <div v-if="showAccountForm" class="bg-primary rounded-lg shadow-sm border border-secondary">
-      <div class="p-6 border-b border-secondary">
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg font-semibold text-text-secondary">
-            {{ editingAccount ? '编辑账户' : '新增账户' }}
-          </h2>
-          <BaseButton type="secondary" size="sm" @click="handleCancelAccount">
-            取消
-          </BaseButton>
-        </div>
-      </div>
-
-      <div class="p-6">
-        <AccountForm :account="editingAccount" :loading="accountLoading" @submit="handleSubmitAccount"
-          @cancel="handleCancelAccount" />
-      </div>
-    </div>
-
-
-    <!-- 账户列表 -->
-    <div v-else class="bg-primary rounded-lg shadow-sm border border-secondary">
-      <div class="p-6 border-b border-text-secondary">
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg font-semibold text-text-primary">账户列表</h2>
-          <div class="flex items-center space-x-2">
-            <!-- 搜索 -->
-            <BaseInput v-model="searchQuery" type="text" placeholder="搜索账户..." size="sm" clearable />
-            <!-- 筛选 -->
-            <BaseSelect v-model="filterType" :options="accountTypeFilterOptions" size="sm" />
+  <div class="min-h-screen bg-background">
+    <!-- 页面头部 -->
+    <div class="bg-primary shadow-sm border-b border-secondary">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <div class="flex items-center space-x-4">
+            <button @click="$router.back()" class="p-2 rounded-lg hover:bg-muted transition-colors">
+              <component :is="iconMap.arrowLeft" class="w-6 h-6" />
+            </button>
+            <div>
+              <h1 class="text-xl font-semibold text-text-primary">账户管理</h1>
+              <p class="text-sm text-text-secondary">管理您的收支账户</p>
+            </div>
           </div>
-        </div>
-      </div>
 
-      <div class="p-6">
-        <LoadingSpinner v-if="accountStore.loading" size="sm" text="加载中..." />
-
-        <div v-else-if="filteredAccounts.length === 0" class="text-center py-8">
-          <div class="text-text-muted mb-2">
-            <svg class="mx-auto h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-4m-5 0H9m0 0H5m0 0h2M7 7h10M7 11h8M7 15h6" />
+          <BaseButton type="primary" @click="handleCreateAccount" size="sm">
+            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
             </svg>
-          </div>
-          <p class="text-text-muted">暂无账户记录</p>
-          <BaseButton type="primary" size="sm" class="mt-2" @click="handleCreateAccount">
-            添加第一个账户
+            新增账户
           </BaseButton>
         </div>
+      </div>
+    </div>
 
-        <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <AccountCard v-for="account in filteredAccounts" :key="account.id" :account="account" :show-actions="true"
-            @click="handleAccountClick" @edit="handleEditAccount" @delete="handleDeleteAccount" />
+    <div class="max-w-6xl mx-auto p-6 bg-background">
+      <!-- 账户表单页面 -->
+      <div v-if="showAccountForm" class="bg-primary rounded-lg shadow-sm border border-secondary">
+        <div class="p-6 border-b border-secondary">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-text-secondary">
+              {{ editingAccount ? '编辑账户' : '新增账户' }}
+            </h2>
+            <BaseButton type="secondary" size="sm" @click="handleCancelAccount">
+              取消
+            </BaseButton>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <AccountForm :account="editingAccount" :loading="accountLoading" @submit="handleSubmitAccount"
+            @cancel="handleCancelAccount" />
+        </div>
+      </div>
+
+
+      <!-- 账户列表 -->
+      <div v-else class="bg-primary rounded-lg shadow-sm border border-secondary">
+        <div class="p-6 border-b border-text-secondary">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-text-primary">账户列表</h2>
+            <div class="flex items-center space-x-2">
+              <!-- 搜索 -->
+              <BaseInput v-model="searchQuery" type="text" placeholder="搜索账户..." size="sm" clearable />
+              <!-- 筛选 -->
+              <BaseSelect v-model="filterType" :options="accountTypeFilterOptions" size="sm" />
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <LoadingSpinner v-if="accountStore.loading" size="sm" text="加载中..." />
+
+          <div v-else-if="filteredAccounts.length === 0" class="text-center py-8">
+            <div class="text-text-muted mb-2">
+              <svg class="mx-auto h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-4m-5 0H9m0 0H5m0 0h2M7 7h10M7 11h8M7 15h6" />
+              </svg>
+            </div>
+            <p class="text-text-muted">暂无账户记录</p>
+            <BaseButton type="primary" size="sm" class="mt-2" @click="handleCreateAccount">
+              添加第一个账户
+            </BaseButton>
+          </div>
+
+          <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <AccountCard v-for="account in filteredAccounts" :key="account.id" :account="account" :show-actions="true"
+              @click="handleAccountClick" @edit="handleEditAccount" @delete="handleDeleteAccount" />
+          </div>
         </div>
       </div>
     </div>
 
     <!-- 账户详情模态框 -->
-    <AccountDetailModal v-model="showAccountDetailModal" :account="selectedAccount" @edit="handleEditFromDetail" />
+    <AccountDetailModal v-model="showAccountDetailModal" :account="selectedAccount" @edit="handleEditFromDetail" :close-on-backdrop="true" />
   </div>
 </template>
 

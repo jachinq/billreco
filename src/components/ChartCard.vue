@@ -34,6 +34,7 @@ import {
   Title,
   Tooltip,
   Legend,
+  Filler,
   type ChartConfiguration,
   DoughnutController,
   BarController
@@ -52,7 +53,8 @@ Chart.register(
   BarController,
   Title,
   Tooltip,
-  Legend
+  Legend,
+  Filler
 )
 
 interface Props {

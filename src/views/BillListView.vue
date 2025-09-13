@@ -1,148 +1,151 @@
 <template>
-  <div class="space-y-6 max-w-6xl mx-auto p-6 bg-background">
-    <!-- 页面标题 -->
-    <div class="flex items-center justify-between gap-2">
-      <button @click="$router.back()"
-        class="p-2 rounded-lg bg-primary hover:bg-card-secondary transition-colors cursor-pointer">
-        <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-        </svg>
-      </button>
-      <div class="flex-2">
-        <h1 class="text-2xl font-bold text-text-primary">账单查询</h1>
-        <p class="text-text-secondary">查看和管理所有账单记录</p>
-      </div>
-    </div>
+  <div class="min-h-screen bg-background">
 
-    <!-- 搜索和筛选条件 -->
-    <div class="bg-primary rounded-lg shadow-sm border border-secondary p-6">
-      <div class="flex items-center gap-4 justify-between">
-        <!-- 搜索输入框 -->
-        <div class="flex-4">
-          <BaseInput v-model="searchForm.keyword" placeholder="搜索备注、分类..." @keyup.enter="handleSearch" />
-        </div>
-
-        <div class="text-right">
-          <BaseButton size="sm" @click="showMoreConditionModal = true">更多</BaseButton>
+    <!-- 页面头部 -->
+    <div class="bg-primary shadow-sm border-b border-secondary">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex items-center justify-between h-16">
+          <div class="flex items-center space-x-4">
+            <button @click="$router.back()" class="p-2 rounded-lg hover:bg-muted transition-colors">
+              <component :is="iconMap.arrowLeft" class="w-6 h-6" />
+            </button>
+            <div>
+              <h1 class="text-xl font-semibold text-text-primary">账单查询</h1>
+              <p class="text-sm text-text-secondary">查看和管理所有账单记录</p>
+            </div>
+          </div>
         </div>
       </div>
     </div>
 
-    <!-- 更多筛选条件 -->
-    <BaseModal v-model="showMoreConditionModal" title="更多筛选条件" size="xl">
+    <div class="max-w-6xl mx-auto p-6 bg-background">
+      <!-- 搜索和筛选条件 -->
+      <div class="bg-primary rounded-lg shadow-sm border border-secondary p-6">
+        <div class="flex items-center gap-4 justify-between">
+          <!-- 搜索输入框 -->
+          <div class="flex-4">
+            <BaseInput v-model="searchForm.keyword" placeholder="搜索备注、分类..." @keyup.enter="handleSearch" />
+          </div>
 
-
-
-      <div class="grid sm:grid-cols-2 gap-4">
-
-        <!-- 账单类型 -->
-        <div class="col-span-2">
-          <label class="block text-sm font-medium text-text-muted mb-2">账单类型</label>
-          <!-- <BaseSelect v-model="searchForm.bill_type" :options="billTypeOptions" placeholder="全部类型" /> -->
-          <BaseRadioGroup v-model="searchForm.bill_type" :options="billTypeOptions" variant="card" size="sm"
-            layout="horizontal" />
+          <div class="text-right">
+            <BaseButton size="sm" @click="showMoreConditionModal = true">更多</BaseButton>
+          </div>
         </div>
+      </div>
 
-        <!-- 分类筛选 -->
-        <div>
-          <label class="block text-sm font-medium text-text-muted mb-2">分类</label>
-          <BaseSelect v-model="searchForm.categoryId" :options="categoryOptions" placeholder="全部分类" />
-        </div>
+      <!-- 更多筛选条件 -->
+      <BaseModal v-model="showMoreConditionModal" title="更多筛选条件" size="xl">
+        <div class="grid sm:grid-cols-2 gap-4">
 
-        <!-- 账户筛选 -->
-        <div>
-          <label class="block text-sm font-medium text-text-muted mb-2">账户</label>
-          <BaseSelect v-model="searchForm.accountId" :options="accountOptions" placeholder="全部账户" />
-        </div>
+          <!-- 账单类型 -->
+          <div class="col-span-2">
+            <label class="block text-sm font-medium text-text-muted mb-2">账单类型</label>
+            <!-- <BaseSelect v-model="searchForm.bill_type" :options="billTypeOptions" placeholder="全部类型" /> -->
+            <BaseRadioGroup v-model="searchForm.bill_type" :options="billTypeOptions" variant="card" size="sm"
+              layout="horizontal" />
+          </div>
 
-        <!-- 日期范围筛选 -->
-        <div class="col-span-2">
-          <BaseRadioGroup label="日期范围" v-model="searchForm.date_range" :options="dateRangeOptions" variant="card"
-            layout="horizontal" size="sm" />
-        </div>
-
-        <template v-if="searchForm.date_range === 0">
-          <!-- 开始日期 -->
+          <!-- 分类筛选 -->
           <div>
-            <label class="block text-sm font-medium text-text-muted mb-2">开始日期</label>
-            <BaseInput v-model="searchForm.startDate" type="date" placeholder="选择开始日期" />
+            <label class="block text-sm font-medium text-text-muted mb-2">分类</label>
+            <BaseSelect v-model="searchForm.categoryId" :options="categoryOptions" placeholder="全部分类" />
           </div>
 
-          <!-- 结束日期 -->
+          <!-- 账户筛选 -->
           <div>
-            <label class="block text-sm font-medium text-text-muted mb-2">结束日期</label>
-            <BaseInput v-model="searchForm.endDate" type="date" placeholder="选择结束日期" />
+            <label class="block text-sm font-medium text-text-muted mb-2">账户</label>
+            <BaseSelect v-model="searchForm.accountId" :options="accountOptions" placeholder="全部账户" />
           </div>
-        </template>
 
-        <!-- 操作按钮 -->
-        <div class="flex items-end space-x-2">
-          <BaseButton type="primary" @click="handleSearch">
-            搜索
-          </BaseButton>
-          <BaseButton type="secondary" @click="handleReset">
-            重置
-          </BaseButton>
-        </div>
-      </div>
+          <!-- 日期范围筛选 -->
+          <div class="col-span-2">
+            <BaseRadioGroup label="日期范围" v-model="searchForm.date_range" :options="dateRangeOptions" variant="card"
+              layout="horizontal" size="sm" />
+          </div>
 
-    </BaseModal>
+          <template v-if="searchForm.date_range === 0">
+            <!-- 开始日期 -->
+            <div>
+              <label class="block text-sm font-medium text-text-muted mb-2">开始日期</label>
+              <BaseInput v-model="searchForm.startDate" type="date" placeholder="选择开始日期" />
+            </div>
 
-    <!-- 搜索结果统计 -->
-    <div v-if="searchStats" class="bg-primary border border-secondary rounded-lg p-4">
-      <div class="flex items-center space-x-6">
-        <div class="text-sm text-info-text">
-          共找到 <span class="font-semibold">{{ searchStats.total }}</span> 条账单
-        </div>
-        <div class="text-sm text-error-text">
-          支出 <span class="font-semibold">{{ formatAmount(searchStats.total_expense) }}</span>
-        </div>
-        <div class="text-sm text-success-text">
-          收入 <span class="font-semibold">{{ formatAmount(searchStats.total_income) }}</span>
-        </div>
-        <div class="text-sm text-info-text">
-          结余 <span class="font-semibold">{{ formatAmount(searchStats.total_income - searchStats.total_expense) }}</span>
-        </div>
-      </div>
-    </div>
+            <!-- 结束日期 -->
+            <div>
+              <label class="block text-sm font-medium text-text-muted mb-2">结束日期</label>
+              <BaseInput v-model="searchForm.endDate" type="date" placeholder="选择结束日期" />
+            </div>
+          </template>
 
-    <!-- 账单列表 -->
-    <div class="bg-primary rounded-lg shadow-sm border border-secondary">
-      <div class="p-6 border-b border-muted">
-        <div class="flex items-center justify-between">
-          <h2 class="text-lg font-semibold text-text-secodary">账单列表</h2>
-          <div class="flex items-center space-x-2">
-            <span class="text-sm text-text-muted">
-              每页显示
-            </span>
-            <BaseSelect v-model="pageSize" :options="pageSizeOptions" @change="handlePageSizeChange" />
-            <span class="text-sm text-text-muted">条</span>
+          <!-- 操作按钮 -->
+          <div class="flex items-end space-x-2">
+            <BaseButton type="primary" @click="handleSearch">
+              搜索
+            </BaseButton>
+            <BaseButton type="secondary" @click="handleReset">
+              重置
+            </BaseButton>
           </div>
         </div>
-      </div>
+      </BaseModal>
 
-      <div class="p-6">
-        <LoadingSpinner v-if="loading" text="加载中..." />
-
-        <div v-else-if="bills.length === 0" class="text-center py-12">
-          <div class="text-gray-400 mb-4">
-            <svg class="mx-auto h-16 w-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-            </svg>
+      <!-- 搜索结果统计 -->
+      <div v-if="searchStats" class="bg-primary border border-secondary rounded-lg p-4">
+        <div class="flex items-center space-x-6">
+          <div class="text-sm text-info-text">
+            共找到 <span class="font-semibold">{{ searchStats.total }}</span> 条账单
           </div>
-          <p class="text-text-muted mb-4">没有找到符合条件的账单</p>
-        </div>
-
-        <div v-else class="space-y-3">
-          <BillCard v-for="bill in bills" :key="bill.id" :bill="bill" :show-actions="true" @click="handleBillClick"
-            @edit="handleEditBill" @delete="handleDeleteBill" />
+          <div class="text-sm text-error-text">
+            支出 <span class="font-semibold">{{ formatAmount(searchStats.total_expense) }}</span>
+          </div>
+          <div class="text-sm text-success-text">
+            收入 <span class="font-semibold">{{ formatAmount(searchStats.total_income) }}</span>
+          </div>
+          <div class="text-sm text-info-text">
+            结余 <span class="font-semibold">{{ formatAmount(searchStats.total_income - searchStats.total_expense)
+              }}</span>
+          </div>
         </div>
       </div>
 
-      <!-- 分页 -->
-      <BasePagination :current-page="pagination.page" :page-size="pagination.pageSize" :total="pagination.total"
-        :total-pages="pagination.totalPages" @page-change="handlePageChange" />
+      <!-- 账单列表 -->
+      <div class="bg-primary rounded-lg shadow-sm border border-secondary">
+        <div class="p-6 border-b border-muted">
+          <div class="flex items-center justify-between">
+            <h2 class="text-lg font-semibold text-text-secodary">账单列表</h2>
+            <div class="flex items-center space-x-2">
+              <span class="text-sm text-text-muted">
+                每页显示
+              </span>
+              <BaseSelect v-model="pageSize" :options="pageSizeOptions" @change="handlePageSizeChange" />
+              <span class="text-sm text-text-muted">条</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="p-6">
+          <LoadingSpinner v-if="loading" text="加载中..." />
+
+          <div v-else-if="bills.length === 0" class="text-center py-12">
+            <div class="text-gray-400 mb-4">
+              <svg class="mx-auto h-16 w-16" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                  d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+              </svg>
+            </div>
+            <p class="text-text-muted mb-4">没有找到符合条件的账单</p>
+          </div>
+
+          <div v-else class="space-y-3">
+            <BillCard v-for="bill in bills" :key="bill.id" :bill="bill" :show-actions="true" @click="handleBillClick"
+              @edit="handleEditBill" @delete="handleDeleteBill" />
+          </div>
+        </div>
+
+        <!-- 分页 -->
+        <BasePagination :current-page="pagination.page" :page-size="pagination.pageSize" :total="pagination.total"
+          :total-pages="pagination.totalPages" @page-change="handlePageChange" />
+      </div>
     </div>
 
     <!-- 账单详情模态框 -->
@@ -218,6 +221,7 @@ import BaseSelect from '@/components/BaseSelect.vue'
 import BaseRadioGroup from '@/components/BaseRadioGroup.vue'
 import BasePagination from '@/components/BasePagination.vue'
 import { $confirm } from '@/utils/confirm'
+import { iconMap } from '@/components/icon'
 
 const router = useRouter()
 const billStore = useBillStore()
