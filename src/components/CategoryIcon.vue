@@ -1,5 +1,5 @@
 <template>
-  <div v-if="category" class="flex items-center justify-center text-2xl" :class="customClass"
+  <div v-if="category" class="flex items-center justify-center " :class="customClass"
     :style="{ backgroundColor: category.color }">
     {{ category.icon }}
   </div>
@@ -14,7 +14,7 @@
 <script setup lang="ts">
 import type { Category } from '@/types'
 import { computed } from 'vue';
-type Size = 'small' | 'large' | 'middle';
+type Size = 'sm' | 'lg' | 'md';
 interface Props {
   category?: Category,
   size?: Size,
@@ -22,15 +22,15 @@ interface Props {
 }
 const props = withDefaults(defineProps<Props>(), {
   category: undefined,
-  size: 'large',
+  size: 'lg',
   round: 'lg'
 })
 
 const customClass = computed(() => {
   const sizeMap: Record<Size, string> = {
-    small: 'w-5 h-5',
-    middle: 'w-8 h-8',
-    large: 'w-10 h-10'
+    sm: 'w-5 h-5 text-sm',
+    md: 'w-8 h-8 text-md',
+    lg: 'w-10 h-10 text-lg'
   }
 
   const round = 'rounded-' + props.round

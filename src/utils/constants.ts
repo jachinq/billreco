@@ -54,6 +54,13 @@ export const DEFAULT_CATEGORIES = {
   ]
 }
 
+// 账单类型
+export const BILL_TYPES = [
+  { value: 'expense', label: '支出', icon: '💰' },
+  { value: 'income', label: '收入', icon: '💵' },
+  { value: 'transfer', label: '转账', icon: '🔄' }
+]
+
 // 账户类型配置
 export const ACCOUNT_TYPES = [
   { value: 'credit', label: '银行卡' },

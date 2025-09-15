@@ -14,6 +14,7 @@ const AssetsView = () => import('@/views/AssetsView.vue')
 const ProfileView = () => import('@/views/ProfileView.vue')
 const CategoryManageView = () => import('@/views/CategoryManageView.vue')
 const AccountManageView = () => import('@/views/AccountManageView.vue')
+const TemplateManageView = () => import('@/views/TemplateManageView.vue')
 const ServerView = () => import('@/views/ServerView.vue')
 
 const routes = [
@@ -128,6 +129,14 @@ const routes = [
     component: AccountManageView,
     meta: {
       title: '账户管理'
+    }
+  },
+  {
+    path: '/template-manage',
+    name: 'TemplateManage',
+    component: TemplateManageView,
+    meta: {
+      title: '模板管理'
     }
   },
 ]

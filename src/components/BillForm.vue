@@ -9,17 +9,17 @@
           form.bill_type === type.value
             ? 'border-info-border bg-info-bg text-info-text'
             : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
-        ]" @click="form.bill_type = type.value">
+        ]" @click="form.bill_type = (type.value as any)">
           <span class="mr-1">{{ type.icon }}</span>
           <span>{{ type.label }}</span>
         </button>
-      </div class="grid grid-cols-3 gap-3">
+      </div>
       <!-- 编辑场景下，不允许修改账单类型 -->
       <div v-else v-for="type in billTypes">
         <button v-if="type.value === form.bill_type" :key="type.value" type="button" :class="[
           'p-2 border rounded-lg text-sm font-medium transition-colors cursor-pointer',
           form.bill_type === type.value
-             ? 'border-info-border bg-info-bg text-info-text'
+            ? 'border-info-border bg-info-bg text-info-text'
             : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
         ]" @click="form.bill_type = type.value">
           <span class="mr-1">{{ type.icon }}</span>
@@ -33,12 +33,15 @@
       required :error="errors.categoryId" />
 
     <!-- 金额 -->
-     <div class="flex flex-col">
-       <div class="flex gap-2 items-center justify-between">
-         <input class="flex-2 block w-full border border-muted rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" v-model="form.amount" type="number" placeholder="请输入金额" />
-         <BaseButton type="text" class="cursor-pointer" html-type="button" @click="showCaculator = !showCaculator">计算器</BaseButton>
-       </div>
-     </div>
+    <div class="flex flex-col">
+      <div class="flex gap-2 items-center justify-between">
+        <input
+          class="flex-2 block w-full border border-muted rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+          v-model="form.amount" type="number" placeholder="请输入金额" />
+        <BaseButton type="text" class="cursor-pointer" html-type="button" @click="showCaculator = !showCaculator">计算器
+        </BaseButton>
+      </div>
+    </div>
     <span v-if="errors.amount" class="ml-1 text-sm text-error-text">{{ errors.amount }}</span>
 
     <Calculator v-if="showCaculator" :initial-value="form.amount" :precision="2" @result="handleResult"
@@ -60,15 +63,8 @@
     </template>
 
     <!-- 时间 -->
-    <DatePicker 
-      v-model="form.date" 
-      label="时间" 
-      required 
-      :error="errors.date"
-      :clearable="false"
-      :enable-time="true"
-      placeholder="请选择日期"
-    />
+    <DatePicker v-model="form.date" label="时间" required :error="errors.date" :clearable="false" :enable-time="true"
+      placeholder="请选择日期" />
 
     <!-- 备注 -->
     <div>
@@ -87,13 +83,18 @@
       </BaseButton>
     </div>
   </form>
+
+  <BaseModal :model-value="useTemplate" title="模板选择" @close="$emit('closeTemplate')" :close-on-backdrop="true">
+    <TemplateSelect v-model="selectedTemplate" :bill-type="form.bill_type" placeholder="选择一个模板快速填充表单"
+      :show-details="false" />
+  </BaseModal>
 </template>
 
 <script setup lang="ts">
 import { reactive, computed, watch, ref } from 'vue'
 import { useCategoryStore } from '@/stores/category'
 import { useAccountStore } from '@/stores/account'
-import type { Bill, BillFormType } from '@/types'
+import type { Bill, BillFormType, Template } from '@/types'
 import { getTodayDateTime, isValidAmount } from '@/utils'
 import BaseSelect from './BaseSelect.vue'
 import BaseButton from './BaseButton.vue'
@@ -102,19 +103,25 @@ import { useAuthStore } from '@/stores'
 import BaseRadioGroup from './BaseRadioGroup.vue'
 import Calculator from './Calculator.vue'
 import DatePicker from './DatePicker.vue'
+import TemplateSelect from './TemplateSelect.vue'
+import BaseModal from './BaseModal.vue'
+import { BILL_TYPES } from '@/utils/constants'
 
 interface Props {
   bill?: Bill
   loading?: boolean
+  useTemplate?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  loading: false
+  loading: false,
+  useTemplate: false
 })
 
 const emit = defineEmits<{
   submit: [form: BillFormType]
-  cancel: []
+  cancel: [],
+  closeTemplate: []
 }>()
 
 const categoryStore = useCategoryStore()
@@ -123,7 +130,7 @@ const accountStore = useAccountStore()
 const isEdit = computed(() => !!props.bill)
 
 // 表单数据
-const form = reactive<BillFormType>({
+const defaultForm: BillFormType = {
   bill_type: 'expense',
   amount: '',
   category_id: '',
@@ -131,7 +138,8 @@ const form = reactive<BillFormType>({
   target_account_id: '',
   description: '',
   date: getTodayDateTime()
-})
+}
+const form = reactive<BillFormType>(defaultForm)
 
 // 分类选择数据
 const categorySelection = ref<{ parentId?: string; childId?: string }>({})
@@ -146,15 +154,7 @@ const errors = reactive({
 })
 
 // 账单类型选项
-const billTypes: Array<{
-  value: 'expense' | 'income' | 'transfer'
-  label: string
-  icon: string
-}> = [
-    { value: 'expense', label: '支出', icon: '💰' },
-    { value: 'income', label: '收入', icon: '💵' },
-    { value: 'transfer', label: '转账', icon: '🔄' }
-  ]
+const billTypes = BILL_TYPES
 
 // 账户选项
 const accountOptions = computed(() => {
@@ -179,7 +179,6 @@ const targetAccountOptions = computed(() => {
 watch(() => form.bill_type, () => {
   form.category_id = ''
   categorySelection.value = {}
-  form.target_account_id = ''
   clearErrors()
 })
 
@@ -307,6 +306,62 @@ function handleResult(value: number) {
 }
 
 const authStore = useAuthStore();
+
+const selectedTemplate = ref<Template | null>(null)
+watch(selectedTemplate, (newTemplate) => {
+  applyTemplate(newTemplate)
+  emit("closeTemplate")
+})
+
+// 应用模板方法
+function applyTemplate(template: Template | null) {
+  if (!template) return
+
+  // 设置账单类型
+  form.bill_type = template.bill_type
+
+  // 设置金额
+  if (template.amount) {
+    form.amount = template.amount
+  }
+
+  // 设置分类
+  if (template.category_id) {
+    form.category_id = template.category_id
+
+    // 更新分类选择状态
+    const category = categoryStore.getCategoryById(template.category_id)
+    if (category) {
+      if (category.parent_id) {
+        // 二级分类
+        categorySelection.value = {
+          parentId: category.parent_id,
+          childId: category.id
+        }
+      } else {
+        // 一级分类
+        categorySelection.value = {
+          parentId: category.id
+        }
+      }
+    }
+  }
+
+  // 设置账户
+  if (template.account_id) {
+    form.account_id = template.account_id
+  }
+
+  // 设置转入账户（转账类型）
+  if (template.target_account_id) {
+    form.target_account_id = template.target_account_id
+  }
+
+  console.log('apply template', template, form, categorySelection.value)
+  // 不设置时间，保持当前时间
+  // 不设置备注，让用户自己填写
+}
+
 // 提交表单
 function handleSubmit() {
   if (validateForm()) {

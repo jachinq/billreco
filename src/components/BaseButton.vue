@@ -38,7 +38,7 @@ const emit = defineEmits<{
 }>()
 
 const buttonClass = computed(() => {
-  const baseClass = 'inline-flex items-center justify-center font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 cursor-pointer'
+  const baseClass = 'inline-flex items-center justify-center font-medium rounded-lg transition-colors focus:outline-none focus:ring-2 focus:ring-offset-2 cursor-pointer select-none'
   
   // 尺寸
   const sizeClass = {
@@ -63,7 +63,7 @@ const buttonClass = computed(() => {
     success: 'bg-green-600 text-white hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-600 focus:ring-green-500',
     warning: 'bg-yellow-600 text-white hover:bg-yellow-700 dark:bg-yellow-500 dark:hover:bg-yellow-600 focus:ring-yellow-500',
     info: 'bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 focus:ring-blue-500',
-    text: 'bg-transparent text-text-muted hover:bg-muted/50 focus:ring-text-muted'
+    text: 'bg-transparent text-info-text hover:text-info-text/80 focus:ring-info-text/80'
   }[props.type]
   
   // 块级按钮

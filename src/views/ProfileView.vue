@@ -27,7 +27,7 @@
       <!-- 账户设置 -->
       <div class="bg-primary rounded-lg shadow-sm border border-secondary">
         <div class="p-6 border-b border-card-secondary">
-          <h3 class="text-lg font-semibold text-text-primary">账户设置</h3>
+          <h3 class="text-lg font-semibold text-text-primary">系统设置</h3>
         </div>
         <div class="p-6 space-y-4">
           <button class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
@@ -67,6 +67,25 @@
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
             </svg>
           </button>
+
+                    <button class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
+            @click="exportData">
+            <div class="flex items-center space-x-3">
+              <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <div class="text-left">
+                <div class="font-medium text-text-secondary">数据导出</div>
+                <div class="text-sm text-text-muted">导出所有账单数据</div>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
         </div>
       </div>
 
@@ -95,8 +114,28 @@
             </svg>
           </button>
 
+          
           <button class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
-            @click="exportData">
+            @click="$router.push('/template-manage')">
+            <div class="flex items-center space-x-3">
+              <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
+                <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+              </div>
+              <div class="text-left">
+                <div class="font-medium text-text-secondary">模板管理</div>
+                <div class="text-sm text-text-muted">管理快速新增账单的模板</div>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <button class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
+            @click="router.push('/account-manage')">
             <div class="flex items-center space-x-3">
               <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
                 <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -105,8 +144,8 @@
                 </svg>
               </div>
               <div class="text-left">
-                <div class="font-medium text-text-secondary">数据导出</div>
-                <div class="text-sm text-text-muted">导出所有账单数据</div>
+                <div class="font-medium text-text-secondary">账户管理</div>
+                <div class="text-sm text-text-muted">管理所有的账户</div>
               </div>
             </div>
             <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">

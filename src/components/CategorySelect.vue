@@ -1,9 +1,10 @@
 <template>
-  <div class="space-y-4">
+  <div class="space-y-4 select-none">
     <!-- 标签 -->
     <label v-if="label" class="block text-sm font-medium text-text-scondary">
       {{ label }}
       <span v-if="required" class="text-error-text">*</span>
+      <span class="text-xs text-info-text" @click="router.push('/category-manage')">分类管理</span>
     </label>
     
     <!-- 分类选择容器 -->
@@ -82,6 +83,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { useCategoryStore } from '@/stores/category'
+import router from '@/router'
 
 interface Props {
   modelValue?: {

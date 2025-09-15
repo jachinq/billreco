@@ -103,8 +103,8 @@
         </template>
       </ChartCard>
 
-      <!-- 账户余额趋势 -->
-      <ChartCard title="账户余额趋势" type="line" :data="balanceTrendData" :options="lineChartOptions" />
+      <!-- 总资产趋势 -->
+      <ChartCard title="总资产趋势" type="line" :data="balanceTrendData" :options="lineChartOptions" />
     </div>
 
     <!-- 账户详情模态框 -->

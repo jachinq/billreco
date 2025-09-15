@@ -94,6 +94,26 @@ interface Bill {
 }
 ```
 
+### Template (模板)
+
+```typescript
+interface Template {
+  id: string
+  name: string
+  description?: string
+  bill_type: 'expense' | 'income' | 'transfer'
+  amount?: number
+  categoryId?: string
+  category?: Category
+  accountId?: string
+  account?: Account
+  targetAccountId?: string
+  targetAccount?: Account
+  createdAt: string
+  updatedAt: string
+}
+```
+
 ### 分页响应
 
 ```typescript
@@ -761,6 +781,331 @@ Authorization: Bearer {token}
 }
 ```
 
+## 6. 模板管理模块 (Template)
+
+### 6.1 获取模板列表
+
+**请求**
+```http
+GET /templates?page={page}&pageSize={pageSize}&bill_type={bill_type}&keyword={keyword}
+Authorization: Bearer {token}
+```
+
+**查询参数**
+- `page` (可选): 页码，从 1 开始
+- `pageSize` (可选): 每页数量
+- `bill_type` (可选): `expense` | `income` | `transfer` - 账单类型
+- `keyword` (可选): 搜索关键词
+
+**响应**
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "list": [
+      {
+        "id": "string",
+        "name": "早餐模板",
+        "description": "日常早餐消费",
+        "bill_type": "expense",
+        "amount": 15.00,
+        "categoryId": "string",
+        "category": {
+          "id": "string",
+          "name": "餐饮",
+          "category_type": "expense",
+          "icon": "food",
+          "color": "#FF5722"
+        },
+        "accountId": "string",
+        "account": {
+          "id": "string",
+          "name": "微信钱包",
+          "account_type": "wechat"
+        },
+        "targetAccountId": null,
+        "targetAccount": null,
+        "createdAt": "2023-01-01T00:00:00Z",
+        "updatedAt": "2023-01-01T00:00:00Z"
+      }
+    ],
+    "total": 50,
+    "page": 1,
+    "pageSize": 20,
+    "totalPages": 3
+  }
+}
+```
+
+### 6.2 获取所有模板（不分页）
+
+**请求**
+```http
+GET /templates/all
+Authorization: Bearer {token}
+```
+
+**响应**
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": [
+    {
+      "id": "string",
+      "name": "早餐模板",
+      "description": "日常早餐消费",
+      "bill_type": "expense",
+      "amount": 15.00,
+      "categoryId": "string",
+      "category": {
+        "id": "string",
+        "name": "餐饮",
+        "category_type": "expense"
+      },
+      "accountId": "string",
+      "account": {
+        "id": "string",
+        "name": "微信钱包",
+        "account_type": "wechat"
+      },
+      "targetAccountId": null,
+      "targetAccount": null,
+      "createdAt": "2023-01-01T00:00:00Z",
+      "updatedAt": "2023-01-01T00:00:00Z"
+    }
+  ]
+}
+```
+
+### 6.3 获取模板详情
+
+**请求**
+```http
+GET /templates/{id}
+Authorization: Bearer {token}
+```
+
+**响应**
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "id": "string",
+    "name": "早餐模板",
+    "description": "日常早餐消费",
+    "bill_type": "expense",
+    "amount": 15.00,
+    "categoryId": "string",
+    "category": {
+      "id": "string",
+      "name": "餐饮",
+      "category_type": "expense",
+      "icon": "food",
+      "color": "#FF5722"
+    },
+    "accountId": "string",
+    "account": {
+      "id": "string",
+      "name": "微信钱包",
+      "account_type": "wechat"
+    },
+    "targetAccountId": null,
+    "targetAccount": null,
+    "createdAt": "2023-01-01T00:00:00Z",
+    "updatedAt": "2023-01-01T00:00:00Z"
+  }
+}
+```
+
+### 6.4 创建模板
+
+**请求**
+```http
+POST /templates
+Authorization: Bearer {token}
+```
+
+**请求体**
+```json
+{
+  "name": "早餐模板",
+  "description": "日常早餐消费",
+  "bill_type": "expense",
+  "amount": 15.00,
+  "categoryId": "string",
+  "accountId": "string",
+  "targetAccountId": null
+}
+```
+
+**响应**
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "id": "string",
+    "name": "早餐模板",
+    "description": "日常早餐消费",
+    "bill_type": "expense",
+    "amount": 15.00,
+    "categoryId": "string",
+    "accountId": "string",
+    "targetAccountId": null,
+    "createdAt": "2023-01-01T00:00:00Z",
+    "updatedAt": "2023-01-01T00:00:00Z"
+  }
+}
+```
+
+### 6.5 更新模板
+
+**请求**
+```http
+PUT /templates/{id}
+Authorization: Bearer {token}
+```
+
+**请求体**
+```json
+{
+  "name": "早餐模板更新",
+  "description": "日常早餐消费更新",
+  "bill_type": "expense",
+  "amount": 20.00,
+  "categoryId": "string",
+  "accountId": "string",
+  "targetAccountId": null
+}
+```
+
+**响应** (同创建模板响应格式)
+
+### 6.6 删除模板
+
+**请求**
+```http
+DELETE /templates/{id}
+Authorization: Bearer {token}
+```
+
+**响应**
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": null
+}
+```
+
+### 6.7 批量删除模板
+
+**请求**
+```http
+DELETE /templates/batch
+Authorization: Bearer {token}
+```
+
+**请求体**
+```json
+{
+  "ids": ["string1", "string2", "string3"]
+}
+```
+
+**响应**
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": null
+}
+```
+
+### 6.8 搜索模板
+
+**请求**
+```http
+GET /templates/search?keyword={keyword}&bill_type={bill_type}
+Authorization: Bearer {token}
+```
+
+**查询参数**
+- `keyword` (必需): 搜索关键词
+- `bill_type` (可选): `expense` | `income` | `transfer` - 账单类型
+
+**响应**
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": [
+    {
+      "id": "string",
+      "name": "早餐模板",
+      "description": "日常早餐消费",
+      "bill_type": "expense",
+      "amount": 15.00,
+      "categoryId": "string",
+      "category": {
+        "id": "string",
+        "name": "餐饮"
+      },
+      "accountId": "string",
+      "account": {
+        "id": "string",
+        "name": "微信钱包"
+      },
+      "createdAt": "2023-01-01T00:00:00Z",
+      "updatedAt": "2023-01-01T00:00:00Z"
+    }
+  ]
+}
+```
+
+### 6.9 根据账单类型获取模板
+
+**请求**
+```http
+GET /templates/by-type?bill_type={bill_type}
+Authorization: Bearer {token}
+```
+
+**查询参数**
+- `bill_type` (必需): `expense` | `income` | `transfer` - 账单类型
+
+**响应**
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": [
+    {
+      "id": "string",
+      "name": "早餐模板",
+      "description": "日常早餐消费",
+      "bill_type": "expense",
+      "amount": 15.00,
+      "categoryId": "string",
+      "category": {
+        "id": "string",
+        "name": "餐饮"
+      },
+      "accountId": "string",
+      "account": {
+        "id": "string",
+        "name": "微信钱包"
+      },
+      "createdAt": "2023-01-01T00:00:00Z",
+      "updatedAt": "2023-01-01T00:00:00Z"
+    }
+  ]
+}
+```
+
 ## 错误处理
 
 ### 错误响应格式
@@ -804,3 +1149,8 @@ Authorization: Bearer {token}
    - `wechat`: 微信
    - `other`: 其他
 10. **颜色格式**: 使用十六进制颜色码，如 #FF5722
+11. **模板系统**:
+    - 模板可以包含部分或全部账单信息
+    - 模板中的金额、分类、账户等字段都是可选的
+    - 在使用模板创建账单时，只会填充模板中设置的字段
+    - 模板不会设置日期和备注，这些字段由用户手动填写

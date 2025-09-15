@@ -9,7 +9,6 @@
         <div class="fixed inset-0 bg-primary opacity-80 transition-opacity z-[-10]" aria-hidden="true" @click="handleBackdropClick"></div>
 
         <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
-
           <!-- 占位元素，用于垂直居中 -->
           <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
 
@@ -97,6 +96,7 @@ function handleClose() {
 }
 
 function handleBackdropClick() {
+  console.log('backdrop clicked') 
   if (props.closeOnBackdrop) {
     handleClose()
   }

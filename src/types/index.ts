@@ -157,3 +157,35 @@ export interface CategoryForm {
   color: string
   parent_id?: string
 }
+
+// 模板相关类型
+export interface Template {
+  id: string
+  name: string
+  description?: string
+  bill_type: 'expense' | 'income' | 'transfer'
+  amount?: number
+  category_id?: string
+  category?: Category
+  account_id?: string
+  account?: Account
+  target_account_id?: string
+  target_account?: Account
+  created_at: string
+  updated_at: string
+}
+
+export interface TemplateFormType {
+  name: string
+  description?: string
+  bill_type: 'expense' | 'income' | 'transfer'
+  amount?: number | string
+  category_id?: string
+  account_id?: number | string
+  target_account_id?: number | string
+}
+
+export interface TemplateQueryParams extends PaginationParams {
+  bill_type?: 'expense' | 'income' | 'transfer'
+  keyword?: string
+}

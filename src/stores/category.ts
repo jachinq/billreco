@@ -58,7 +58,7 @@ export const useCategoryStore = defineStore('category', () => {
     loading.value = true
     try {
       categories.value = await categoryApi.getCategories(type)
-      console.log('获取分类列表成功', categories.value)
+      // console.log('获取分类列表成功', categories.value)
     } finally {
       loading.value = false
     }
