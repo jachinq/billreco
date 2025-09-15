@@ -18,9 +18,9 @@
       </div>
     </div>
 
-    <div class="max-w-6xl mx-auto p-6 bg-background">
+    <div class="max-w-6xl mx-auto p-6 bg-background flex flex-col gap-2">
       <!-- 搜索和筛选条件 -->
-      <div class="bg-primary rounded-lg shadow-sm border border-secondary p-6">
+      <div class="bg-primary rounded-lg shadow-sm border border-secondary p-6 flex flex-col gap-2">
         <div class="flex items-center gap-4 justify-between">
           <!-- 搜索输入框 -->
           <div class="flex-4">
@@ -29,6 +29,25 @@
 
           <div class="text-right">
             <BaseButton size="sm" @click="showMoreConditionModal = true">更多</BaseButton>
+          </div>
+        </div>
+
+        <!-- 搜索结果统计 -->
+        <div v-if="searchStats" class="">
+          <div class="flex items-center space-x-6">
+            <div class="text-sm text-info-text">
+              共找到 <span class="font-semibold">{{ searchStats.total }}</span> 条账单
+            </div>
+            <div class="text-sm text-error-text">
+              支出 <span class="font-semibold">{{ formatAmount(searchStats.total_expense) }}</span>
+            </div>
+            <div class="text-sm text-success-text">
+              收入 <span class="font-semibold">{{ formatAmount(searchStats.total_income) }}</span>
+            </div>
+            <div class="text-sm text-info-text">
+              结余 <span class="font-semibold">{{ formatAmount(searchStats.total_income - searchStats.total_expense)
+              }}</span>
+            </div>
           </div>
         </div>
       </div>
@@ -66,14 +85,14 @@
           <template v-if="searchForm.date_range === 0">
             <!-- 开始日期 -->
             <div>
-              <label class="block text-sm font-medium text-text-muted mb-2">开始日期</label>
-              <BaseInput v-model="searchForm.startDate" type="date" placeholder="选择开始日期" />
+              <DatePicker v-model="searchForm.startDate" type="date" placeholder="选择开始日期" label="开始日期" required
+                :clearable="false" :enable-time="true" />
             </div>
 
             <!-- 结束日期 -->
             <div>
-              <label class="block text-sm font-medium text-text-muted mb-2">结束日期</label>
-              <BaseInput v-model="searchForm.endDate" type="date" placeholder="选择结束日期" />
+              <DatePicker v-model="searchForm.endDate" type="date" placeholder="选择开始日期" label="结束日期" required
+                :clearable="false" :enable-time="true" />
             </div>
           </template>
 
@@ -88,25 +107,6 @@
           </div>
         </div>
       </BaseModal>
-
-      <!-- 搜索结果统计 -->
-      <div v-if="searchStats" class="bg-primary border border-secondary rounded-lg p-4">
-        <div class="flex items-center space-x-6">
-          <div class="text-sm text-info-text">
-            共找到 <span class="font-semibold">{{ searchStats.total }}</span> 条账单
-          </div>
-          <div class="text-sm text-error-text">
-            支出 <span class="font-semibold">{{ formatAmount(searchStats.total_expense) }}</span>
-          </div>
-          <div class="text-sm text-success-text">
-            收入 <span class="font-semibold">{{ formatAmount(searchStats.total_income) }}</span>
-          </div>
-          <div class="text-sm text-info-text">
-            结余 <span class="font-semibold">{{ formatAmount(searchStats.total_income - searchStats.total_expense)
-              }}</span>
-          </div>
-        </div>
-      </div>
 
       <!-- 账单列表 -->
       <div class="bg-primary rounded-lg shadow-sm border border-secondary">
@@ -205,7 +205,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useBillStore } from '@/stores/bill'
 import { useCategoryStore } from '@/stores/category'
 import { useAccountStore } from '@/stores/account'
@@ -222,8 +222,10 @@ import BaseRadioGroup from '@/components/BaseRadioGroup.vue'
 import BasePagination from '@/components/BasePagination.vue'
 import { $confirm } from '@/utils/confirm'
 import { iconMap } from '@/components/icon'
+import DatePicker from '@/components/DatePicker.vue'
 
 const router = useRouter()
+const route = useRoute()
 const billStore = useBillStore()
 const categoryStore = useCategoryStore()
 const accountStore = useAccountStore()
@@ -354,6 +356,8 @@ async function handleSearch() {
     params.endDate = searchForm.value.endDate
   }
 
+  console.log('搜索参数:', params,searchForm.value)
+
   try {
     loading.value = true;
     // 使用搜索API
@@ -464,14 +468,38 @@ watch(pageSize, (newSize) => {
   searchForm.value.pageSize = Number(newSize)
 })
 
+// 初始化查询参数
+function initializeFromQuery() {
+  const { categoryId, accountId, bill_type, keyword } = route.query
+
+  if (categoryId && typeof categoryId === 'string') {
+    searchForm.value.categoryId = categoryId
+  }
+
+  if (accountId && typeof accountId === 'string') {
+    searchForm.value.accountId = accountId
+  }
+
+  if (bill_type && typeof bill_type === 'string') {
+    searchForm.value.bill_type = bill_type as any
+  }
+
+  if (keyword && typeof keyword === 'string') {
+    searchForm.value.keyword = keyword
+  }
+}
+
 // 页面初始化
 onMounted(async () => {
   try {
-    await Promise.all([
-      categoryStore.fetchCategories(),
-      accountStore.fetchAccounts(),
-      handleSearch()
-    ])
+    categoryStore.fetchCategories()
+    accountStore.fetchAccounts()
+
+    // 从URL查询参数初始化搜索条件
+    initializeFromQuery()
+
+    // 执行搜索
+    await handleSearch()
   } catch (error) {
     console.error('初始化数据失败:', error)
   }

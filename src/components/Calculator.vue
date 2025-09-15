@@ -1,14 +1,14 @@
 <template>
-  <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4">
+  <div class="bg-primary rounded-lg shadow-sm border border-secondary p-4">
     <!-- 显示屏 -->
     <div class="mb-4">
-      <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+      <div class="bg-card-primary rounded-lg p-4 border border-card-secondary">
         <!-- 计算表达式 -->
-        <div class="text-sm text-gray-500 mb-1 min-h-[20px]">
+        <div class="text-sm text-text-primary mb-1 min-h-[20px]">
           {{ expression || '&nbsp;' }}
         </div>
         <!-- 当前输入/结果 -->
-        <div class="text-2xl font-mono text-right text-gray-900 min-h-[32px]">
+        <div class="text-2xl font-mono text-right text-text-primary min-h-[32px]">
           {{ displayValue }}
         </div>
       </div>
@@ -100,7 +100,7 @@ const buttons: Button[] = [
 
 buttons.forEach(btn => {
   if (btn.type === 'number' || btn.type === 'operator') {
-    btn.class = 'py-3 px-4 rounded-lg font-medium transition-colors bg-gray-50 hover:bg-gray-100 text-gray-900'
+    btn.class = 'py-3 px-4 rounded-lg font-medium transition-colors bg-card-primary hover:bg-card-primary/50 text-text-primary cursor-pointer'
     btn.onClick = (value: string) => {
       handleInput(value, btn.type)
     }
@@ -113,17 +113,19 @@ buttons.forEach(btn => {
   // }
   if (btn.type === 'clear') {
     // col-span-2
-    btn.class = 'py-3 px-4 bg-red-100 hover:bg-red-200 text-red-700 rounded-lg font-medium transition-colors'
+    btn.class = 'py-3 px-4 bg-error-bg hover:bg-error-hover text-error-text rounded-lg font-medium transition-colors'
     btn.onClick = clear
   }
   if (btn.type === 'delete') {
-    btn.class = 'py-3 px-4 bg-gray-100 hover:bg-gray-200 text-gray-700 rounded-lg font-medium transition-colors'
+    btn.class = 'py-3 px-4 bg-card-secondary hover:bg-card-secondary/50 text-text-secondary rounded-lg font-medium transition-colors'
     btn.onClick = deleteLast
   }
   if (btn.type === 'confirm') {
-    btn.class = 'py-3 px-4 bg-blue-100 hover:bg-blue-200 text-blue-700 rounded-lg font-medium transition-colors'
+    btn.class = 'py-3 px-4 bg-info-bg hover:bg-info-bg/50 text-text-secondary rounded-lg font-medium transition-colors'
     btn.onClick = calculate
   }
+
+  btn.class += ' cursor-pointer'
 })
 
 // 显示值

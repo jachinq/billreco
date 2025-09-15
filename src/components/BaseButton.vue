@@ -55,7 +55,7 @@ const buttonClass = computed(() => {
     success: 'border border-green-500 text-green-500 hover:bg-green-50 dark:hover:bg-green-900/20 focus:ring-green-500',
     warning: 'border border-yellow-500 text-yellow-500 hover:bg-yellow-50 dark:hover:bg-yellow-900/20 focus:ring-yellow-500',
     info: 'border border-blue-500 text-blue-500 hover:bg-blue-50 dark:hover:bg-blue-900/20 focus:ring-blue-500',
-    text: 'border-none text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 focus:ring-gray-500'
+    text: 'border-none text-text-secondary hover:bg-secondary/50 focus:ring-gray-500'
   }[props.type] : {
     primary: 'bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 focus:ring-blue-500',
     secondary: 'bg-gray-600 text-white hover:bg-gray-700 dark:bg-gray-700 dark:hover:bg-gray-600 focus:ring-gray-500',
@@ -63,7 +63,7 @@ const buttonClass = computed(() => {
     success: 'bg-green-600 text-white hover:bg-green-700 dark:bg-green-500 dark:hover:bg-green-600 focus:ring-green-500',
     warning: 'bg-yellow-600 text-white hover:bg-yellow-700 dark:bg-yellow-500 dark:hover:bg-yellow-600 focus:ring-yellow-500',
     info: 'bg-blue-600 text-white hover:bg-blue-700 dark:bg-blue-500 dark:hover:bg-blue-600 focus:ring-blue-500',
-    text: 'bg-transparent text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 focus:ring-gray-500'
+    text: 'bg-transparent text-text-muted hover:bg-muted/50 focus:ring-text-muted'
   }[props.type]
   
   // 块级按钮

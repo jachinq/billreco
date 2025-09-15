@@ -78,7 +78,7 @@ const emit = defineEmits<{
 }>()
 
 const modalClass = computed(() => {
-  const baseClass = 'inline-block align-bottom bg-card-primary rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle'
+  const baseClass = 'inline-block align-bottom bg-card-primary rounded-lg text-left shadow-xl transform transition-all sm:my-8 sm:align-middle'
 
   const sizeClass = {
     sm: 'sm:max-w-sm w-full',

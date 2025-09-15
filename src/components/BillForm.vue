@@ -34,9 +34,9 @@
 
     <!-- 金额 -->
      <div class="flex flex-col">
-       <div class="flex items-center justify-between">
+       <div class="flex gap-2 items-center justify-between">
          <input class="flex-2 block w-full border border-muted rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500" v-model="form.amount" type="number" placeholder="请输入金额" />
-         <BaseButton type="text" size="sm" class="cursor-pointer" html-type="button" @click="showCaculator = !showCaculator">计算器</BaseButton>
+         <BaseButton type="text" class="cursor-pointer" html-type="button" @click="showCaculator = !showCaculator">计算器</BaseButton>
        </div>
      </div>
     <span v-if="errors.amount" class="ml-1 text-sm text-error-text">{{ errors.amount }}</span>
@@ -94,7 +94,7 @@ import { reactive, computed, watch, ref } from 'vue'
 import { useCategoryStore } from '@/stores/category'
 import { useAccountStore } from '@/stores/account'
 import type { Bill, BillFormType } from '@/types'
-import { getToday, isValidAmount } from '@/utils'
+import { getTodayDateTime, isValidAmount } from '@/utils'
 import BaseSelect from './BaseSelect.vue'
 import BaseButton from './BaseButton.vue'
 import CategorySelect from './CategorySelect.vue'
@@ -130,7 +130,7 @@ const form = reactive<BillFormType>({
   account_id: '',
   target_account_id: '',
   description: '',
-  date: getToday()
+  date: getTodayDateTime()
 })
 
 // 分类选择数据

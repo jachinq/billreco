@@ -19,6 +19,11 @@ export function getToday(): string {
   return dayjs().format('YYYY-MM-DD')
 }
 
+// 获取今天的日期+时间字符串
+export function getTodayDateTime(): string {
+  return dayjs().format('YYYY-MM-DD HH:mm:ss')
+}
+
 // 获取本月第一天
 export function getMonthStart(): string {
   return dayjs().startOf('month').format('YYYY-MM-DD')
