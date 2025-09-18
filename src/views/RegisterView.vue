@@ -48,12 +48,12 @@
           />
 
           <BaseInput
-            v-model="form.confirmPassword"
+            v-model="form.confirm_password"
             type="password"
             label="确认密码"
             placeholder="请再次输入密码"
             required
-            :error="errors.confirmPassword"
+            :error="errors.confirm_password"
           />
         </div>
 
@@ -112,7 +112,7 @@ const form = reactive<RegisterForm>({
   username: '',
   email: '',
   password: '',
-  confirmPassword: ''
+  confirm_password: ''
 })
 
 // 表单验证错误
@@ -120,7 +120,7 @@ const errors = reactive({
   username: '',
   email: '',
   password: '',
-  confirmPassword: ''
+  confirm_password: ''
 })
 
 // 表单验证
@@ -159,11 +159,11 @@ function validateForm(): boolean {
   }
 
   // 验证确认密码
-  if (!form.confirmPassword.trim()) {
-    errors.confirmPassword = '请确认密码'
+  if (!form.confirm_password.trim()) {
+    errors.confirm_password = '请确认密码'
     isValid = false
-  } else if (form.password !== form.confirmPassword) {
-    errors.confirmPassword = '两次输入的密码不一致'
+  } else if (form.password !== form.confirm_password) {
+    errors.confirm_password = '两次输入的密码不一致'
     isValid = false
   }
 

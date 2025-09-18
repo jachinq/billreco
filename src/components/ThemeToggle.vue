@@ -10,7 +10,7 @@
 
     <!-- 下拉菜单 -->
     <BaseModal v-model="showDropdown" title="主题设置" size="lg">
-      <div class="flex gap-2" @click.stop>
+      <div class="flex gap-2 flex-col sm:flex-row" @click.stop>
         <button v-for="theme in themes" :key="theme.value" @click="selectTheme(theme.value)"
           class="flex items-center w-full px-4 py-2 text-lg text-text-secondary hover:bg-info-hover/50 cursor-pointer transition-colors duration-150 rounded-4xl"
           :class="{

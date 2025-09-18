@@ -3,7 +3,7 @@
 
     <!-- 顶部导航栏 -->
     <header class="bg-primary shadow-sm border-b border-secondary">
-      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-0">
         <div class="flex justify-between items-center h-16">
           <!-- Logo 和标题 -->
           <RouterLink to="/" class="flex items-center space-x-3">
@@ -40,9 +40,11 @@
           <!-- 右侧用户信息 -->
           <div class="flex items-center space-x-4">
             <!-- 添加账单按钮 -->
-            <BaseButton type="primary" size="sm" @click="router.push('/bills/create')">
-              + 记账
-            </BaseButton>
+            <div class="hidden md:block">
+              <BaseButton type="primary" size="sm" @click="router.push('/bills/create')">
+                + 记账
+              </BaseButton>
+            </div>
 
             <!-- 用户头像和菜单 -->
             <div class="relative">
@@ -61,7 +63,7 @@
                 @click.stop>
                 <button
                   class="block w-full text-left px-4 py-2 text-sm text-text-secondary hover:bg-card-secondary transition-colors duration-200"
-                  @click="router.push('/profile')">
+                  @click="showUserMenu = false;router.push('/profile')">
                   个人设置
                 </button>
                 <ThemeToggle @close="showUserMenu = false" />
@@ -83,18 +85,25 @@
     </main>
 
     <!-- 底部导航栏 (移动端) -->
-    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-primary border-t border-secondary shadow-sm">
-      <div class="flex">
-        <router-link v-for="item in navigation" :key="item.name" :to="item.href" :class="[
+    <nav class="md:hidden fixed bottom-0 left-0 right-0 bg-primary border-t border-secondary shadow-sm pb-2">
+      <div class="flex items-center">
+        <router-link v-for="item in navigationPhone" :key="item.name" :to="item.href" :class="[
           'flex-1 flex flex-col items-center py-2 px-1 transition-colors duration-200',
           $route.path === item.href
             ? 'text-info-text'
             : 'text-text-secondary hover:bg-secondery hover:text-text-primary'
         ]">
-          <component :is="iconMap[item.icon]" :class="['h-5 w-5 mb-1',
-            $route.path === item.href ? 'fill-info-text' : 'fill-text-secondary'
-          ]" />
-          <span class="text-xs">{{ item.name }}</span>
+          <template v-if="item.icon === 'plus'">
+            <div class="fill-text-secondary bg-info-bg px-4 py-2 rounded-full">
+              <component :is="iconMap[item.icon]" class="h-6 w-6" />
+            </div>
+          </template>
+          <template v-else>
+            <component :is="iconMap[item.icon]" :class="['h-5 w-5 mb-1',
+              $route.path === item.href ? 'fill-info-text' : 'fill-text-secondary'
+            ]" />
+            <span class="text-xs">{{ item.name }}</span>
+          </template>
         </router-link>
       </div>
     </nav>
@@ -125,6 +134,13 @@ const showUserMenu = ref(false)
 const navigation: Array<{ name: string; href: string; icon: IconType }> = [
   { name: '首页', href: '/', icon: 'home' },
   { name: '统计', href: '/statistics', icon: 'statistics' },
+  { name: '资产', href: '/assets', icon: 'assets' },
+  { name: '我的', href: '/profile', icon: 'profile' }
+]
+const navigationPhone: Array<{ name: string; href: string; icon: IconType}> = [
+  { name: '首页', href: '/', icon: 'home' },
+  { name: '统计', href: '/statistics', icon: 'statistics' },
+  { name: '', href: '/bills/create', icon: 'plus' },
   { name: '资产', href: '/assets', icon: 'assets' },
   { name: '我的', href: '/profile', icon: 'profile' }
 ]

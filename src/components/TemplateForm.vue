@@ -141,7 +141,7 @@ import CategorySelect from './CategorySelect.vue'
 import Calculator from './Calculator.vue'
 
 interface Props {
-  template?: Template
+  template?: Template | null
   loading?: boolean
   error?: string
 }

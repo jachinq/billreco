@@ -12,21 +12,21 @@
       <!-- 一级分类选择 -->
       <div class="flex-1">
         <div class="text-xs text-text-muted mb-2">一级分类</div>
-        <div class="flex gap-2">
+        <div class="grid gap-2 grid-cols-5">
           <button
             v-for="category in parentCategories"
             :key="category.id"
             type="button"
             :class="[
-              'p-3 border rounded-lg text-sm font-medium transition-colors text-center',
+              'p-1 border rounded-lg text-sm font-medium transition-colors text-center',
               selectedParentId === category.id
                ? 'border-info-border bg-info-bg text-info-text'
                : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
             ]"
             @click="selectParent(category.id)"
           >
-            <div class="text-lg mb-1">{{ category.icon }}</div>
-            <div>{{ category.name }}</div>
+            <div class="text-lg mb-1">{{ category.icon || '图' }}</div>
+            <span class="text-xs">{{ category.name }}</span>
           </button>
         </div>
       </div>
@@ -34,13 +34,13 @@
       <!-- 二级分类选择 -->
       <div class="flex-1" v-if="childCategories.length > 0">
         <div class="text-xs text-gray-500 mb-2">二级分类</div>
-        <div class="flex gap-2">
+        <div class="grid gap-2 grid-cols-5">
           <button
             v-for="category in childCategories"
             :key="category.id"
             type="button"
             :class="[
-              'p-3 border rounded-lg text-sm font-medium transition-colors text-center',
+              'p-1 border rounded-lg text-sm font-medium transition-colors text-center',
               selectedChildId === category.id
                  ? 'border-info-border bg-info-bg text-info-text'
             : 'border-secondary bg-primary text-text-secondary hover:bg-muted'

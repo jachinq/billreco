@@ -2,7 +2,7 @@
   <div class="min-h-screen bg-background">
     <!-- 页面头部 -->
     <div class="bg-primary shadow-sm border-b border-secondary">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-0">
         <div class="flex items-center justify-between h-16">
           <div class="flex items-center space-x-4">
             <button @click="$router.back()" class="p-2 rounded-lg hover:bg-muted transition-colors">

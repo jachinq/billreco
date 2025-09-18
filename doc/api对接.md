@@ -174,7 +174,7 @@ POST /auth/register
   "username": "string",
   "email": "string",
   "password": "string",
-  "confirmPassword": "string"
+  "confirm_password": "string"
 }
 ```
 
@@ -650,52 +650,7 @@ Authorization: Bearer {token}
 
 ### 5.1 获取统计数据
 
-**请求**
-```http
-GET /statistics?startDate={startDate}&endDate={endDate}
-Authorization: Bearer {token}
-```
-
-**查询参数**
-- `startDate` (可选): 开始日期 (YYYY-MM-DD)
-- `endDate` (可选): 结束日期 (YYYY-MM-DD)
-
-**响应**
-```json
-{
-  "code": 200,
-  "message": "success",
-  "data": {
-    "totalExpense": 1000.00,
-    "totalIncome": 2000.00,
-    "balance": 1000.00,
-    "categoryStats": [
-      {
-        "categoryId": "string",
-        "categoryName": "餐饮",
-        "amount": 500.00,
-        "percentage": 50.0,
-        "color": "#FF5722"
-      }
-    ],
-    "monthlyStats": [
-      {
-        "month": "2023-01",
-        "expense": 500.00,
-        "income": 1000.00,
-        "balance": 500.00
-      }
-    ],
-    "recentTrend": [
-      {
-        "date": "2023-01-01",
-        "expense": 100.00,
-        "income": 200.00
-      }
-    ]
-  }
-}
-```
+该请求已废弃，使用下面那些更加具体的接口去实现
 
 ### 5.2 获取月度统计
 

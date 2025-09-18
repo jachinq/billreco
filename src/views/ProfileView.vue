@@ -441,7 +441,7 @@ function resetPasswordForm() {
   Object.assign(passwordForm, {
     oldPassword: '',
     newPassword: '',
-    confirmPassword: ''
+    confirm_password: ''
   })
   clearPasswordErrors()
 }

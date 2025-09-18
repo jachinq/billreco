@@ -19,6 +19,7 @@ import CashIcon from './CashIcon.vue'
 import CreditIcon from './CreditIcon.vue'
 import InvestIncon from './InvestIcon.vue'
 import TopUpIcon from './TopUpIcon.vue'
+import PlusIcon from './PlusIcon.vue'
 
 // 图标映射对象，方便在模板中使用
 export const iconMap = {
@@ -43,6 +44,7 @@ export const iconMap = {
   credit: CreditIcon,
   invest: InvestIncon,
   topUp: TopUpIcon,
+  plus: PlusIcon,
 } as const
 
 // 导出图标类型

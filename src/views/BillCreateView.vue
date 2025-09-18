@@ -1,26 +1,26 @@
 <template>
-  <div class="p-10 flex justify-center">
-    <div class="w-full md:w-1/2 lg:1/3 xl:w-1/4 sm:min-w-[600px] flex flex-col gap-4">
-      <!-- 页面标题 -->
-      <div class="flex items-center gap-2 justify-between">
-        <div class="flex items-center gap-2">
-          <button @click="handleBack" class="p-2 rounded-lg bg-primary transition-colors">
-            <svg class="w-5 h-5 text-text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
-            </svg>
-          </button>
-          <div>
-            <h1 class="text-2xl font-bold text-text-primary">新增账单</h1>
-            <p class="text-text-secondary">记录一笔新的收入、支出或转账</p>
-          </div>
+  <div class="w-full flex flex-col gap-4">
+    <!-- 页面标题 -->
+    <div class="w-full flex items-center gap-2 justify-between max-w-6xl mx-auto bg-background px-2 pt-12 sm:p-6">
+      <div class="flex items-center gap-2">
+        <button @click="handleBack" class="p-2 rounded-lg bg-primary transition-colors">
+          <svg class="w-5 h-5 text-text-primary" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+        <div>
+          <h1 class="text-2xl font-bold text-text-primary">新增账单</h1>
+          <p class="text-text-secondary">记录一笔新的收入、支出或转账</p>
         </div>
-        <BaseButton @click="useTemplate = true">
-          使用模板
-        </BaseButton>
       </div>
+      <BaseButton @click="useTemplate = true">
+        使用模板
+      </BaseButton>
+    </div>
 
+    <div class="max-w-6xl mx-auto bg-background p-0 sm:p-6">
       <!-- 表单区域 -->
-      <div class="bg-card-primary rounded-lg shadow-sm border border-card-secondary p-6">
+      <div class="bg-card-primary rounded-lg shadow-sm border border-card-secondary py-6 px-4">
         <BillForm :loading="loading" @submit="handleSubmit" @cancel="handleCancel" :use-template="useTemplate"
           @close-template="() => useTemplate = false" />
       </div>
@@ -56,7 +56,7 @@ async function handleSubmit(form: BillFormType) {
     await Promise.all([
       billStore.fetchRecentBills(),
       accountStore.fetchTotalAssets(),
-      statisticsStore.fetchCurrentMonthStats()
+      statisticsStore.fetchOverviewStats()
     ])
 
     // 返回上一页或首页

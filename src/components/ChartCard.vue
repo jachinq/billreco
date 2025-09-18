@@ -37,7 +37,9 @@ import {
   Filler,
   type ChartConfiguration,
   DoughnutController,
-  BarController
+  BarController,
+  PolarAreaController,
+  RadialLinearScale
 } from 'chart.js'
 
 // 注册 Chart.js 组件
@@ -50,6 +52,8 @@ Chart.register(
   PointElement,
   ArcElement,
   DoughnutController,
+  PolarAreaController,
+  RadialLinearScale,
   BarController,
   Title,
   Tooltip,
@@ -59,7 +63,7 @@ Chart.register(
 
 interface Props {
   title: string
-  type: 'bar' | 'line' | 'pie' | 'doughnut'
+  type: 'bar' | 'line' | 'pie' | 'doughnut' | 'polarArea'
   data: any
   options?: any
   height?: number

@@ -23,6 +23,18 @@ export const useThemeStore = defineStore('theme', () => {
   
   const isDark = computed(() => resolvedTheme.value === 'dark')
   
+  const chart = computed(() => {
+    const dark = isDark.value;
+    return {
+      background: dark ? '#1f2937' : '#ffffff',
+      color: dark ? '#ffffff' : '#1f2937',
+      grid: dark ? 'oklch(50% 0 256.848)' : 'oklch(40% 0 256.848)',
+      border: dark ? 'oklch(68% 0 256.848)' : 'oklch(38% 0 256.848)',
+      expense: dark ? '#d24e4e' : '#dc2626',
+      income: dark ? '#34d399' : '#166534',
+    }
+  })
+
   // 初始化主题
   function initialize() {
     // 从 localStorage 读取保存的主题设置
@@ -87,8 +99,11 @@ export const useThemeStore = defineStore('theme', () => {
   return {
     // 状态
     currentTheme,
+    
+    // 计算属性
     resolvedTheme,
     isDark,
+    chart,
     
     // 方法
     initialize,

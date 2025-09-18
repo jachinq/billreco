@@ -131,6 +131,7 @@ import BaseSelect from '@/components/BaseSelect.vue'
 import { ACCOUNT_TYPES } from '@/utils/constants'
 import AccountDetailModal from '@/components/AccountDetailModal.vue'
 import { iconMap, IconType } from '@/components/icon'
+import { useThemeStore } from '@/stores'
 // AccountForm 已移除，使用独立的账户管理页面
 
 const router = useRouter()
@@ -149,7 +150,7 @@ const accountTypeFilterOptions = computed(() => {
 
 // 本月变化（示例数据）
 const monthlyChange = computed(() => {
-  return statisticsStore.currentMonthStats.balance
+  return statisticsStore.overviewStats.balance
 })
 
 // 按类型统计账户
@@ -197,8 +198,9 @@ const assetDistributionData = computed(() => {
     datasets: [{
       data: accountStore.accounts.map(account => account.balance),
       backgroundColor: accountStore.accounts.map(account => account.color),
-      borderWidth: 2,
-      borderColor: '#fff'
+      borderWidth: 0,
+      borderColor: '#fff',
+      hoverOffset: 20,
     }]
   }
 })
@@ -214,7 +216,7 @@ const balanceTrendData = computed(() => {
     datasets: [{
       label: '总资产',
       data,
-      borderColor: 'rgb(59, 130, 246)',
+      borderColor: useThemeStore().chart.income,
       backgroundColor: 'rgba(59, 130, 246, 0.1)',
       tension: 0.1,
       fill: true
@@ -291,6 +293,6 @@ async function handleDeleteAccount(account: Account) {
 // 页面初始化
 onMounted(() => {
   accountStore.fetchTotalAssets()
-  statisticsStore.fetchCurrentMonthStats()
+  statisticsStore.fetchOverviewStats()
 })
 </script>

@@ -6,40 +6,40 @@ import * as statisticsApi from '@/api/statistics'
 export const useStatisticsStore = defineStore('statistics', () => {
   // 状态
   const loading = ref(false)
-  const currentMonthStats = ref({
+  const overviewStats = ref({
     expense: 0,
     income: 0,
     balance: 0,
-    expenseChange: 0,
-    incomeChange: 0
+    bill_count: 0,
   })
   const monthlyStats = ref<MonthlyStats[]>([])
   const trendData = ref<TrendData[]>([])
   const categoryStats = ref<{
-    expense: CategoryStats[]
-    income: CategoryStats[]
+    first: {
+      expense: CategoryStats[]
+      income: CategoryStats[]
+    },
+    second: {
+      expense: CategoryStats[]
+      income: CategoryStats[]
+    }
   }>({
-    expense: [],
-    income: []
+    first: {
+      expense: [],
+      income: []
+    },
+    second: {
+      expense: [],
+      income: []
+    }
   })
 
-  // 获取统计数据
-  async function fetchStatistics(startDate?: string, endDate?: string) {
-    loading.value = true
+  // 获取概览
+  async function fetchOverviewStats(startDate?: string, endDate?: string) {
     try {
-      const data = await statisticsApi.getStatistics(startDate, endDate)
-      return data
-    } finally {
-      loading.value = false
-    }
-  }
-
-  // 获取本月统计
-  async function fetchCurrentMonthStats() {
-    try {
-      currentMonthStats.value = await statisticsApi.getCurrentMonthStats()
+      overviewStats.value = await statisticsApi.getCurrentMonthStats(startDate, endDate)
     } catch (error) {
-      console.error('获取本月统计失败:', error)
+      console.error('获取概览失败:', error)
     }
   }
 
@@ -54,26 +54,33 @@ export const useStatisticsStore = defineStore('statistics', () => {
   }
 
   // 获取趋势数据
-  async function fetchTrendData(days = 7) {
+  async function fetchTrendData(endDate?: string, days = 7) {
     try {
-      trendData.value = await statisticsApi.getTrendData(days)
+      trendData.value = await statisticsApi.getTrendData(endDate, days)
     } catch (error) {
       console.error('获取趋势数据失败:', error)
     }
   }
 
   // 获取分类统计
-  async function fetchCategoryStats(startDate?: string, endDate?: string) {
+  async function fetchCategoryStats(startDate?: string, endDate?: string, first?: boolean) {
     loading.value = true
     try {
       const [expenseStats, incomeStats] = await Promise.all([
-        statisticsApi.getCategoryStatistics('expense', startDate, endDate),
-        statisticsApi.getCategoryStatistics('income', startDate, endDate)
+        statisticsApi.getCategoryStatistics('expense', startDate, endDate, first),
+        statisticsApi.getCategoryStatistics('income', startDate, endDate, first)
       ])
-      
-      categoryStats.value = {
-        expense: expenseStats,
-        income: incomeStats
+
+      if (first) {
+        categoryStats.value.first = {
+          expense: expenseStats,
+          income: incomeStats
+        }
+      } else {
+        categoryStats.value.second = {
+          expense: expenseStats,
+          income: incomeStats
+        }
       }
     } finally {
       loading.value = false
@@ -96,7 +103,7 @@ export const useStatisticsStore = defineStore('statistics', () => {
   async function refreshAllStats() {
     try {
       await Promise.all([
-        fetchCurrentMonthStats(),
+        fetchOverviewStats(),
         fetchTrendData(),
         fetchCategoryStats()
       ])
@@ -147,14 +154,13 @@ export const useStatisticsStore = defineStore('statistics', () => {
   return {
     // 状态
     loading,
-    currentMonthStats,
+    overviewStats,
     monthlyStats,
     trendData,
     categoryStats,
-    
+
     // 方法
-    fetchStatistics,
-    fetchCurrentMonthStats,
+    fetchOverviewStats,
     fetchMonthlyStats,
     fetchTrendData,
     fetchCategoryStats,

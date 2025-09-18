@@ -52,15 +52,6 @@ export interface Bill {
 }
 
 // 统计相关类型
-export interface StatisticsData {
-  totalExpense: number
-  totalIncome: number
-  balance: number
-  categoryStats: CategoryStats[]
-  monthlyStats: MonthlyStats[]
-  recentTrend: TrendData[]
-}
-
 export interface CategoryStats {
   categoryId: string
   category_name: string
@@ -123,13 +114,14 @@ export interface ServerForm {
 export interface LoginForm {
   username: string
   password: string
+  remember: boolean
 }
 
 export interface RegisterForm {
   username: string
   email: string
   password: string
-  confirmPassword: string
+  confirm_password: string
 }
 
 export interface BillFormType {

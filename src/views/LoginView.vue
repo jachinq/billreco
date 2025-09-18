@@ -115,7 +115,8 @@ const rememberMe = ref(false)
 // 表单数据
 const form = reactive<LoginForm>({
   username: '',
-  password: ''
+  password: '',
+  remember: false
 })
 
 // 表单验证错误
@@ -157,6 +158,14 @@ function clearErrors() {
 async function handleLogin() {
   if (!validateForm()) return
 
+  if (rememberMe.value) {
+    storage.set('username', form.username)
+    form.remember = true
+  } else {
+    storage.remove('username')
+    form.remember = false
+  }
+
   authStore.loading = true
   try {
     await authStore.login(form)
@@ -178,8 +187,14 @@ function fillDemoAccount() {
 
 // 引入主题
 import { useThemeStore } from '@/stores'
+import { storage } from '@/utils'
 const themeStore = useThemeStore()
 onMounted(() => {
   themeStore.initialize()
+
+  if (storage.get('username')) {
+    form.username = storage.get('username') || ''
+    rememberMe.value = true
+  }
 })
 </script>

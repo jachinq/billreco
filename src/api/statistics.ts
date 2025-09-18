@@ -1,11 +1,5 @@
 import { apiClient } from '@/utils/request'
-import type { StatisticsData, MonthlyStats, TrendData, CategoryStats } from '@/types'
-
-// 获取统计数据
-export function getStatistics(startDate?: string, endDate?: string): Promise<StatisticsData> {
-  const params = { startDate, endDate }
-  return apiClient.get('/statistics', { params })
-}
+import type { MonthlyStats, TrendData, CategoryStats } from '@/types'
 
 // 获取月度统计
 export function getMonthlyStats(year?: number): Promise<MonthlyStats[]> {
@@ -14,29 +8,30 @@ export function getMonthlyStats(year?: number): Promise<MonthlyStats[]> {
 }
 
 // 获取趋势数据
-export function getTrendData(days = 7): Promise<TrendData[]> {
-  return apiClient.get('/statistics/trend', { params: { days } })
+export function getTrendData(endDate? : string, days = 7): Promise<TrendData[]> {
+  return apiClient.get('/statistics/trend', { params: { endDate, days } })
 }
 
 // 获取分类统计
 export function getCategoryStatistics(
   type: 'expense' | 'income',
   startDate?: string,
-  endDate?: string
+  endDate?: string,
+  first?: boolean,
 ): Promise<CategoryStats[]> {
-  const params = { type, startDate, endDate }
+  const params = { type, startDate, endDate, first }
   return apiClient.get('/statistics/categories', { params })
 }
 
 // 获取本月统计
-export function getCurrentMonthStats(): Promise<{
+export function getCurrentMonthStats(startDate?: string, endDate?: string): Promise<{
   expense: number
   income: number
   balance: number
-  expenseChange: number
-  incomeChange: number
+  bill_count: number
 }> {
-  return apiClient.get('/statistics/current-month')
+  const params = { startDate, endDate }
+  return apiClient.get('/statistics/overview', { params })
 }
 
 // 获取年度统计

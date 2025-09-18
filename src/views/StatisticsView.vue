@@ -25,10 +25,11 @@
       </div>
 
       <div class="p-6 grid grid-cols-2 gap-4">
-       <div v-for="item in overviewStats" class="flex gap-2">
-        <span>{{ item.name }}</span>
-        <span :class="valueColorClass(item)">{{ item.type === 'neutral' ? item.value : formatAmount(item.value) }}</span>
-       </div>
+        <div v-for="item in overviewStats" class="flex gap-2">
+          <span>{{ item.name }}</span>
+          <span :class="valueColorClass(item)">{{ item.type === 'neutral' ? item.value : formatAmount(item.value)
+          }}</span>
+        </div>
       </div>
     </div>
 
@@ -36,18 +37,18 @@
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
       <!-- 月度趋势图 -->
       <ChartCard title="月度收支趋势" type="line" :data="monthlyTrendData" :options="lineChartOptions">
-        <template #actions>
+        <!-- <template #actions>
           <BaseButton type="secondary" size="sm" @click="exportMonthlyData">
             导出数据
           </BaseButton>
-        </template>
+        </template> -->
       </ChartCard>
 
       <!-- 支出分类饼图 -->
       <ChartCard title="支出分类分布" type="doughnut" :data="expenseCategoryData" :options="pieChartOptions">
         <template #legend>
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <div v-for="(category, _index) in categoryStats.expense" :key="category.categoryId"
+            <div v-for="(category, _index) in categoryStats.first.expense" :key="category.categoryId"
               class="flex items-center space-x-2">
               <div class="w-3 h-3 rounded-full" :style="{ backgroundColor: category.color }"></div>
               <span class="truncate">{{ category.category_name }}</span>
@@ -57,13 +58,8 @@
         </template>
       </ChartCard>
 
-      <!-- 收入分类柱状图 -->
-      <!-- <ChartCard
-        title="收入分类对比"
-        type="bar"
-        :data="incomeCategoryData"
-        :options="barChartOptions"
-      /> -->
+      <!-- 支出分类柱状图 -->
+      <ChartCard title="收入分类对比" type="bar" :data="secondCategoryData" :options="barChartOptions" />
 
       <!-- 近7天趋势图 -->
       <div class="bg-primary rounded-lg shadow-sm border border-secondary">
@@ -187,10 +183,11 @@ import ChartCard from '@/components/ChartCard.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import BaseSelect from '@/components/BaseSelect.vue'
 import BaseInput from '@/components/BaseInput.vue'
-import BaseButton from '@/components/BaseButton.vue'
+import { useThemeStore } from '@/stores'
 
 const statisticsStore = useStatisticsStore()
 const billStore = useBillStore()
+const themeStore = useThemeStore();
 
 const selectedPeriod = ref('thisMonth')
 const customStartDate = ref('')
@@ -203,6 +200,7 @@ const periodOptions = [
   { value: 'lastMonth', label: '上月' },
   { value: 'thisYear', label: '今年' },
   { value: 'lastYear', label: '去年' },
+  { value: 'all', label: '全部' },
   { value: 'custom', label: '自定义' }
 ]
 
@@ -214,10 +212,10 @@ interface OverviewStat {
 }
 const overviewStats = computed(() => (
   [
-    { name: '总支出', value: statisticsStore.currentMonthStats.expense || 0, type: 'expense' },
-    { name: '总收入', value: statisticsStore.currentMonthStats.income || 0, type: 'income' },
-    { name: '总余额', value: statisticsStore.currentMonthStats.balance || 0, type: 'balance' },
-    { name: '账单数', value: billStore.bills.length || 0, type: 'neutral' }
+    { name: '总支出', value: statisticsStore.overviewStats.expense || 0, type: 'expense' },
+    { name: '总收入', value: statisticsStore.overviewStats.income || 0, type: 'income' },
+    { name: '总余额', value: statisticsStore.overviewStats.balance || 0, type: 'balance' },
+    { name: '账单数', value: statisticsStore.overviewStats.bill_count || 0, type: 'neutral' }
   ]
 ))
 const valueColorClass = (item: OverviewStat) => {
@@ -238,12 +236,12 @@ const categoryStats = computed(() => statisticsStore.categoryStats)
 
 // 当前激活选项卡的分类统计
 const currentCategoryStats = computed(() => {
-  return categoryStats.value[activeTab.value] || []
+  return categoryStats.value.first[activeTab.value] || []
 })
 
 // 月度趋势图数据
 const monthlyTrendData = computed(() => {
-  if (!statisticsStore.monthlyStats.length) return null
+  if (!statisticsStore.monthlyStats) return null
 
   return {
     labels: statisticsStore.monthlyStats.map(item => item.month),
@@ -251,14 +249,14 @@ const monthlyTrendData = computed(() => {
       {
         label: '支出',
         data: statisticsStore.monthlyStats.map(item => item.expense),
-        borderColor: 'rgb(239, 68, 68)',
+        borderColor: themeStore.chart.expense,
         backgroundColor: 'rgba(239, 68, 68, 0.1)',
         tension: 0.1
       },
       {
         label: '收入',
         data: statisticsStore.monthlyStats.map(item => item.income),
-        borderColor: 'rgb(34, 197, 94)',
+        borderColor: themeStore.chart.income,
         backgroundColor: 'rgba(34, 197, 94, 0.1)',
         tension: 0.1
       }
@@ -268,8 +266,8 @@ const monthlyTrendData = computed(() => {
 
 // 支出分类饼图数据
 const expenseCategoryData = computed(() => {
-  const expenses = categoryStats.value.expense
-  if (!expenses.length) return null
+  const expenses = categoryStats.value.first.expense
+  if (!expenses) return null
 
   return {
     labels: expenses.map(item => item.category_name),
@@ -277,7 +275,24 @@ const expenseCategoryData = computed(() => {
       data: expenses.map(item => item.amount),
       backgroundColor: expenses.map(item => item.color),
       borderWidth: 2,
-      borderColor: '#fff'
+      borderColor: themeStore.chart.border,
+      hoverOffset: 20,
+    }]
+  }
+})
+// 支出分类直方图数据
+const secondCategoryData = computed(() => {
+  const expenses = categoryStats.value.second.expense
+  if (!expenses) return null
+
+  return {
+    labels: expenses.map(item => item.category_name),
+    datasets: [{
+      data: expenses.map(item => item.amount),
+      backgroundColor: expenses.map(item => item.color),
+      borderWidth: 2,
+      borderColor: themeStore.chart.border,
+      hoverOffset: 20,
     }]
   }
 })
@@ -301,14 +316,14 @@ const expenseCategoryData = computed(() => {
 
 // 日均支出趋势数据
 const dailyTrendData = computed(() => {
-  if (!statisticsStore.trendData.length) return null
+  if (!statisticsStore.trendData) return null
 
   return {
     labels: statisticsStore.trendData.map(item => dayjs(item.date).format('MM/DD')),
     datasets: [{
       label: '日均支出',
       data: statisticsStore.trendData.map(item => item.expense),
-      borderColor: 'rgb(239, 68, 68)',
+      borderColor: themeStore.chart.expense,
       backgroundColor: 'rgba(239, 68, 68, 0.1)',
       tension: 0.1,
       fill: true
@@ -318,7 +333,7 @@ const dailyTrendData = computed(() => {
 
 // 7日趋势图表数据
 const trendChartData = computed(() => {
-  if (!statisticsStore.trendData.length) return null
+  if (!statisticsStore.trendData) return null
 
   const labels = statisticsStore.trendData.map(item =>
     dayjs(item.date).format('MM/DD')
@@ -331,14 +346,14 @@ const trendChartData = computed(() => {
       {
         label: '支出',
         data: expenseData,
-        borderColor: 'rgb(239, 68, 68)',
+        borderColor: themeStore.chart.expense,
         backgroundColor: 'rgba(239, 68, 68, 0.1)',
         tension: 0.1
       },
       {
         label: '收入',
         data: incomeData,
-        borderColor: 'rgb(34, 197, 94)',
+        borderColor: themeStore.chart.income,
         backgroundColor: 'rgba(34, 197, 94, 0.1)',
         tension: 0.1
       }
@@ -358,7 +373,7 @@ const trendChartOptions = {
     y: {
       beginAtZero: true,
       grid: {
-        color: 'rgba(0, 0, 0, 0.1)',
+        color: themeStore.chart.grid,
       },
     },
     x: {
@@ -409,22 +424,34 @@ const pieChartOptions = {
   },
 }
 
-// const barChartOptions = {
-//   responsive: true,
-//   plugins: {
-//     legend: {
-//       display: false,
-//     },
-//   },
-//   scales: {
-//     y: {
-//       beginAtZero: true,
-//     },
-//   },
-// }
+const barChartOptions = {
+  indexAxis: 'y',
+  responsive: true,
+  plugins: {
+    // datalabels: {
+    //   formatter: (value: number, context: any) => {
+    //     const total = context.chart.data.datasets[0].data.reduce((a: number, b: number) => a + b, 0)
+    //     const percentage = Math.round((value / total) * 100)
+    //     console.log(percentage)
+    //     return `${percentage}%`
+    //   }
+    // },
+    legend: {
+      display: false,
+    },
+  },
+  scales: {
+    x: {
+      beginAtZero: true,
+    },
+  },
+}
 
 // 处理时间周期变化
 function handlePeriodChange() {
+  if (selectedPeriod.value === 'all') {
+    return fetchStatistics()
+  }
   let startDate = ''
   let endDate = ''
 
@@ -461,26 +488,23 @@ function handleCustomDateChange() {
 
 // 获取统计数据
 async function fetchStatistics(startDate?: string, endDate?: string) {
+  const trendDate = selectedPeriod.value === 'thisMonth' || selectedPeriod.value === 'thisYear' ? formatDate(new Date()) : endDate
   try {
     await Promise.all([
-      statisticsStore.fetchStatistics(startDate, endDate),
-      statisticsStore.fetchCategoryStats(startDate, endDate),
-      statisticsStore.fetchMonthlyStats(),
+      statisticsStore.fetchCategoryStats(startDate, endDate, true), // 分类统计数据
+      statisticsStore.fetchCategoryStats(startDate, endDate), // 分类统计数据
+      statisticsStore.fetchMonthlyStats(), // 月度趋势数据
+      statisticsStore.fetchOverviewStats(startDate, endDate), // 概览统计数据
+      statisticsStore.fetchTrendData(trendDate), // 近7天趋势
       billStore.fetchBills({
         startDate, endDate,
         page: 1,
-        pageSize: 10
+        pageSize: -1
       })
     ])
   } catch (error) {
     console.error('获取统计数据失败:', error)
   }
-}
-
-// 导出月度数据
-function exportMonthlyData() {
-  // TODO: 实现数据导出功能
-  console.log('导出月度数据')
 }
 
 // 监听激活选项卡变化
@@ -491,6 +515,5 @@ watch(activeTab, () => {
 // 页面初始化
 onMounted(() => {
   handlePeriodChange()
-  statisticsStore.fetchTrendData()
 })
 </script>

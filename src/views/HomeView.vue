@@ -20,16 +20,16 @@
           <span v-if="isNegativeBalance">🤣</span>
           <span v-else>🎉 </span>
         </p>
-        <span class='font-bold text-3xl' :class="isNegativeBalance ? 'text-error-text' : 'text-success-text'">{{ formatAmount(statisticsStore.currentMonthStats.balance) }}</span>
+        <span class='font-bold text-3xl' :class="isNegativeBalance ? 'text-error-text' : 'text-success-text'">{{ formatAmount(statisticsStore.overviewStats.balance) }}</span>
       </div>
       <div class="grid grid-cols-2 gap-6">
         <div class="flex flex-col items-center">
           <span>本月支出</span>
-          <span class="font-bold text-2xl text-error-text">{{ formatAmount(statisticsStore.currentMonthStats.expense) }}</span>
+          <span class="font-bold text-2xl text-error-text">{{ formatAmount(statisticsStore.overviewStats.expense) }}</span>
         </div>
         <div class="flex flex-col items-center">
           <span>本月收入</span>
-          <span class="font-bold text-2xl text-success-text">{{ formatAmount(statisticsStore.currentMonthStats.income) }}</span>
+          <span class="font-bold text-2xl text-success-text">{{ formatAmount(statisticsStore.overviewStats.income) }}</span>
         </div>
       </div>
      </div>
@@ -151,7 +151,7 @@ const currentDate = computed(() => dayjs().format('YYYY年MM月DD日'))
 const currentTime = computed(() => dayjs().format('HH:mm'))
 
 // 本月结余是否为负数
-const isNegativeBalance = computed(() => statisticsStore.currentMonthStats.balance < 0)
+const isNegativeBalance = computed(() => statisticsStore.overviewStats.balance < 0)
 
 /* // 快速操作
 const quickActions = [
@@ -256,7 +256,7 @@ onMounted(async () => {
   try {
     await Promise.all([
       billStore.fetchRecentBills(),
-      statisticsStore.fetchCurrentMonthStats(),
+      statisticsStore.fetchOverviewStats(),
     ])
   } catch (error) {
     console.error('初始化数据失败:', error)
