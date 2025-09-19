@@ -38,7 +38,7 @@
 
       <!-- 表单区域 -->
       <div v-else class="bg-primary rounded-lg shadow-sm border border-secondary py-6 px-4">
-        <BillForm :bill="bill" :loading="loading" @submit="handleSubmit" @cancel="handleCancel" />
+        <BillForm :bill="bill" :loading="loading" :error="error" @submit="handleSubmit" @cancel="handleCancel" />
       </div>
     </div>
   </div>
@@ -66,6 +66,7 @@ const statisticsStore = useStatisticsStore()
 
 const bill = ref<Bill | null>(null)
 const loading = ref(false)
+const error = ref('')
 const pageLoading = ref(true)
 
 // 获取账单ID
@@ -88,8 +89,9 @@ async function handleSubmit(form: BillFormType) {
 
     // 返回上一页
     handleBack()
-  } catch (error) {
-    console.error('更新账单失败:', error)
+  } catch (e) {
+    console.error('更新账单失败:', e)
+    error.value = e as any
   } finally {
     loading.value = false
   }

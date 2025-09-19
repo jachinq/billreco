@@ -21,7 +21,7 @@
     <div class="max-w-6xl mx-auto bg-background p-0 sm:p-6">
       <!-- 表单区域 -->
       <div class="bg-card-primary rounded-lg shadow-sm border border-card-secondary py-6 px-4">
-        <BillForm :loading="loading" @submit="handleSubmit" @cancel="handleCancel" :use-template="useTemplate"
+        <BillForm :loading="loading" :error="error" @submit="handleSubmit" @cancel="handleCancel" :use-template="useTemplate"
           @close-template="() => useTemplate = false" />
       </div>
     </div>
@@ -45,6 +45,7 @@ const statisticsStore = useStatisticsStore()
 const useTemplate = ref(false)
 
 const loading = ref(false)
+const error = ref('')
 
 // 处理表单提交
 async function handleSubmit(form: BillFormType) {
@@ -61,8 +62,9 @@ async function handleSubmit(form: BillFormType) {
 
     // 返回上一页或首页
     handleBack()
-  } catch (error) {
-    console.error('创建账单失败:', error)
+  } catch (e) {
+    console.error('创建账单失败:', e)
+    error.value = e as any
   } finally {
     loading.value = false
   }

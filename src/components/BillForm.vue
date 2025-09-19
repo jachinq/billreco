@@ -82,6 +82,9 @@
         {{ isEdit ? '更新' : '保存' }}
       </BaseButton>
     </div>
+
+    <!-- 错误信息 -->
+    <span v-if="props.error" class="text-sm text-error-text"> {{ props.error }}</span>
   </form>
 
   <BaseModal :model-value="useTemplate" title="模板选择" @close="$emit('closeTemplate')" :close-on-backdrop="true">
@@ -111,11 +114,13 @@ interface Props {
   bill?: Bill
   loading?: boolean
   useTemplate?: boolean
+  error?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
   loading: false,
-  useTemplate: false
+  useTemplate: false,
+  error: ''
 })
 
 const emit = defineEmits<{

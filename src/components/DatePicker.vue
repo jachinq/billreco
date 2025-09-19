@@ -235,7 +235,8 @@ const displayValue = computed(() => {
   if (!selectedDate.value) return ''
 
   if (props.enableTime) {
-    return formatDateTime(selectedDate.value, selectedHour.value, selectedMinute.value)
+    const datetime = formatDateTime(selectedDate.value, selectedHour.value, selectedMinute.value)
+    return datetime.substring(0, datetime.length - 3)
   } else {
     return formatDate(selectedDate.value)
   }
@@ -368,10 +369,11 @@ function formatDate(date: Date): string {
     .replace('DD', day)
 }
 
-function formatDateTime(date: Date, hour: number, minute: number): string {
+function formatDateTime(date: Date, hour: number, minute: number, seconds: number = 0): string {
   const dateStr = formatDate(date)
   const hourStr = String(hour).padStart(2, '0')
   const minuteStr = String(minute).padStart(2, '0')
+  const secondStr = String(seconds).padStart(2, '0')
 
   if (props.format.includes('HH:mm')) {
     return props.format
@@ -380,8 +382,9 @@ function formatDateTime(date: Date, hour: number, minute: number): string {
       .replace('DD', String(date.getDate()).padStart(2, '0'))
       .replace('HH', hourStr)
       .replace('mm', minuteStr)
+      .replace('ss', secondStr)
   } else {
-    return `${dateStr} ${hourStr}:${minuteStr}`
+    return `${dateStr} ${hourStr}:${minuteStr}:${secondStr}`
   }
 }
 
