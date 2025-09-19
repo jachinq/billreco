@@ -1,161 +1,5 @@
 <template>
-  <div class="space-y-6 mb-10">
-    <!-- 页面标题 -->
-    <div>
-      <h1 class="text-2xl font-bold text-text-primary">个人设置</h1>
-      <p class="text-text-secondary">管理您的账户信息和应用设置</p>
-    </div>
-
-    <!-- 用户信息卡片 -->
-    <div class="bg-primary rounded-lg shadow-sm border border-secondary p-6">
-      <div class="flex items-center space-x-4">
-        <div class="w-16 h-16 bg-info-bg rounded-full flex items-center justify-center">
-          <component :is="iconMap.user" class="fill-text-secondary w-8 h-8"/>
-        </div>
-        <div>
-          <h2 class="text-xl font-semibold text-text-primary">{{ authStore.user?.username }}</h2>
-          <p class="text-text-secondary">{{ authStore.user?.email }}</p>
-          <p class="text-sm text-text-secondary">
-            注册时间: {{ formatDate(authStore.user?.created_at || '', 'YYYY年MM月DD日') }}
-          </p>
-        </div>
-      </div>
-    </div>
-
-    <!-- 设置选项 -->
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-      <!-- 账户设置 -->
-      <div class="bg-primary rounded-lg shadow-sm border border-secondary">
-        <div class="p-6 border-b border-card-secondary">
-          <h3 class="text-lg font-semibold text-text-primary">系统设置</h3>
-        </div>
-        <div class="p-6 space-y-4">
-          <button class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
-            @click="showPasswordModal = true">
-            <div class="flex items-center space-x-3">
-              <div class="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center">
-                <svg class="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
-                </svg>
-              </div>
-              <div class="text-left">
-                <div class="font-medium text-text-secondary">修改密码</div>
-                <div class="text-sm text-text-muted">更改您的登录密码</div>
-              </div>
-            </div>
-            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-
-          <button class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
-            @click="showProfileModal = true">
-            <div class="flex items-center space-x-3">
-              <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
-                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
-                </svg>
-              </div>
-              <div class="text-left">
-                <div class="font-medium text-text-secondary">个人信息</div>
-                <div class="text-sm text-text-muted">编辑用户名和邮箱</div>
-              </div>
-            </div>
-            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-
-                    <button class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
-            @click="exportData">
-            <div class="flex items-center space-x-3">
-              <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <div class="text-left">
-                <div class="font-medium text-text-secondary">数据导出</div>
-                <div class="text-sm text-text-muted">导出所有账单数据</div>
-              </div>
-            </div>
-            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- 应用设置 -->
-      <div class=" bg-primary rounded-lg shadow-sm border border-card-secondary">
-        <div class="p-6 border-b border-card-secondary">
-          <h3 class="text-lg font-semibold text-text-primary">应用设置</h3>
-        </div>
-        <div class="p-6 space-y-4">
-          <button class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
-            @click="$router.push('/category-manage')">
-            <div class="flex items-center space-x-3">
-              <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
-                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-                </svg>
-              </div>
-              <div class="text-left">
-                <div class="font-medium text-text-secondary">分类管理</div>
-                <div class="text-sm text-text-muted">管理收支分类</div>
-              </div>
-            </div>
-            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-
-          
-          <button class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
-            @click="$router.push('/template-manage')">
-            <div class="flex items-center space-x-3">
-              <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
-                <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-                </svg>
-              </div>
-              <div class="text-left">
-                <div class="font-medium text-text-secondary">模板管理</div>
-                <div class="text-sm text-text-muted">管理快速新增账单的模板</div>
-              </div>
-            </div>
-            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-
-          <button class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
-            @click="router.push('/account-manage')">
-            <div class="flex items-center space-x-3">
-              <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
-                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
-                </svg>
-              </div>
-              <div class="text-left">
-                <div class="font-medium text-text-secondary">账户管理</div>
-                <div class="text-sm text-text-muted">管理所有的账户</div>
-              </div>
-            </div>
-            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
-          </button>
-        </div>
-      </div>
-    </div>
-
+  <div class="space-y-4 sm:space-y-6">
     <!-- 统计信息 -->
     <div class=" bg-primary rounded-lg shadow-sm border border-card-secondary p-6">
       <h3 class="text-lg font-semibold text-text-primary mb-4">使用统计</h3>
@@ -179,14 +23,166 @@
       </div>
     </div>
 
-    <!-- 退出登录 -->
-    <div class="bg-primary rounded-lg shadow-sm border border-card-secondary p-6">
-      <div class="flex items-center justify-between">
-        <div>
-          <h3 class="text-lg font-semibold text-text-primary">账户管理</h3>
-          <p class="text-sm text-text-secondary">退出当前账户</p>
+    <!-- 设置选项 -->
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+
+      <!-- 应用设置 -->
+      <div class=" bg-primary rounded-lg shadow-sm border border-card-secondary">
+        <div class="p-6 border-b border-card-secondary">
+          <h3 class="text-lg font-semibold text-text-primary">应用设置</h3>
         </div>
-        <BaseButton type="danger" @click="showLogoutModal = true">
+        <div class="p-6 space-y-4">
+          <button
+            class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
+            @click="$router.push('/category-manage')">
+            <div class="flex items-center space-x-3">
+              <div class="w-8 h-8 bg-green-100 rounded-lg flex items-center justify-center">
+                <svg class="w-4 h-4 text-green-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+              </div>
+              <div class="text-left">
+                <div class="font-medium text-text-secondary">分类管理</div>
+                <div class="text-sm text-text-muted">管理收支分类</div>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+
+          <button
+            class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
+            @click="$router.push('/template-manage')">
+            <div class="flex items-center space-x-3">
+              <div class="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center">
+                <svg class="w-4 h-4 text-orange-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+                </svg>
+              </div>
+              <div class="text-left">
+                <div class="font-medium text-text-secondary">模板管理</div>
+                <div class="text-sm text-text-muted">管理快速新增账单的模板</div>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <button
+            class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
+            @click="router.push('/account-manage')">
+            <div class="flex items-center space-x-3">
+              <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <div class="text-left">
+                <div class="font-medium text-text-secondary">账户管理</div>
+                <div class="text-sm text-text-muted">管理所有的账户</div>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- 系统设置 -->
+      <div class="bg-primary rounded-lg shadow-sm border border-secondary">
+        <div class="p-6 border-b border-card-secondary">
+          <h3 class="text-lg font-semibold text-text-primary">系统设置</h3>
+        </div>
+        <div class="p-6 space-y-4">
+          <button
+            class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
+            @click="showPasswordModal = true">
+            <div class="flex items-center space-x-3">
+              <div class="w-8 h-8 bg-yellow-100 rounded-lg flex items-center justify-center">
+                <svg class="w-4 h-4 text-yellow-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
+                </svg>
+              </div>
+              <div class="text-left">
+                <div class="font-medium text-text-secondary">修改密码</div>
+                <div class="text-sm text-text-muted">更改您的登录密码</div>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <button
+            class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
+            @click="showProfileModal = true">
+            <div class="flex items-center space-x-3">
+              <div class="w-8 h-8 bg-blue-100 rounded-lg flex items-center justify-center">
+                <svg class="w-4 h-4 text-blue-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </div>
+              <div class="text-left">
+                <div class="font-medium text-text-secondary">个人信息</div>
+                <div class="text-sm text-text-muted">编辑用户名和邮箱</div>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+
+          <ThemeToggle />
+
+
+          <button
+            class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
+            @click="exportData">
+            <div class="flex items-center space-x-3">
+              <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                <svg class="w-4 h-4 text-purple-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <div class="text-left">
+                <div class="font-medium text-text-secondary">数据导出</div>
+                <div class="text-sm text-text-muted">导出所有账单数据</div>
+              </div>
+            </div>
+            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- 用户信息卡片 -->
+    <div class="bg-primary rounded-lg shadow-sm border border-secondary p-4 sm:p-6">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center gap-3 justify-between">
+          <!-- <div class="w-16 h-16 bg-info-bg rounded-full flex items-center justify-center">
+            <component :is="iconMap.user" class="fill-text-secondary w-8 h-8" />
+          </div> -->
+          <div>
+            <h2 class="text-xl font-semibold text-text-primary">{{ authStore.user?.username }}</h2>
+            <p class="text-text-secondary">{{ authStore.user?.email }}</p>
+            <p class="text-sm text-text-secondary">
+              注册于 {{ formatDate(authStore.user?.created_at || '', 'YYYY-MM-DD') }}
+            </p>
+          </div>
+        </div>
+        <BaseButton type="danger" @click="showLogoutModal = true" size="sm">
           退出登录
         </BaseButton>
       </div>
@@ -233,13 +229,10 @@
     <!-- 退出登录确认模态框 -->
     <BaseModal v-model="showLogoutModal" title="确认退出" size="sm">
       <div class="text-center">
-        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-red-100 mb-4">
-          <svg class="h-6 w-6 text-error-text" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-2.5L13.732 4c-.77-.833-1.728-.833-2.498 0L3.732 16.5C2.962 18.333 3.924 20 5.464 20z" />
-          </svg>
+        <div class="mx-auto flex items-center justify-center h-12 w-12 rounded-full bg-error-text mb-4">
+          <component :is="iconMap.warning" class="w-6 h-6 fill-text-secondary" />
         </div>
-        <p class="text-gray-900 mb-6">确定要退出登录吗？</p>
+        <p class="text-text-secondary mb-6">确定要退出登录吗？</p>
         <div class="flex justify-center space-x-3">
           <BaseButton type="secondary" @click="showLogoutModal = false">
             取消
@@ -267,6 +260,7 @@ import BaseButton from '@/components/BaseButton.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import { iconMap } from '@/components/icon'
+import ThemeToggle from '@/components/ThemeToggle.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()

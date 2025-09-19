@@ -1,16 +1,5 @@
 <template>
   <div class="space-y-4">
-    <!-- 页面标题 -->
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-text-primary">资产管理</h1>
-        <p class="text-text-secondary">管理您的账户和查看资产概览</p>
-      </div>
-      <BaseButton type="primary" @click="router.push('/account-manage')">
-        账户管理
-      </BaseButton>
-    </div>
-
     <!-- 总资产概览 -->
     <div class="bg-gradient-to-r from-blue-400 to-purple-400 rounded-lg p-6 text-text-primary">
       <div class="flex items-center justify-between">
@@ -41,8 +30,8 @@
             <component :is="iconMap[type as IconType]" class="w-5 h-5 fill-text-secondary" />
           </div>
           <div>
-            <div class="text-sm text-text-primary">{{ getAccountTypeName(type) }}</div>
-            <div class="font-semibold">{{ formatAmount(typeData.balance) }}</div>
+            <div class="text-xs sm:text-sm text-text-primary">{{ getAccountTypeName(type) }}</div>
+            <div class="text-lg sm:text-xl font-semibold">{{ formatAmount(typeData.balance) }}</div>
             <div class="text-xs text-text-primary">{{ typeData.count }} 个账户</div>
           </div>
         </div>
@@ -50,10 +39,10 @@
     </div>
 
     <!-- 账户列表 -->
-    <div class="bg-card-primary rounded-lg shadow-sm border border-card-secondary">
-      <div class="p-6 border-b border-card-secondary">
+    <div class="bg-primary rounded-lg shadow-sm border border-secondary">
+      <div class="p-4 sm:p-6 border-b border-card-secondary">
         <div class="flex items-center justify-between">
-          <h2 class="text-lg font-semibold text-text-primary">账户列表</h2>
+          <h2 class="text-md sm:text-lg font-semibold text-text-primary">账户列表</h2>
           <div class="flex items-center space-x-2">
             <!-- 搜索 -->
             <BaseInput v-model="searchQuery" type="text" placeholder="搜索账户..." size="sm" clearable />
@@ -63,7 +52,7 @@
         </div>
       </div>
 
-      <div class="p-6">
+      <div class="p-2 sm:p-6">
         <LoadingSpinner v-if="accountStore.loading" size="sm" text="加载中..." />
 
         <div v-else-if="filteredAccounts.length === 0" class="text-center py-8">
@@ -79,7 +68,7 @@
           </BaseButton>
         </div>
 
-        <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div v-else class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-2">
           <AccountCard v-for="account in filteredAccounts" :key="account.id" :account="account" :show-actions="false"
             @click="handleAccountClick" @edit="handleEditAccount" @delete="handleDeleteAccount" />
         </div>
@@ -145,7 +134,7 @@ const filterType = ref('all')
 
 // 账户类型筛选选项
 const accountTypeFilterOptions = computed(() => {
-  return [{ value: 'all', label: '全部类型' }, ...ACCOUNT_TYPES]
+  return [{ value: 'all', label: '全部' }, ...ACCOUNT_TYPES]
 })
 
 // 本月变化（示例数据）

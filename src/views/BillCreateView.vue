@@ -9,16 +9,16 @@
           </svg>
         </button>
         <div>
-          <h1 class="text-2xl font-bold text-text-primary">新增账单</h1>
-          <p class="text-text-secondary">记录一笔新的收入、支出或转账</p>
+          <h1 class="text-md sm:text-lg font-bold text-text-primary">新增账单</h1>
+          <p class="text-xs sm:text-sm text-text-secondary">记录一笔新的收入、支出或转账</p>
         </div>
       </div>
-      <BaseButton @click="useTemplate = true">
-        使用模板
+      <BaseButton size="sm" @click="useTemplate = true">
+        模板
       </BaseButton>
     </div>
 
-    <div class="max-w-6xl mx-auto bg-background p-0 sm:p-6">
+    <div class="max-w-6xl sm:mx-auto bg-background p-0 sm:p-6">
       <!-- 表单区域 -->
       <div class="bg-card-primary rounded-lg shadow-sm border border-card-secondary py-6 px-4">
         <BillForm :loading="loading" :error="error" @submit="handleSubmit" @cancel="handleCancel" :use-template="useTemplate"

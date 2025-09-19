@@ -1,11 +1,22 @@
 <template>
   <div class="relative">
     <!-- 主题切换按钮 -->
-    <button type="button" @click="toggleDropdown"
-      class="block w-full text-left px-4 py-2 text-sm text-text-secondary hover:bg-card-secondary transition-colors duration-200"
-      :title="currentThemeDisplay">
-      主题设置
-      <!-- <component :is="currentIcon" class="w-5 h-5 text-text-primary" /> -->
+    <button
+      class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
+      @click="toggleDropdown">
+      <div class="flex items-center space-x-3">
+        <component :is="currentThemeIcon" class="w-8 h-8 mr-3" :class="[
+          themeStore.currentTheme === themeStore.currentTheme ? 'fill-blue-500' :
+            'fill-text-secondary'
+        ]" />
+        <div class="text-left">
+          <div class="font-medium text-text-secondary">切换主题</div>
+          <div class="text-sm text-text-muted">{{ currentThemeDisplay }}</div>
+        </div>
+      </div>
+      <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
+      </svg>
     </button>
 
     <!-- 下拉菜单 -->
@@ -52,6 +63,9 @@ const themes = [
 // 当前主题显示名称
 const currentThemeDisplay = computed(() => {
   return themeStore.getThemeDisplayName(themeStore.currentTheme)
+})
+const currentThemeIcon = computed(() => {
+  return iconMap[themes.find(t => t.value === themeStore.currentTheme)?.icon as IconType]
 })
 
 // 切换下拉菜单

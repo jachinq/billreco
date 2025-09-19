@@ -39,14 +39,25 @@ export function getRelativeTime(date: string | Date): string {
   const now = dayjs()
   const target = dayjs(date)
   const diffDays = now.diff(target, 'day')
-  
-  if (diffDays === 0) return '今天'
-  if (diffDays === 1) return '昨天'
-  if (diffDays === 2) return '前天'
-  if (diffDays < 7) return `${diffDays}天前`
-  if (diffDays < 30) return `${Math.floor(diffDays / 7)}周前`
-  
-  return target.format('MM-DD')
+  // console.log({
+  //   diffDays,
+  //   now: now.format('YYYY-MM-DD HH:mm:ss'),
+  //   target: target.format('YYYY-MM-DD HH:mm:ss')
+  // })
+
+  if (diffDays === 0) {
+    if (now.format("MM-DD") === target.format("MM-DD")) {
+      return '今天·' + target.format('HH:mm')
+    }
+    return '昨天·' + target.format('MM-DD')
+  }
+  if (diffDays === 1) return '昨天·' + target.format('MM-DD')
+  if (diffDays === 2) return '前天·' + target.format('MM-DD')
+  if (diffDays < 7) return `${diffDays}天前·` + target.format('MM-DD')
+  if (diffDays < 30) return `${Math.floor(diffDays / 7)}周前·` + target.format('MM-DD')
+  if (diffDays < 365) return `${Math.floor(diffDays / 30)}月前·` + target.format('MM-DD')
+  if (diffDays < 365 * 3) return `${Math.floor(diffDays / 365)}年前·` + target.format('YYYY-MM-DD')
+  return '很久前·'  + target.format('YYYY-MM-DD') 
 }
 
 // 生成随机颜色
@@ -133,7 +144,7 @@ export const storage = {
       return null
     }
   },
-  
+
   set<T>(key: string, value: T): void {
     try {
       localStorage.setItem(key, JSON.stringify(value))
@@ -141,11 +152,11 @@ export const storage = {
       console.error('Failed to save to localStorage')
     }
   },
-  
+
   remove(key: string): void {
     localStorage.removeItem(key)
   },
-  
+
   clear(): void {
     localStorage.clear()
   }

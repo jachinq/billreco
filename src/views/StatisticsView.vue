@@ -1,27 +1,19 @@
 <template>
   <div class="space-y-6 mb-10">
-    <!-- 页面标题和筛选 -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-text-primary">统计分析</h1>
-        <p class="text-text-secondary">查看您的财务数据分析</p>
-      </div>
-
-      <!-- 时间筛选 -->
-      <div class="mt-4 sm:mt-0 flex items-center space-x-4">
-        <BaseSelect v-model="selectedPeriod" :options="periodOptions" size="sm" @change="handlePeriodChange" />
-        <div v-if="selectedPeriod === 'custom'" class="flex items-center space-x-2">
-          <BaseInput v-model="customStartDate" type="date" size="sm" @change="handleCustomDateChange" />
-          <span class="text-text-muted">至</span>
-          <BaseInput v-model="customEndDate" type="date" size="sm" @change="handleCustomDateChange" />
-        </div>
-      </div>
-    </div>
-
     <!-- 概览统计卡片 -->
     <div class="bg-primary rounded-lg shadow-sm border border-secondary">
-      <div class="p-6 border-b border-muted">
-        <h2 class="text-lg font-semibold text-text-secondary">概览</h2>
+      <div class="p-6 border-b border-muted flex justify-between items-center">
+        <h2 class="text-md sm:text-lg font-semibold text-text-secondary">概览</h2>
+
+        <!-- 时间筛选 -->
+        <div class="sm:mt-0 flex items-center space-x-4">
+          <BaseSelect v-model="selectedPeriod" :options="periodOptions" size="sm" @change="handlePeriodChange" />
+          <div v-if="selectedPeriod === 'custom'" class="flex items-center space-x-2">
+            <BaseInput v-model="customStartDate" type="date" size="sm" @change="handleCustomDateChange" />
+            <span class="text-text-muted">至</span>
+            <BaseInput v-model="customEndDate" type="date" size="sm" @change="handleCustomDateChange" />
+          </div>
+        </div>
       </div>
 
       <div class="p-6 grid grid-cols-2 gap-4">

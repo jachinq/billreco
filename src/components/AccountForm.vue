@@ -176,9 +176,6 @@ function validateForm(): boolean {
   } else if (!isValidAmount(form.balance)) {
     errors.balance = '请输入有效的金额（最多保留2位小数）'
     isValid = false
-  } else if (Number(form.balance) < 0) {
-    errors.balance = '初始余额不能为负数'
-    isValid = false
   }
 
   // 验证颜色

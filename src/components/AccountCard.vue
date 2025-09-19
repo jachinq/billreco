@@ -1,5 +1,5 @@
 <template>
-  <div class="card p-4 cursor-pointer hover:animate-card-hover" @click="$emit('click', account)">
+  <div class="card px-4 py-2 sm:p-4  cursor-pointer hover:animate-card-hover" @click="$emit('click', account)">
     <div class="flex items-center justify-between">
       <!-- 左侧信息 -->
       <div class="flex items-center space-x-3">
@@ -11,8 +11,8 @@
 
         <!-- 账户信息 -->
         <div>
-          <h3 class="text-lg font-semibold text-text-primary">{{ account.name }}</h3>
-          <p class="text-sm text-text-muted">{{ getAccountTypeName(account.account_type) }}</p>
+          <h3 class="text-md sm:text-lg font-semibold text-text-primary">{{ account.name }}</h3>
+          <p class="text-xs sm:text-sm text-text-muted">{{ getAccountTypeName(account.account_type) }}</p>
           <p v-if="account.description" class="text-xs text-text-muted mt-1">
             {{ account.description }}
           </p>
@@ -21,10 +21,10 @@
 
       <!-- 余额 -->
       <div class="text-right">
-        <div class="text-xl font-bold text-text-primary">
+        <div class="text-lg sm:text-xl font-bold text-text-primary">
           {{ formatAmount(account.balance) }}
         </div>
-        <div class="text-xs text-text-muted">
+        <div class="text-xs sm:text-sm text-text-muted">
           余额
         </div>
 

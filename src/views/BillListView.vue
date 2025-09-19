@@ -2,51 +2,47 @@
   <div class="min-h-screen bg-background">
 
     <!-- 页面头部 -->
-    <div class="bg-primary shadow-sm border-b border-secondary">
+    <div class="bg-primary shadow-sm border-b border-secondary pt-6 sm:p-0">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="flex items-center justify-between h-16">
-          <div class="flex items-center space-x-4">
-            <button @click="$router.back()" class="p-2 rounded-lg hover:bg-muted transition-colors">
-              <component :is="iconMap.arrowLeft" class="w-6 h-6" />
-            </button>
-            <div>
-              <h1 class="text-xl font-semibold text-text-primary">账单查询</h1>
-              <p class="text-sm text-text-secondary">查看和管理所有账单记录</p>
+          <button @click="$router.back()" class="p-2 rounded-lg hover:bg-muted transition-colors">
+            <component :is="iconMap.arrowLeft" class="w-6 h-6" />
+          </button>
+          <!-- 搜索和筛选条件 -->
+          <div class="flex items-center gap-2 sm:gap-4 w-full">
+            <!-- 搜索输入框 -->
+            <div class="flex-4">
+              <BaseInput v-model="searchForm.keyword" placeholder="搜索备注、分类..." @keyup.enter="handleSearch" />
+            </div>
+
+            <div class="text-right">
+              <BaseButton size="sm" @click="showMoreConditionModal = true">更多</BaseButton>
             </div>
           </div>
         </div>
       </div>
     </div>
 
-    <div class="max-w-6xl mx-auto p-6 bg-background flex flex-col gap-2">
-      <!-- 搜索和筛选条件 -->
-      <div class="bg-primary rounded-lg shadow-sm border border-secondary p-6 flex flex-col gap-2">
-        <div class="flex items-center gap-4 justify-between">
-          <!-- 搜索输入框 -->
-          <div class="flex-4">
-            <BaseInput v-model="searchForm.keyword" placeholder="搜索备注、分类..." @keyup.enter="handleSearch" />
+    <div class="max-w-6xl sm:mx-auto p-2 sm:p-6 bg-background space-y-2 sm:space-y-6">
+      <!-- 搜索结果统计 -->
+      <div v-if="searchStats" class="bg-primary rounded-lg shadow-sm border border-secondary p-4 sm:p-6 flex flex-col gap-2">
+        <div class="grid items-center gap-2">
+          <div class="text-sm">
+            共找到 <span class="font-semibold">{{ searchStats.total }}</span> 条账单
           </div>
-
-          <div class="text-right">
-            <BaseButton size="sm" @click="showMoreConditionModal = true">更多</BaseButton>
-          </div>
-        </div>
-
-        <!-- 搜索结果统计 -->
-        <div v-if="searchStats" class="">
-          <div class="flex items-center space-x-6">
-            <div class="text-sm text-info-text">
-              共找到 <span class="font-semibold">{{ searchStats.total }}</span> 条账单
+          <div class="grid grid-cols-3 text-center gap-2">
+            <div class="grid p-4 bg-card-primary rounded-lg text-sm text-error-text">
+              <span>支出 </span>
+              <span class="font-semibold">{{ formatAmount(searchStats.total_expense) }}</span>
             </div>
-            <div class="text-sm text-error-text">
-              支出 <span class="font-semibold">{{ formatAmount(searchStats.total_expense) }}</span>
+            <div class="grid p-4 bg-card-primary rounded-lg text-sm text-success-text">
+              <span>收入</span>
+              <span class="font-semibold">{{ formatAmount(searchStats.total_income) }}</span>
             </div>
-            <div class="text-sm text-success-text">
-              收入 <span class="font-semibold">{{ formatAmount(searchStats.total_income) }}</span>
-            </div>
-            <div class="text-sm text-info-text">
-              结余 <span class="font-semibold">{{ formatAmount(searchStats.total_income - searchStats.total_expense)
-              }}</span>
+            <div class="grid p-4 bg-card-primary rounded-lg text-sm text-info-text">
+              <span>结余</span>
+              <span class="font-semibold">{{ formatAmount(searchStats.total_income - searchStats.total_expense)
+                }}</span>
             </div>
           </div>
         </div>
@@ -110,9 +106,9 @@
 
       <!-- 账单列表 -->
       <div class="bg-primary rounded-lg shadow-sm border border-secondary">
-        <div class="p-6 border-b border-muted">
+        <div class="p-4 sm:p-6 border-b border-muted">
           <div class="flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-text-secodary">账单列表</h2>
+            <h2 class="text-md sm:text-lg font-semibold text-text-secodary">账单列表</h2>
             <div class="flex items-center space-x-2">
               <span class="text-sm text-text-muted">
                 每页显示
@@ -123,7 +119,7 @@
           </div>
         </div>
 
-        <div class="p-6">
+        <div class="sm:p-6">
           <LoadingSpinner v-if="loading" text="加载中..." />
 
           <div v-else-if="bills.length === 0" class="text-center py-12">
@@ -136,7 +132,7 @@
             <p class="text-text-muted mb-4">没有找到符合条件的账单</p>
           </div>
 
-          <div v-else class="space-y-3">
+          <div v-else>
             <BillCard v-for="bill in bills" :key="bill.id" :bill="bill" :show-actions="true" @click="handleBillClick"
               @edit="handleEditBill" @delete="handleDeleteBill" />
           </div>
@@ -355,8 +351,11 @@ async function handleSearch() {
   if (searchForm.value.endDate) {
     params.endDate = searchForm.value.endDate
   }
+  if (searchForm.value.date_range) {
+    params.date_range = searchForm.value.date_range
+  }
 
-  console.log('搜索参数:', params,searchForm.value)
+  console.log('搜索参数:', params, searchForm.value)
 
   try {
     loading.value = true;

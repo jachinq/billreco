@@ -9,8 +9,8 @@
               <component :is="iconMap.arrowLeft" class="w-6 h-6" />
             </button>
             <div>
-              <h1 class="text-xl font-semibold text-text-primary">分类管理</h1>
-              <p class="text-sm text-text-secondary">管理您的收支分类</p>
+              <h1 class="text-md sm:text-xl font-semibold text-text-primary">分类管理</h1>
+              <p class="text-xs sm:text-sm text-text-secondary">管理您的收支分类</p>
             </div>
           </div>
 

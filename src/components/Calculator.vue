@@ -1,14 +1,14 @@
 <template>
-  <div class="bg-primary rounded-lg shadow-sm border border-secondary p-4">
+  <div class="bg-primary rounded-lg shadow-sm border border-secondary">
     <!-- 显示屏 -->
-    <div class="mb-4">
+    <div class="mb-2">
       <div class="bg-card-primary rounded-lg p-4 border border-card-secondary">
         <!-- 计算表达式 -->
         <div class="text-sm text-text-primary mb-1 min-h-[20px]">
           {{ expression || '&nbsp;' }}
         </div>
         <!-- 当前输入/结果 -->
-        <div class="text-2xl font-mono text-right text-text-primary min-h-[32px]">
+        <div class="text-xl sm:text-2xl font-mono text-right text-text-primary min-h-[32px]">
           {{ displayValue }}
         </div>
       </div>
@@ -27,7 +27,7 @@
     </div>
 
     <!-- 结果确认按钮 -->
-    <div v-if="showConfirm" class="mt-4 flex space-x-2 justify-center">
+    <div v-if="showConfirm" class="mt-3 flex space-x-2 justify-center">
       <BaseButton type="secondary" size="sm" @click="cancelResult">
         取消
       </BaseButton>

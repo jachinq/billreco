@@ -1,6 +1,5 @@
 <template>
-  <div class="bg-card-primary border-card-secondary rounded-lg p-4 cursor-pointer hover:animate-card-hover"
-    @click="$emit('click', bill)">
+  <div class="p-4 cursor-pointer hover:bg-card-primary rounded-lg" @click="$emit('click', bill)">
     <div class="flex items-center justify-between">
       <!-- 左侧信息 -->
       <div class="flex items-center space-x-3">
@@ -13,12 +12,6 @@
             <h3 class="text-sm font-medium text-text-primary truncate">
               {{ bill.category?.name || getBillTypeName(bill.bill_type) }}
             </h3>
-            <span :class="[
-              'px-2 py-0.5 text-xs rounded-full',
-              typeColorClass
-            ]">
-              {{ getBillTypeName(bill.bill_type) }}
-            </span>
           </div>
 
           <div class="mt-1 flex items-center space-x-2 text-xs text-text-muted">
@@ -31,9 +24,7 @@
               <span>{{ bill.target_account.name }}</span>
             </template>
 
-            <!-- 时间 -->
-            <span>•</span>
-            <span>{{ getRelativeTime(bill.date) }}</span>
+
           </div>
 
           <!-- 备注 -->
@@ -44,16 +35,14 @@
       </div>
 
       <!-- 右侧金额 -->
-      <div class="text-right">
-        <div :class="[
-          'text-lg font-semibold',
-          amountColorClass
-        ]">
-          {{ formatAmount(bill.amount) }}
+      <div class="text-right flex flex-col items-end">
+
+        <div :class="['text-sm sm:text-lg font-semibold flex gap-1 items-center', amountColorClass]">
+          <span class="text-xs text-text-muted">{{ getBillTypeName(bill.bill_type) }}</span>
+          <span>{{ formatAmount(bill.amount) }}</span>
         </div>
-        <div class="text-xs text-text-muted">
-          {{ formatDate(bill.date, 'MM-DD') }}
-        </div>
+
+        <span class="text-xs text-text-muted">{{ getRelativeTime(bill.date) }}</span>
 
         <!-- 操作按钮 -->
         <div v-if="showActions" class="flex justify-end space-x-2">
@@ -74,7 +63,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Bill } from '@/types'
-import { formatAmount, formatDate, getRelativeTime, getBillTypeName } from '@/utils'
+import { formatAmount, getRelativeTime, getBillTypeName } from '@/utils'
 import CategoryIcon from './CategoryIcon.vue'
 
 interface Props {
@@ -91,19 +80,6 @@ defineEmits<{
   edit: [bill: Bill]
   delete: [bill: Bill]
 }>()
-
-const typeColorClass = computed(() => {
-  switch (props.bill.bill_type) {
-    case 'expense':
-      return 'bg-error-bg text-error-text'
-    case 'income':
-      return 'bg-success-bg text-success-text'
-    case 'transfer':
-      return 'bg-info-bg text-info-text'
-    default:
-      return 'bg-gray-100 text-gray-800'
-  }
-})
 
 const amountColorClass = computed(() => {
   switch (props.bill.bill_type) {

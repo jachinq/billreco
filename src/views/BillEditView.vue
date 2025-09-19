@@ -9,14 +9,14 @@
           </svg>
         </button>
         <div>
-          <h1 class="text-2xl font-bold text-text-primary">编辑账单</h1>
-          <p class="text-text-secondary">修改账单信息</p>
+          <h1 class="text-md sm:text-lg font-bold text-text-primary">编辑账单</h1>
+          <p class="text-xs sm:text-sm text-text-secondary">修改账单信息</p>
         </div>
       </div>
     </div>
 
     <!-- 主要区域 -->
-    <div class="max-w-6xl mx-auto bg-background p-0 sm:p-6">
+    <div class="max-w-6xl sm:mx-auto bg-background p-0 sm:p-6">
       <!-- 加载状态 -->
       <div v-if="pageLoading" class="flex justify-center py-12">
         <LoadingSpinner text="加载账单数据..." />

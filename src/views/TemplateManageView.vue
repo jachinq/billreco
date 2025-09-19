@@ -11,8 +11,8 @@
               </svg>
             </button>
             <div>
-              <h1 class="text-xl font-semibold text-text-primary">模板管理</h1>
-              <p class="text-sm text-text-secondary">管理您的账单模板</p>
+              <h1 class="text-md sm:text-xl font-semibold text-text-primary">模板管理</h1>
+              <p class="text-xs sm:text-sm text-text-secondary">管理您的账单模板</p>
             </div>
           </div>
 

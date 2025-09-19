@@ -1,51 +1,39 @@
 <template>
-  <div class="space-y-6">
-    <!-- 页面标题 -->
-    <div class="flex items-center justify-between">
-      <div>
-        <h1 class="text-2xl font-bold text-text-primary transition-colors duration-300">首页</h1>
-        <p class="text-text-secondary transition-colors duration-300">欢迎回来，{{ authStore.user?.username }}</p>
-      </div>
-      <div class="text-right">
-        <div class="text-sm text-text-muted transition-colors duration-300">{{ currentDate }}</div>
-        <div class="text-xs text-text-muted transition-colors duration-300">{{ currentTime }}</div>
-      </div>
-    </div>
-
+  <div class="space-y-4 sm:space-y-6">
     <!-- 本月统计卡片 -->
      <div class="flex flex-col gap-4 sm:flex-row sm:justify-between bg-primary rounded-lg shadow-sm border border-secondary p-6 transition-colors duration-300">
       <div class="flex flex-col">
-        <p>
+        <span class="text-text-secondary font-medium text-md sm:text-lg">
           本月结余
           <span v-if="isNegativeBalance">🤣</span>
           <span v-else>🎉 </span>
-        </p>
-        <span class='font-bold text-3xl' :class="isNegativeBalance ? 'text-error-text' : 'text-success-text'">{{ formatAmount(statisticsStore.overviewStats.balance) }}</span>
+        </span>
+        <span class='font-bold text-xl sm:text-3xl' :class="isNegativeBalance ? 'text-error-text' : 'text-success-text'">{{ formatAmount(statisticsStore.overviewStats.balance) }}</span>
       </div>
       <div class="grid grid-cols-2 gap-6">
         <div class="flex flex-col items-center">
-          <span>本月支出</span>
-          <span class="font-bold text-2xl text-error-text">{{ formatAmount(statisticsStore.overviewStats.expense) }}</span>
+          <span class="text-text-secondary font-medium text-sm sm:text-md">本月支出</span>
+          <span class="font-bold text-lg sm:text-2xl text-error-text">{{ formatAmount(statisticsStore.overviewStats.expense) }}</span>
         </div>
         <div class="flex flex-col items-center">
-          <span>本月收入</span>
-          <span class="font-bold text-2xl text-success-text">{{ formatAmount(statisticsStore.overviewStats.income) }}</span>
+          <span class="text-text-secondary font-medium text-sm sm:text-md">本月收入</span>
+          <span class="font-bold text-lg sm:text-2xl text-success-text">{{ formatAmount(statisticsStore.overviewStats.income) }}</span>
         </div>
       </div>
      </div>
 
     <!-- 最近账单 -->
     <div class="bg-primary rounded-lg shadow-sm border border-secondary transition-colors duration-300">
-      <div class="p-6 border-b border-muted">
+      <div class="p-4 sm:p-6 border-b border-muted">
         <div class="flex items-center justify-between">
-          <h2 class="text-lg font-semibold text-text-primary transition-colors duration-300">最近账单</h2>
+          <h2 class="text-md sm:text-lg font-semibold text-text-primary transition-colors duration-300">最近账单</h2>
           <router-link to="/bills" class="text-sm text-info-text hover:text-info-hover transition-colors duration-200">
             查询账单
           </router-link>
         </div>
       </div>
 
-      <div class="p-6">
+      <div class="sm:p-6">
         <LoadingSpinner v-if="billStore.loading" size="sm" text="加载中..." />
 
         <div v-else-if="billStore.recentBills.length === 0" class="text-center py-8">
@@ -61,7 +49,7 @@
           </BaseButton>
         </div>
 
-        <div v-else class="space-y-3">
+        <div v-else>
           <BillCard v-for="bill in billStore.recentBills.slice(0, 10)" :key="bill.id" :bill="bill"
             @click="handleBillClick" />
         </div>
@@ -126,78 +114,24 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
 import { useBillStore } from '@/stores/bill'
 import { useStatisticsStore } from '@/stores/statistics'
 import type { Bill } from '@/types'
 import { formatAmount, formatDate, getBillTypeName } from '@/utils'
-import dayjs from 'dayjs'
-
 import BillCard from '@/components/BillCard.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import BaseButton from '@/components/BaseButton.vue'
 
 const router = useRouter()
-const authStore = useAuthStore()
 const billStore = useBillStore()
 const statisticsStore = useStatisticsStore()
 
 const showBillDetailModal = ref(false)
 const selectedBill = ref<Bill | null>(null)
 
-// 当前日期时间
-const currentDate = computed(() => dayjs().format('YYYY年MM月DD日'))
-const currentTime = computed(() => dayjs().format('HH:mm'))
-
 // 本月结余是否为负数
 const isNegativeBalance = computed(() => statisticsStore.overviewStats.balance < 0)
-
-/* // 快速操作
-const quickActions = [
-  {
-    name: '记支出',
-    action: 'expense',
-    icon: 'svg',
-    bgColor: 'bg-red-100',
-    iconColor: 'text-error-text'
-  },
-  {
-    name: '记收入',
-    action: 'income',
-    icon: 'svg',
-    bgColor: 'bg-green-100',
-    iconColor: 'text-green-600'
-  },
-  {
-    name: '转账',
-    action: 'transfer',
-    icon: 'svg',
-    bgColor: 'bg-blue-100',
-    iconColor: 'text-blue-600'
-  },
-  {
-    name: '查看统计',
-    action: 'statistics',
-    icon: 'svg',
-    bgColor: 'bg-purple-100',
-    iconColor: 'text-purple-600'
-  }
-]
-
-// 处理快速操作
-function handleQuickAction(action: string) {
-  switch (action) {
-    case 'expense':
-    case 'income':
-    case 'transfer':
-      showBillModal.value = true
-      break
-    case 'statistics':
-      // 跳转到统计页面
-      break
-  }
-} */
 
 // 处理账单点击
 function handleBillClick(bill: Bill) {
@@ -209,47 +143,6 @@ function handleBillClick(bill: Bill) {
 function handleEditBill(bill: Bill) {
   router.push(`/bills/edit/${bill.id}`)
 }
-
-// 创建账单
-// async function handleCreateBill(form: BillFormType) {
-//   billLoading.value = true
-//   try {
-//     await billStore.createBill(form)
-//     showBillModal.value = false
-
-//     // 刷新数据
-//     await Promise.all([
-//       billStore.fetchRecentBills(),
-//       statisticsStore.fetchCurrentMonthStats(),
-//     ])
-//   } catch (error) {
-//     console.error('创建账单失败:', error)
-//   } finally {
-//     billLoading.value = false
-//   }
-// }
-
-// 更新账单
-// async function handleUpdateBill(form: BillFormType) {
-//   if (!selectedBill.value) return
-
-//   billLoading.value = true
-//   try {
-//     await billStore.updateBill(selectedBill.value.id, form)
-//     showEditModal.value = false
-//     selectedBill.value = null
-
-//     // 刷新数据
-//     await Promise.all([
-//       billStore.fetchRecentBills(),
-//       statisticsStore.fetchCurrentMonthStats(),
-//     ])
-//   } catch (error) {
-//     console.error('更新账单失败:', error)
-//   } finally {
-//     billLoading.value = false
-//   }
-// }
 
 // 页面初始化
 onMounted(async () => {

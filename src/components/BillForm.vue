@@ -49,13 +49,12 @@
 
     <template v-if="form.bill_type === 'transfer'">
       <!-- 账户选择 -->
-      <BaseSelect v-model="form.account_id" :options="accountOptions" :default-value="form.account_id" :label="'转出账户'"
-        placeholder="请选择账户" required :error="errors.accountId" />
+      <BaseRadioGroup v-model="form.account_id" :options="accountOptions" label="转出账户" placeholder="请选择账户" required
+        :error="errors.accountId" variant="card" layout="horizontal" size="sm" />
 
       <!-- 转入账户 (转账时显示) -->
-      <BaseSelect v-model="form.target_account_id" :options="targetAccountOptions"
-        :default-value="form.target_account_id" label="转入账户" placeholder="请选择转入账户" required
-        :error="errors.targetAccountId" />
+        <BaseRadioGroup v-model="form.target_account_id" :options="targetAccountOptions" label="转入账户" placeholder="请选择账户" required
+        :error="errors.accountId" variant="card" layout="horizontal" size="sm" />
     </template>
     <template v-else>
       <BaseRadioGroup v-model="form.account_id" :options="accountOptions" label="账户" placeholder="请选择账户" required
@@ -94,12 +93,11 @@
 </template>
 
 <script setup lang="ts">
-import { reactive, computed, watch, ref } from 'vue'
+import { reactive, computed, watch, ref, onMounted } from 'vue'
 import { useCategoryStore } from '@/stores/category'
 import { useAccountStore } from '@/stores/account'
 import type { Bill, BillFormType, Template } from '@/types'
 import { getTodayDateTime, isValidAmount } from '@/utils'
-import BaseSelect from './BaseSelect.vue'
 import BaseButton from './BaseButton.vue'
 import CategorySelect from './CategorySelect.vue'
 import { useAuthStore } from '@/stores'
@@ -176,7 +174,8 @@ const targetAccountOptions = computed(() => {
     .filter(account => account.id !== form.account_id)
     .map(account => ({
       value: account.id,
-      label: account.name
+      label: account.name,
+      style: `background-color: ${account.color}`
     }))
 })
 
@@ -366,6 +365,11 @@ function applyTemplate(template: Template | null) {
   // 不设置时间，保持当前时间
   // 不设置备注，让用户自己填写
 }
+
+onMounted(() => {
+  accountStore.fetchAccounts()
+  categoryStore.fetchCategories()
+})
 
 // 提交表单
 function handleSubmit() {

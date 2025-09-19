@@ -6,12 +6,12 @@
       <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-0">
         <div class="flex justify-between items-center h-16">
           <!-- Logo 和标题 -->
-          <RouterLink to="/" class="flex items-center space-x-3">
+          <div class="flex items-center gap-3 cursor-default select-none">
             <div class="w-8 h-8 bg-blue-400 rounded-lg flex items-center justify-center">
               <span class="text-text-primary font-bold text-lg">B</span>
             </div>
-            <h1 class="text-xl font-semibold text-text-primary">记账助手</h1>
-          </RouterLink>
+            <h1 class="text-xl font-semibold text-text-primary"> {{ title }}</h1>
+          </div>
 
           <!-- 顶部导航(桌面端) -->
           <nav class="hidden md:block border-b border-secondary">
@@ -37,43 +37,11 @@
             </div>
           </nav>
 
-          <!-- 右侧用户信息 -->
-          <div class="flex items-center space-x-4">
-            <!-- 添加账单按钮 -->
-            <div class="hidden md:block">
-              <BaseButton type="primary" size="sm" @click="router.push('/bills/create')">
-                + 记账
-              </BaseButton>
-            </div>
-
-            <!-- 用户头像和菜单 -->
-            <div class="relative">
-              <button
-                class="flex items-center space-x-2 p-2 rounded-lg bg-primary hover:bg-card-secondary transition-colors duration-200"
-                @click="showUserMenu = !showUserMenu">
-                <div class="w-8 h-8 bg-info-bg rounded-full flex items-center justify-center">
-                  <component :is="iconMap.user" class="fill-text-secondary w-4 h-4" />
-                </div>
-                <span class="text-sm text-text-primary">{{ authStore.user?.username }}</span>
-              </button>
-
-              <!-- 用户菜单下拉 -->
-              <div v-if="showUserMenu"
-                class="absolute right-0 mt-3 w-48 bg-card-primary rounded-md shadow-lg py-1 z-10 border border-secondary "
-                @click.stop>
-                <button
-                  class="block w-full text-left px-4 py-2 text-sm text-text-secondary hover:bg-card-secondary transition-colors duration-200"
-                  @click="showUserMenu = false;router.push('/profile')">
-                  个人设置
-                </button>
-                <ThemeToggle @close="showUserMenu = false" />
-                <button
-                  class="block w-full text-left px-4 py-2 text-sm text-text-secondary hover:bg-card-secondary transition-colors duration-200"
-                  @click="handleLogout">
-                  退出登录
-                </button>
-              </div>
-            </div>
+          <!-- 右侧添加账单按钮 -->
+          <div class="hidden md:block">
+            <BaseButton type="primary" size="sm" @click="router.push('/bills/create')">
+              + 记账
+            </BaseButton>
           </div>
         </div>
       </div>
@@ -112,20 +80,13 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { useAuthStore } from '@/stores/auth'
-import { useAccountStore } from '@/stores/account'
-import { useCategoryStore } from '@/stores/category'
 import { useThemeStore } from '@/stores/theme'
 import BaseButton from '@/components/BaseButton.vue'
-import ThemeToggle from '@/components/ThemeToggle.vue'
 import { iconMap, type IconType } from '@/components/icon'
 
 const router = useRouter()
-const authStore = useAuthStore()
-const accountStore = useAccountStore()
-const categoryStore = useCategoryStore()
 const themeStore = useThemeStore()
 
 const showUserMenu = ref(false)
@@ -137,7 +98,7 @@ const navigation: Array<{ name: string; href: string; icon: IconType }> = [
   { name: '资产', href: '/assets', icon: 'assets' },
   { name: '我的', href: '/profile', icon: 'profile' }
 ]
-const navigationPhone: Array<{ name: string; href: string; icon: IconType}> = [
+const navigationPhone: Array<{ name: string; href: string; icon: IconType }> = [
   { name: '首页', href: '/', icon: 'home' },
   { name: '统计', href: '/statistics', icon: 'statistics' },
   { name: '', href: '/bills/create', icon: 'plus' },
@@ -145,31 +106,10 @@ const navigationPhone: Array<{ name: string; href: string; icon: IconType}> = [
   { name: '我的', href: '/profile', icon: 'profile' }
 ]
 
-// 处理登出
-async function handleLogout() {
-  try {
-    await authStore.logout()
-    router.push('/login')
-  } catch (error) {
-    console.error('登出失败:', error)
-  }
-}
-
-// 创建账单
-// async function handleCreateBill(form: BillFormType) {
-//   billLoading.value = true
-//   try {
-//     await billStore.createBill(form)
-//     showBillModal.value = false
-//     // 刷新相关数据
-//     billStore.fetchRecentBills()
-//     accountStore.fetchTotalAssets()
-//   } catch (error) {
-//     console.error('创建账单失败:', error)
-//   } finally {
-//     billLoading.value = false
-//   }
-// }
+const title = computed(() => {
+  const route = router.currentRoute.value
+  return route.meta?.title || '记账助手'
+})
 
 // 点击外部关闭用户菜单
 function handleClickOutside(event: MouseEvent) {
@@ -181,11 +121,6 @@ function handleClickOutside(event: MouseEvent) {
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
-
-  // 初始化数据
-  accountStore.fetchAccounts()
-  categoryStore.fetchCategories()
-
   // 初始化主题
   themeStore.initialize()
 })
