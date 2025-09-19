@@ -94,10 +94,10 @@ export function isValidEmail(email: string): boolean {
 // 验证金额格式
 export function isValidAmount(amount: string | number): boolean {
   const num = typeof amount === 'string' ? parseFloat(amount) : amount
-  return !isNaN(num) && num > 0
+  return !isNaN(num)
 }
 
-// 深度克隆
+// 深度克隆0
 export function deepClone<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj))
 }
