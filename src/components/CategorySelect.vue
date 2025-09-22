@@ -4,49 +4,40 @@
     <label v-if="label" class="block text-sm font-medium text-text-scondary">
       {{ label }}
       <span v-if="required" class="text-error-text">*</span>
-      <span class="text-xs text-info-text" @click="router.push('/category-manage')">分类管理</span>
+      <!-- <router-link to="/category-manage"
+        class="text-sm text-info-text hover:text-info-hover transition-colors duration-200">
+        分类管理
+      </router-link> -->
     </label>
-    
+
     <!-- 分类选择容器 -->
     <div class="flex flex-col gap-2">
       <!-- 一级分类选择 -->
       <div class="flex-1">
         <div class="text-xs text-text-muted mb-2">一级分类</div>
         <div class="grid gap-2 grid-cols-5">
-          <button
-            v-for="category in parentCategories"
-            :key="category.id"
-            type="button"
-            :class="[
-              'p-1 border rounded-lg text-sm font-medium transition-colors text-center',
-              selectedParentId === category.id
-               ? 'border-info-border bg-info-bg text-info-text'
-               : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
-            ]"
-            @click="selectParent(category.id)"
-          >
+          <button v-for="category in parentCategories" :key="category.id" type="button" :class="[
+            'p-1 border rounded-lg text-sm font-medium transition-colors text-center',
+            selectedParentId === category.id
+              ? 'border-info-border bg-info-bg text-info-text'
+              : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
+          ]" @click="selectParent(category.id)">
             <div class="text-lg mb-1">{{ category.icon || '图' }}</div>
             <span class="text-xs">{{ category.name }}</span>
           </button>
         </div>
       </div>
-      
+
       <!-- 二级分类选择 -->
       <div class="flex-1" v-if="childCategories.length > 0">
         <div class="text-xs text-gray-500 mb-2">二级分类</div>
         <div class="grid gap-2 grid-cols-5">
-          <button
-            v-for="category in childCategories"
-            :key="category.id"
-            type="button"
-            :class="[
-              'p-1 border rounded-lg text-sm font-medium transition-colors text-center',
-              selectedChildId === category.id
-                 ? 'border-info-border bg-info-bg text-info-text'
-            : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
-            ]"
-            @click="selectChild(category.id)"
-          >
+          <button v-for="category in childCategories" :key="category.id" type="button" :class="[
+            'p-1 border rounded-lg text-sm font-medium transition-colors text-center',
+            selectedChildId === category.id
+              ? 'border-info-border bg-info-bg text-info-text'
+              : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
+          ]" @click="selectChild(category.id)">
             <div class="text-lg mb-1">{{ category.icon }}</div>
             <div>{{ category.name }}</div>
           </button>
@@ -56,25 +47,22 @@
         </div> -->
       </div>
     </div>
-    
+
     <!-- 当前选择显示 -->
     <div v-if="selectedDisplay" class="flex justify-between text-sm text-text-muted bg-primary rounded p-2">
       已选择：{{ selectedDisplay }}
 
       <!-- 清空选择按钮 -->
-    <div v-if="selectedParentId || selectedChildId" class="flex justify-end">
-      <button
-        type="button"
-        class="text-sm text-text-secondary hover:text-text-muted underline cursor-pointer"
-        @click="clearSelection"
-      >
-        清空选择
-      </button>
+      <div v-if="selectedParentId || selectedChildId" class="flex justify-end">
+        <button type="button" class="text-sm text-text-secondary hover:text-text-muted underline cursor-pointer"
+          @click="clearSelection">
+          清空选择
+        </button>
+      </div>
     </div>
-    </div>
-    
-    
-    
+
+
+
     <!-- 错误提示 -->
     <p v-if="error" class="text-sm text-error-text">{{ error }}</p>
   </div>
@@ -83,7 +71,6 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted } from 'vue'
 import { useCategoryStore } from '@/stores/category'
-import router from '@/router'
 
 interface Props {
   modelValue?: {
@@ -112,10 +99,10 @@ const selectedChildId = ref<string>()
 
 // 获取指定类型的一级分类
 const parentCategories = computed(() => {
-  const categories = props.type === 'expense' 
-    ? categoryStore.expenseCategories 
+  const categories = props.type === 'expense'
+    ? categoryStore.expenseCategories
     : categoryStore.incomeCategories
-  
+
   return categories.filter(cat => !cat.parent_id)
 })
 
@@ -128,15 +115,15 @@ const childCategories = computed(() => {
 // 当前选择的显示文本
 const selectedDisplay = computed(() => {
   if (!selectedParentId.value) return ''
-  
+
   const parent = categoryStore.getCategoryById(selectedParentId.value)
   if (!parent) return ''
-  
+
   if (selectedChildId.value) {
     const child = categoryStore.getCategoryById(selectedChildId.value)
     return child ? `${parent.name} > ${child.name}` : parent.name
   }
-  
+
   return parent.name
 })
 

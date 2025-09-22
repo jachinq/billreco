@@ -37,7 +37,7 @@
       <div class="flex gap-2 items-center justify-between">
         <input
           class="flex-2 block w-full border border-muted rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-          v-model="form.amount" type="number" placeholder="请输入金额" />
+          v-model="form.amount" type="number" placeholder="请输入金额" step="0.01"/>
         <BaseButton type="text" class="cursor-pointer" html-type="button" @click="showCaculator = !showCaculator">计算器
         </BaseButton>
       </div>

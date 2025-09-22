@@ -15,16 +15,13 @@
           </div>
 
           <BaseButton type="primary" @click="handleCreateAccount" size="sm">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
             新增账户
           </BaseButton>
         </div>
       </div>
     </div>
 
-    <div class="max-w-6xl mx-auto p-6 bg-background">
+    <div class="max-w-6xl mx-auto p-4 sm:p-6 bg-background">
       <!-- 账户表单页面 -->
       <div v-if="showAccountForm" class="bg-primary rounded-lg shadow-sm border border-secondary">
         <div class="p-6 border-b border-secondary">
@@ -47,9 +44,9 @@
 
       <!-- 账户列表 -->
       <div v-else class="bg-primary rounded-lg shadow-sm border border-secondary">
-        <div class="p-6 border-b border-text-secondary">
+        <div class="p-4 sm:p-6 border-b border-text-secondary">
           <div class="flex items-center justify-between">
-            <h2 class="text-lg font-semibold text-text-primary">账户列表</h2>
+            <h2 class="text-md sm:text-lg font-semibold text-text-primary">账户</h2>
             <div class="flex items-center space-x-2">
               <!-- 搜索 -->
               <BaseInput v-model="searchQuery" type="text" placeholder="搜索账户..." size="sm" clearable />
@@ -59,7 +56,7 @@
           </div>
         </div>
 
-        <div class="p-6">
+        <div class="p-2 sm:p-6">
           <LoadingSpinner v-if="accountStore.loading" size="sm" text="加载中..." />
 
           <div v-else-if="filteredAccounts.length === 0" class="text-center py-8">
@@ -84,7 +81,8 @@
     </div>
 
     <!-- 账户详情模态框 -->
-    <AccountDetailModal v-model="showAccountDetailModal" :account="selectedAccount" @edit="handleEditFromDetail" :close-on-backdrop="true" />
+    <AccountDetailModal v-model="showAccountDetailModal" :account="selectedAccount" @edit="handleEditFromDetail"
+      :close-on-backdrop="true" />
   </div>
 </template>
 
@@ -103,6 +101,7 @@ import BaseSelect from '@/components/BaseSelect.vue'
 import AccountForm from '@/components/AccountForm.vue'
 import { iconMap } from '@/components/icon'
 import AccountDetailModal from '@/components/AccountDetailModal.vue'
+import { ACCOUNT_TYPES } from '@/utils/constants'
 
 const route = useRoute()
 const accountStore = useAccountStore()
@@ -116,16 +115,7 @@ const searchQuery = ref('')
 const filterType = ref('all')
 
 // 账户类型筛选选项
-const accountTypeFilterOptions = [
-  { value: 'all', label: '全部类型' },
-  { value: 'credit', label: '银行卡' },
-  { value: 'alipay', label: '支付宝' },
-  { value: 'weixin', label: '微信' },
-  { value: 'topUp', label: '充值卡' },
-  { value: 'invest', label: '理财' },
-  { value: 'cash', label: '现金' },
-  { value: 'other', label: '其他' }
-]
+const accountTypeFilterOptions = [{ value: 'all', label: '全部' }, ...ACCOUNT_TYPES]
 
 // 筛选后的账户列表
 const filteredAccounts = computed(() => {

@@ -4,20 +4,28 @@
     <div class="bg-primary shadow-sm border-b border-secondary">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 md:pt-0">
         <div class="flex items-center justify-between h-16">
-          <div class="flex items-center space-x-4">
+          <div class="flex items-center">
             <button @click="$router.back()" class="p-2 rounded-lg hover:bg-muted transition-colors">
               <component :is="iconMap.arrowLeft" class="w-6 h-6" />
             </button>
-            <div>
-              <h1 class="text-md sm:text-xl font-semibold text-text-primary">分类管理</h1>
-              <p class="text-xs sm:text-sm text-text-secondary">管理您的收支分类</p>
+            <h1 class="text-md sm:text-xl font-semibold text-text-primary">分类管理</h1>
+          </div>
+
+          <!-- 分类类型切换 -->
+          <div class="flex items-center justify-center">
+            <div class="flex space-x-2">
+              <button v-for="type in categoryTypes" :key="type.value" :class="[
+                'px-2 py-1 text-sm rounded-lg transition-colors cursor-pointer',
+                activeCategoryType === type.value
+                  ? 'bg-info-bg text-info-text font-medium'
+                  : 'text-text-secondary hover:text-text-muted hover:bg-info-hover/25'
+              ]" @click="activeCategoryType = type.value">
+                {{ type.label }}
+              </button>
             </div>
           </div>
 
-          <BaseButton type="primary" @click="showAddCategoryModal = true" size="sm">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
+          <BaseButton type="primary" @click="showAddCategoryModal = true; categoryForm.category_type = activeCategoryType" size="sm">
             添加分类
           </BaseButton>
         </div>
@@ -25,149 +33,128 @@
     </div>
 
     <!-- 主要内容区域 -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-      <!-- 分类类型切换 -->
-      <div class="bg-primary rounded-lg shadow-sm border border-secondary p-6 mb-6">
-        <div class="flex items-center justify-between mb-4">
-          <h2 class="text-lg font-semibold text-text-secondary">分类列表</h2>
-          <div class="flex space-x-2">
-            <button v-for="type in categoryTypes" :key="type.value" :class="[
-              'px-4 py-2 text-sm rounded-lg transition-colors cursor-pointer',
-              activeCategoryType === type.value
-                ? 'bg-info-bg text-info-text font-medium'
-                : 'text-text-secondary hover:text-text-muted hover:bg-info-hover/25'
-            ]" @click="activeCategoryType = type.value">
-              {{ type.label }}
-            </button>
-          </div>
-        </div>
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4">
 
-        <!-- 加载状态 -->
-        <div v-if="categoryStore.loading" class="flex justify-center py-8">
-          <LoadingSpinner />
-        </div>
 
-        <!-- 分类列表 -->
-        <div v-else-if="currentCategories.length > 0" class="space-y-4">
-          <div v-for="category in parentCategories" :key="category.id" class="border border-card-secondary rounded-lg">
-            <!-- 一级分类 -->
-            <div class="p-4 bg-card-primary rounded-t-lg">
-              <div class="flex items-center justify-between">
-                <div class="flex items-center space-x-3">
-                  <CategoryIcon :category="category" />
-                  <div>
-                    <h3 class="text-base font-medium text-text-secondary">{{ category.name }}</h3>
-                    <div class="flex items-center gap-2 mt-1">
-                      <div :class="['flex items-center justify-center rounded-full px-2 py-0.5 text-xs',
-                        category.category_type === 'expense'
-                          ? 'bg-error-bg text-error-text'
-                          : 'bg-error-bg text-error-text']">
-                        {{ category.category_type === 'expense' ? '支出' : '收入' }}
-                      </div>
-                      <span class="text-xs text-text-muted">
-                        一级分类
-                      </span>
-                      <span v-if="category.children && category.children.length > 0" class="text-xs text-text-muted">
-                        {{ category.children.length }} 个子分类
-                      </span>
-                    </div>
+      <!-- 加载状态 -->
+      <div v-if="categoryStore.loading" class="flex justify-center py-8">
+        <LoadingSpinner />
+      </div>
+
+      <!-- 分类列表 -->
+      <div v-else-if="currentCategories.length > 0" class="space-y-4">
+        <div v-for="category in parentCategories" :key="category.id" class="border border-card-secondary rounded-lg">
+          <!-- 一级分类 -->
+          <div class="p-4 bg-primary rounded-t-lg">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-3">
+                <CategoryIcon :category="category" />
+                <div>
+                  <h3 class="text-base font-medium text-text-secondary">{{ category.name }}</h3>
+                  <div class="flex items-center gap-2 mt-1">
+                    <span class="text-xs text-text-muted">
+                      一级分类
+                    </span>
+                    <span v-if="category.children && category.children.length > 0" class="text-xs text-text-muted">
+                      {{ category.children.length }} 个子分类
+                    </span>
                   </div>
                 </div>
+              </div>
 
-                <!-- 操作按钮 -->
-                <div class="flex items-center space-x-2">
-                  <div class="relative">
-                    <BaseButton type="secondary" size="sm" @click="toggleCategoryMenu(category.id)">
-                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                        <path
-                          d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-                      </svg>
-                    </BaseButton>
+              <!-- 操作按钮 -->
+              <div class="flex items-center space-x-2">
+                <div class="relative">
+                  <BaseButton type="secondary" size="sm" @click="toggleCategoryMenu(category.id)">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path
+                        d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                    </svg>
+                  </BaseButton>
 
-                    <!-- 下拉菜单 -->
-                    <div v-if="activeMenuCategoryId === category.id"
-                      class="absolute right-0 mt-2 w-48 bg-primary rounded-lg shadow-lg border border-secondary z-10">
-                      <div class="py-1">
-                        <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
-                          @click="handleAddSubCategory(category)">
-                          添加子分类
-                        </button>
-                        <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
-                          @click="handleEditCategory(category)">
-                          编辑分类
-                        </button>
-                        <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
-                          @click="handleViewCategoryStats(category)">
-                          统计
-                        </button>
-                        <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
-                          @click="handleViewCategoryBills(category)">
-                          查看账单
-                        </button>
-                        <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
-                          @click="handleTransferBills(category)">
-                          转移账单
-                        </button>
-                        <button class="block w-full text-left px-4 py-2 text-sm text-error-text hover:bg-error-bg/50"
-                          @click="handleDeleteCategory(category)">
-                          删除分类
-                        </button>
-                      </div>
+                  <!-- 下拉菜单 -->
+                  <div v-if="activeMenuCategoryId === category.id"
+                    class="absolute right-0 mt-2 w-48 bg-card-primary rounded-lg shadow-lg border border-card-secondary z-10">
+                    <div class="py-1">
+                      <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
+                        @click="handleAddSubCategory(category)">
+                        添加子分类
+                      </button>
+                      <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
+                        @click="handleEditCategory(category)">
+                        编辑分类
+                      </button>
+                      <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
+                        @click="handleViewCategoryStats(category)">
+                        统计
+                      </button>
+                      <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
+                        @click="handleViewCategoryBills(category)">
+                        查看账单
+                      </button>
+                      <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
+                        @click="handleTransferBills(category)">
+                        转移账单
+                      </button>
+                      <button class="block w-full text-left px-4 py-2 text-sm text-error-text hover:bg-error-bg/50"
+                        @click="handleDeleteCategory(category)">
+                        删除分类
+                      </button>
                     </div>
                   </div>
                 </div>
               </div>
             </div>
+          </div>
 
-            <!-- 二级分类 -->
-            <div v-if="category.children && category.children.length > 0" class="border-t border-muted">
-              <div v-for="(child, index) in category.children" :key="child.id"
-                class="flex items-center justify-between p-4 bg-card-primary transition-colors hover:bg-card-secondary"
-                :class="{ 'rounded-b-lg': index === category.children.length - 1 }">
-                <div class="flex items-center space-x-3 ml-6">
-                  <CategoryIcon :category="child" />
-                  <div>
-                    <h4 class="text-sm font-medium text-text-secondary">{{ child.name }}</h4>
-                    <span class="text-xs text-text-muted">二级分类</span>
-                  </div>
+          <!-- 二级分类 -->
+          <div v-if="category.children && category.children.length > 0" class="border-t border-muted">
+            <div v-for="(child, index) in category.children" :key="child.id"
+              class="flex items-center justify-between p-4 bg-primary transition-colors"
+              :class="{ 'rounded-b-lg': index === category.children.length - 1 }">
+              <div class="flex items-center space-x-3 ml-6">
+                <CategoryIcon :category="child" />
+                <div>
+                  <h4 class="text-sm font-medium text-text-secondary">{{ child.name }}</h4>
+                  <span class="text-xs text-text-muted">二级分类</span>
                 </div>
+              </div>
 
-                <!-- 子分类操作按钮 -->
-                <div class="flex items-center space-x-2">
+              <!-- 子分类操作按钮 -->
+              <div class="flex items-center space-x-2">
 
-                  <div class="relative">
-                    <BaseButton type="secondary" size="sm" @click="toggleCategoryMenu(child.id)">
-                      <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
-                        <path
-                          d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-                      </svg>
-                    </BaseButton>
+                <div class="relative">
+                  <BaseButton type="secondary" size="sm" @click="toggleCategoryMenu(child.id)">
+                    <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
+                      <path
+                        d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
+                    </svg>
+                  </BaseButton>
 
-                    <!-- 子分类下拉菜单 -->
-                    <div v-if="activeMenuCategoryId === child.id"
-                      class="absolute right-0 mt-2 w-48 bg-primary rounded-lg shadow-lg border border-secondary z-10">
-                      <div class="py-1">
-                        <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
-                          @click="handleEditCategory(child)">
-                          编辑分类
-                        </button>
-                        <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
-                          @click="handleViewCategoryStats(child)">
-                          统计
-                        </button>
-                        <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
-                          @click="handleViewCategoryBills(child)">
-                          查看账单
-                        </button>
-                        <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
-                          @click="handleTransferBills(child)">
-                          转移账单
-                        </button>
-                        <button class="block w-full text-left px-4 py-2 text-sm text-error-text hover:bg-error-bg/50"
-                          @click="handleDeleteCategory(child)">
-                          删除分类
-                        </button>
-                      </div>
+                  <!-- 子分类下拉菜单 -->
+                  <div v-if="activeMenuCategoryId === child.id"
+                    class="absolute right-0 mt-2 w-48 bg-card-primary rounded-lg shadow-lg border border-card-secondary z-10">
+                    <div class="py-1">
+                      <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
+                        @click="handleEditCategory(child)">
+                        编辑分类
+                      </button>
+                      <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
+                        @click="handleViewCategoryStats(child)">
+                        统计
+                      </button>
+                      <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
+                        @click="handleViewCategoryBills(child)">
+                        查看账单
+                      </button>
+                      <button class="block w-full text-left px-4 py-2 text-sm text-text-muted hover:bg-text-muted/50"
+                        @click="handleTransferBills(child)">
+                        转移账单
+                      </button>
+                      <button class="block w-full text-left px-4 py-2 text-sm text-error-text hover:bg-error-bg/50"
+                        @click="handleDeleteCategory(child)">
+                        删除分类
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -175,18 +162,18 @@
             </div>
           </div>
         </div>
+      </div>
 
-        <!-- 空状态 -->
-        <div v-else class="text-center py-12">
-          <svg class="mx-auto h-12 w-12 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-              d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
-          </svg>
-          <h3 class="mt-2 text-sm font-medium text-text-secondary">暂无分类</h3>
-          <p class="mt-1 text-sm text-text-muted">
-            点击上方"添加分类"按钮创建第一个{{ activeCategoryType === 'expense' ? '支出' : '收入' }}分类
-          </p>
-        </div>
+      <!-- 空状态 -->
+      <div v-else class="text-center py-12">
+        <svg class="mx-auto h-12 w-12 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+            d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+        </svg>
+        <h3 class="mt-2 text-sm font-medium text-text-secondary">暂无分类</h3>
+        <p class="mt-1 text-sm text-text-muted">
+          点击上方"添加分类"按钮创建第一个{{ activeCategoryType === 'expense' ? '支出' : '收入' }}分类
+        </p>
       </div>
     </div>
 
@@ -196,8 +183,9 @@
         <BaseInput v-model="categoryForm.name" label="分类名称" placeholder="请输入分类名称" required
           :error="categoryFormErrors.name" />
 
-        <BaseRadioGroup v-model="categoryForm.category_type" :options="[{ value: 'expense', label: '支出' }, { value: 'income', label: '收入' }]" label="分类类型" required layout="horizontal" size="sm" variant="card"
-          :error="categoryFormErrors.category_type" />
+        <BaseRadioGroup v-model="categoryForm.category_type"
+          :options="[{ value: 'expense', label: '支出' }, { value: 'income', label: '收入' }]" label="分类类型" required
+          layout="horizontal" size="sm" variant="card" :error="categoryFormErrors.category_type" />
 
         <div v-if="parentCategoryId">
           <label class="block text-sm font-medium text-text-muted mb-2">父分类</label>
@@ -447,8 +435,8 @@ const categoryFormErrors = ref<Partial<Record<keyof CategoryForm, string>>>({})
 
 // 分类类型选项
 const categoryTypes = [
-  { value: 'expense', label: '支出分类' },
-  { value: 'income', label: '收入分类' }
+  { value: 'expense', label: '支出' },
+  { value: 'income', label: '收入' }
 ] as const
 
 // 颜色选项

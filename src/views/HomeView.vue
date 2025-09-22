@@ -1,35 +1,40 @@
 <template>
   <div class="space-y-4 sm:space-y-6">
     <!-- 本月统计卡片 -->
-     <div class="flex flex-col gap-4 sm:flex-row sm:justify-between bg-primary rounded-lg shadow-sm border border-secondary p-6 transition-colors duration-300">
+    <div
+      class="flex flex-col gap-4 sm:flex-row sm:justify-between bg-primary rounded-lg shadow-sm border border-secondary p-6 transition-colors duration-300">
       <div class="flex flex-col">
         <span class="text-text-secondary font-medium text-md sm:text-lg">
           本月结余
           <span v-if="isNegativeBalance">🤣</span>
           <span v-else>🎉 </span>
         </span>
-        <span class='font-bold text-xl sm:text-3xl' :class="isNegativeBalance ? 'text-error-text' : 'text-success-text'">{{ formatAmount(statisticsStore.overviewStats.balance) }}</span>
+        <span class='font-bold text-xl sm:text-3xl'
+          :class="isNegativeBalance ? 'text-error-text' : 'text-success-text'">{{
+            formatAmount(statisticsStore.overviewStats.balance) }}</span>
       </div>
       <div class="grid grid-cols-2 gap-6">
         <div class="flex flex-col items-center">
           <span class="text-text-secondary font-medium text-sm sm:text-md">本月支出</span>
-          <span class="font-bold text-lg sm:text-2xl text-error-text">{{ formatAmount(statisticsStore.overviewStats.expense) }}</span>
+          <span class="font-bold text-lg sm:text-2xl text-error-text">{{
+            formatAmount(statisticsStore.overviewStats.expense) }}</span>
         </div>
         <div class="flex flex-col items-center">
           <span class="text-text-secondary font-medium text-sm sm:text-md">本月收入</span>
-          <span class="font-bold text-lg sm:text-2xl text-success-text">{{ formatAmount(statisticsStore.overviewStats.income) }}</span>
+          <span class="font-bold text-lg sm:text-2xl text-success-text">{{
+            formatAmount(statisticsStore.overviewStats.income) }}</span>
         </div>
       </div>
-     </div>
+    </div>
 
     <!-- 最近账单 -->
     <div class="bg-primary rounded-lg shadow-sm border border-secondary transition-colors duration-300">
       <div class="p-4 sm:p-6 border-b border-muted">
         <div class="flex items-center justify-between">
           <h2 class="text-md sm:text-lg font-semibold text-text-primary transition-colors duration-300">最近账单</h2>
-          <router-link to="/bills" class="text-sm text-info-text hover:text-info-hover transition-colors duration-200">
-            查询账单
-          </router-link>
+          <!-- <router-link to="/bills" class="text-sm text-info-text hover:text-info-hover transition-colors duration-200">
+            搜索账单
+          </router-link> -->
         </div>
       </div>
 
@@ -70,8 +75,10 @@
           ]">
             {{ formatAmount(selectedBill.amount) }}
           </div>
-          <div class="text-sm text-text-secondary mt-1">
-            {{ formatDate(selectedBill.date, 'YYYY年MM月DD日') }}
+          <div class="text-sm text-text-secondary mt-1 flex justify-center flex-col">
+            <span>{{ formatDate(selectedBill.date, 'YYYY-MM-DD') }}</span>
+            <span v-if="formatDate(selectedBill.date, 'HH:mm:ss') !== '00:00:00'">{{ formatDate(selectedBill.date,
+              'HH:mm:ss') }}</span>
           </div>
         </div>
 

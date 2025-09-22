@@ -42,7 +42,7 @@
     <div class="bg-primary rounded-lg shadow-sm border border-secondary">
       <div class="p-4 sm:p-6 border-b border-card-secondary">
         <div class="flex items-center justify-between">
-          <h2 class="text-md sm:text-lg font-semibold text-text-primary">账户列表</h2>
+          <h2 class="text-md sm:text-lg font-semibold text-text-primary">账户</h2>
           <div class="flex items-center space-x-2">
             <!-- 搜索 -->
             <BaseInput v-model="searchQuery" type="text" placeholder="搜索账户..." size="sm" clearable />

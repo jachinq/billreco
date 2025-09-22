@@ -9,6 +9,7 @@
       <input
         :id="inputId"
         :type="type"
+        :step="setp"
         :placeholder="placeholder"
         :value="modelValue"
         :disabled="disabled"
@@ -67,6 +68,7 @@ interface Props {
   size?: 'sm' | 'md' | 'lg'
   prefixIcon?: any
   suffixIcon?: any
+  setp?: number
 }
 
 const props = withDefaults(defineProps<Props>(), {

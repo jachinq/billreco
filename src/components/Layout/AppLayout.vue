@@ -37,11 +37,27 @@
             </div>
           </nav>
 
-          <!-- 右侧添加账单按钮 -->
-          <div class="hidden md:block">
-            <BaseButton type="primary" size="sm" @click="router.push('/bills/create')">
-              + 记账
-            </BaseButton>
+          <!-- 右侧操作栏 -->
+          <div class="flex items-center gap-2">
+            <div v-if="title == '首页'">
+              <router-link to="/bills"
+                class="text-sm text-info-text hover:text-info-hover transition-colors duration-200">
+                搜索账单
+              </router-link>
+            </div>
+            <div v-else-if="title == '资产管理'">
+              <router-link to="/account-manage"
+                class="text-sm text-info-text hover:text-info-hover transition-colors duration-200">
+                账户管理
+              </router-link>
+            </div>
+
+            <!-- 添加账单按钮 -->
+            <div class="hidden md:block">
+              <BaseButton type="primary" size="sm" @click="router.push('/bills/create')">
+                + 记账
+              </BaseButton>
+            </div>
           </div>
         </div>
       </div>
