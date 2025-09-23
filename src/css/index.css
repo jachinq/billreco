@@ -150,6 +150,13 @@ textarea:focus {
   opacity: 0.6;
 }
 
+/* 隐藏 Chrome 的增减按钮 */
+input[type="number"]::-webkit-outer-spin-button,
+input[type="number"]::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+}
+
 /* 空状态样式 */
 .empty-state {
   text-align: center;

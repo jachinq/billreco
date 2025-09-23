@@ -80,25 +80,8 @@
         </div>
 
         <!-- 时间选择器 -->
-        <div v-if="enableTime" class="border-t border-muted pt-4 mt-4">
-          <div class="flex items-center justify-center space-x-2">
-            <div class="flex items-center">
-              <select v-model="selectedHour" @change="handleChange"
-                class="text-sm border border-muted rounded px-2 py-1 focus:outline-none focus:border-info-border">
-                <option v-for="hour in 24" :key="hour - 1" :value="hour - 1" class="bg-primary text-text-secondary">
-                  {{ String(hour - 1).padStart(2, '0') }}
-                </option>
-              </select>
-              <span class="mx-1">:</span>
-              <select v-model="selectedMinute" @change="handleChange"
-                class="text-sm border border-muted rounded px-2 py-1 focus:outline-none focus:border-info-border">
-                <option v-for="minute in minutes" :key="minute" :value="minute"
-                  class="bg-primary text-text-secondary">
-                  {{ String(minute).padStart(2, '0') }}
-                </option>
-              </select>
-            </div>
-          </div>
+        <div>
+          <TimePicker size="sm" @change="handleTimeChange" :hour="selectedHour" :minute="selectedMinute"/>
         </div>
 
         <!-- 操作按钮 -->
@@ -133,6 +116,8 @@
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { iconMap } from '@/components/icon'
 import BaseModal from './BaseModal.vue'
+import TimePicker from './TimePicker.vue'
+import { _ } from 'node_modules/tailwindcss/dist/colors-b_6i0Oi7'
 
 interface DateInfo {
   year: number
@@ -192,8 +177,8 @@ const currentMonth = ref(new Date().getMonth())
 
 // 选中的日期时间
 const selectedDate = ref<Date | null>(null)
-const selectedHour = ref(0)
-const selectedMinute = ref(0)
+const selectedHour = ref<number>(0)
+const selectedMinute = ref<number>(0)
 
 // 常量
 const weekDays = ['日', '一', '二', '三', '四', '五', '六']
@@ -201,17 +186,6 @@ const monthNames = [
   '1月', '2月', '3月', '4月', '5月', '6月',
   '7月', '8月', '9月', '10月', '11月', '12月'
 ]
-const minutes = computed(() => {
-  const step = 5
-  const start = 0
-  const end = 60
-  const result = []
-  for (let i = start; i < end; i += step) {
-    result.push(i)
-  }
-  console.log(result)
-  return result
-})
 
 // 计算属性
 const inputClass = computed(() => {
@@ -241,7 +215,7 @@ const handleChange = () => {
   if (!selectedDate.value) return ''
 
   if (props.enableTime) {
-    const datetime = formatDateTime(selectedDate.value, selectedHour.value, selectedMinute.value)
+    const datetime = formatDateTime(selectedDate.value)
     displayValue.value = datetime.substring(0, datetime.length - 3)
   } else {
     displayValue.value = formatDate(selectedDate.value)
@@ -375,11 +349,11 @@ function formatDate(date: Date): string {
     .replace('DD', day)
 }
 
-function formatDateTime(date: Date, hour: number, minute: number, seconds: number = 0): string {
+function formatDateTime(date: Date): string {
   const dateStr = formatDate(date)
-  const hourStr = String(hour).padStart(2, '0')
-  const minuteStr = String(minute).padStart(2, '0')
-  const secondStr = String(seconds).padStart(2, '0')
+  const hourStr = String(date.getHours()).padStart(2, '0')
+  const minuteStr = String(date.getMinutes()).padStart(2, '0')
+  const secondStr = String(date.getSeconds()).padStart(2, '0')
 
   if (props.format.includes('HH:mm')) {
     return props.format
@@ -445,8 +419,6 @@ function handleKeydown(event: KeyboardEvent) {
 
 function handleClear() {
   selectedDate.value = null
-  selectedHour.value = 0
-  selectedMinute.value = 0
   emit('update:modelValue', null)
   emit('change', null)
 }
@@ -459,29 +431,9 @@ function selectDate(date: DateInfo) {
   handleChange()
 }
 
-// 处理分钟，5分钟步长
-function procMinute(minute: number) {
-  const step = 5
-  const start = 0
-  const end = 60
-  let result = minute
-
-  if (minute < start) {
-    result = start
-  } else if (minute >= end) {
-    result = end - step
-  } else if (minute % step !== 0) {
-    result = Math.round(minute / step) * step
-  }
-
-  return result
-}
-
 function selectToday() {
   const today = new Date()
   selectedDate.value = today
-  selectedHour.value = today.getHours()
-  selectedMinute.value = procMinute(today.getMinutes())
   currentYear.value = today.getFullYear()
   currentMonth.value = today.getMonth()
 
@@ -492,17 +444,29 @@ function changeMonth(delta: number) {
   const newDate = new Date(currentYear.value, currentMonth.value + delta, 1)
   currentYear.value = newDate.getFullYear()
   currentMonth.value = newDate.getMonth()
+  displayValue.value = formatDate(newDate)
 }
 
 function updateCalendar() {
-  // 当年月选择器变化时更新日历显示
+  // const day = selectedDate.value?.getDay() || 1;
+  // displayValue.value = formatDate(new Date(currentYear.value, currentMonth.value, day))
+  // console.log(displayValue.value)
+}
+
+function handleTimeChange(data: any) {
+  // selectedHour.value = data.hour
+  // selectedMinute.value = data.minute
+  selectedDate.value?.setHours(data.hour)
+  selectedDate.value?.setMinutes(data.minute)
+  handleChange()
+  // console.log(selectedDate.value);
 }
 
 function confirmSelection() {
   if (selectedDate.value) {
     handleChange()
 
-    modelValue.value = displayValue.value;
+    modelValue.value = displayValue.value + ':00';
     emit('update:modelValue', modelValue.value)
     emit('change', modelValue.value)
   }
@@ -543,6 +507,8 @@ watch(() => props.modelValue, (newValue) => {
     selectedHour.value = 0
     selectedMinute.value = 0
   }
+  handleChange()
+  modelValue.value = displayValue.value;
 }, { immediate: true })
 
 onMounted(() => {

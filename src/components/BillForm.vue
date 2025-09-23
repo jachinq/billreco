@@ -373,7 +373,6 @@ onMounted(() => {
 
 // 提交表单
 function handleSubmit() {
-  console.log('submit form', form.date)
   if (validateForm()) {
     emit('submit', { ...form })
   }
