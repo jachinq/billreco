@@ -1,5 +1,10 @@
 <template>
   <div class="bg-primary rounded-lg shadow-sm border border-secondary">
+    <!-- 键盘提示 -->
+    <div class="text-xs text-text-secondary p-2 border-b border-secondary">
+      💡 支持键盘输入：数字键、+/-、回车(=)、退格、ESC/C(清空)
+    </div>
+    
     <!-- 显示屏 -->
     <div class="mb-2">
       <div class="bg-card-primary rounded-lg p-4 border border-card-secondary">
@@ -39,7 +44,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import BaseButton from './BaseButton.vue'
 
 interface Props {
@@ -267,4 +272,56 @@ function formatNumber(num: number): string {
   // 移除末尾的0和小数点
   return parseFloat(num.toFixed(props.precision)).toString()
 }
+
+// 处理键盘事件
+function handleKeyDown(event: KeyboardEvent) {
+  // 阻止默认行为，避免影响其他组件
+  event.preventDefault()
+  event.stopPropagation()
+  
+  const key = event.key
+  
+  // 数字键 0-9
+  if (/^[0-9]$/.test(key)) {
+    handleNumberInput(key)
+  }
+  // 小数点
+  else if (key === '.' || key === ',') {
+    handleNumberInput('.')
+  }
+  // 加号
+  else if (key === '+') {
+    handleOperatorInput('+')
+  }
+  // 减号
+  else if (key === '-') {
+    handleOperatorInput('-')
+  }
+  // 等号或回车
+  else if (key === '=' || key === 'Enter') {
+    calculate()
+  }
+  // 退格键
+  else if (key === 'Backspace') {
+    deleteLast()
+  }
+  // 删除键或清空
+  else if (key === 'Delete' || key === 'Escape') {
+    clear()
+  }
+  // C键清空
+  else if (key.toLowerCase() === 'c') {
+    clear()
+  }
+}
+
+// 组件挂载时添加键盘事件监听
+onMounted(() => {
+  document.addEventListener('keydown', handleKeyDown)
+})
+
+// 组件卸载时移除键盘事件监听
+onUnmounted(() => {
+  document.removeEventListener('keydown', handleKeyDown)
+})
 </script>

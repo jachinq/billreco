@@ -8,7 +8,7 @@
 
     <!-- 输入框 -->
     <div class="relative">
-      <input ref="inputRef" :id="inputId" type="text" :value="displayValue" :placeholder="placeholder"
+      <input ref="inputRef" :id="inputId" type="text" v-model="modelValue" :placeholder="placeholder"
         :disabled="disabled" :readonly="readonly" :class="inputClass" @click="handleInputClick"
         @focus="handleInputFocus" @blur="handleInputBlur" @keydown="handleKeydown" />
 
@@ -31,11 +31,8 @@
     </div>
 
     <!-- 日期选择器弹出层 -->
-    <transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0 translate-y-1"
-      enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-150 ease-in"
-      leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-1">
-      <div v-if="showPicker" ref="pickerRef"
-        class="absolute z-50 mt-1 bg-primary rounded-lg shadow-lg border border-secondary p-4" :class="pickerClass"
+    <BaseModal :model-value="showPicker">
+      <div ref="pickerRef"
         @click.stop>
         <!-- 年月选择器 -->
         <div class="flex items-center justify-between mb-4">
@@ -68,14 +65,14 @@
         </div>
 
         <!-- 星期标题 -->
-        <div class="grid grid-cols-7 gap-1 mb-2">
+        <div class="grid grid-cols-7 gap-1 ">
           <div v-for="day in weekDays" :key="day" class="text-center text-xs font-medium text-text-muted py-2">
             {{ day }}
           </div>
         </div>
 
         <!-- 日期网格 -->
-        <div class="grid grid-cols-7 gap-1 mb-4">
+        <div class="grid grid-cols-7 gap-1 ">
           <button v-for="date in calendarDates" :key="`${date.year}-${date.month}-${date.date}`" type="button"
             :class="getDateClass(date)" @click="selectDate(date)">
             {{ date.date }}
@@ -86,19 +83,18 @@
         <div v-if="enableTime" class="border-t border-muted pt-4 mt-4">
           <div class="flex items-center justify-center space-x-2">
             <div class="flex items-center">
-              <label class="text-sm text-text-muted mr-2">时间:</label>
-              <select v-model="selectedHour"
+              <select v-model="selectedHour" @change="handleChange"
                 class="text-sm border border-muted rounded px-2 py-1 focus:outline-none focus:border-info-border">
                 <option v-for="hour in 24" :key="hour - 1" :value="hour - 1" class="bg-primary text-text-secondary">
                   {{ String(hour - 1).padStart(2, '0') }}
                 </option>
               </select>
               <span class="mx-1">:</span>
-              <select v-model="selectedMinute"
+              <select v-model="selectedMinute" @change="handleChange"
                 class="text-sm border border-muted rounded px-2 py-1 focus:outline-none focus:border-info-border">
-                <option v-for="minute in 60" :key="minute - 1" :value="minute - 1"
+                <option v-for="minute in minutes" :key="minute" :value="minute"
                   class="bg-primary text-text-secondary">
-                  {{ String(minute - 1).padStart(2, '0') }}
+                  {{ String(minute).padStart(2, '0') }}
                 </option>
               </select>
             </div>
@@ -123,7 +119,7 @@
           </div>
         </div>
       </div>
-    </transition>
+    </BaseModal>
 
     <!-- 错误提示 -->
     <p v-if="error" class="mt-1 text-sm text-error-text">{{ error }}</p>
@@ -136,6 +132,7 @@
 <script setup lang="ts">
 import { ref, computed, watch, onMounted, onUnmounted, nextTick } from 'vue'
 import { iconMap } from '@/components/icon'
+import BaseModal from './BaseModal.vue'
 
 interface DateInfo {
   year: number
@@ -204,6 +201,17 @@ const monthNames = [
   '1月', '2月', '3月', '4月', '5月', '6月',
   '7月', '8月', '9月', '10月', '11月', '12月'
 ]
+const minutes = computed(() => {
+  const step = 5
+  const start = 0
+  const end = 60
+  const result = []
+  for (let i = start; i < end; i += step) {
+    result.push(i)
+  }
+  console.log(result)
+  return result
+})
 
 // 计算属性
 const inputClass = computed(() => {
@@ -227,20 +235,18 @@ const inputClass = computed(() => {
   return `${baseClass} ${sizeClass} ${stateClass}`
 })
 
-const pickerClass = computed(() => {
-  return 'w-80'
-})
-
-const displayValue = computed(() => {
+const modelValue = ref();
+const displayValue = ref();
+const handleChange = () => {
   if (!selectedDate.value) return ''
 
   if (props.enableTime) {
     const datetime = formatDateTime(selectedDate.value, selectedHour.value, selectedMinute.value)
-    return datetime.substring(0, datetime.length - 3)
+    displayValue.value = datetime.substring(0, datetime.length - 3)
   } else {
-    return formatDate(selectedDate.value)
+    displayValue.value = formatDate(selectedDate.value)
   }
-})
+}
 
 const yearOptions = computed(() => {
   const currentYear = new Date().getFullYear()
@@ -339,7 +345,7 @@ function isDateDisabled(date: Date): boolean {
 }
 
 function getDateClass(date: DateInfo): string {
-  const baseClass = 'w-8 h-8 text-sm rounded hover:bg-gray-100 transition-colors'
+  const baseClass = 'h-10 rounded hover:bg-info-bg/50 transition-colors text-center cursor-pointer'
 
   let classes = [baseClass]
 
@@ -348,7 +354,7 @@ function getDateClass(date: DateInfo): string {
   } else if (date.isSelected) {
     classes.push('bg-info-bg text-info-text hover:bg-info-bg')
   } else if (date.isToday) {
-    classes.push('bg-card-secondary text-info-text hover:bg-info-bg')
+    classes.push('text-info-text hover:bg-info-bg')
   } else if (!date.isCurrentMonth) {
     classes.push('text-text-primary')
   } else {
@@ -450,22 +456,36 @@ function selectDate(date: DateInfo) {
 
   selectedDate.value = new Date(date.year, date.month, date.date)
 
-  if (!props.enableTime) {
-    confirmSelection()
+  handleChange()
+}
+
+// 处理分钟，5分钟步长
+function procMinute(minute: number) {
+  const step = 5
+  const start = 0
+  const end = 60
+  let result = minute
+
+  if (minute < start) {
+    result = start
+  } else if (minute >= end) {
+    result = end - step
+  } else if (minute % step !== 0) {
+    result = Math.round(minute / step) * step
   }
+
+  return result
 }
 
 function selectToday() {
   const today = new Date()
   selectedDate.value = today
   selectedHour.value = today.getHours()
-  selectedMinute.value = today.getMinutes()
+  selectedMinute.value = procMinute(today.getMinutes())
   currentYear.value = today.getFullYear()
   currentMonth.value = today.getMonth()
 
-  if (!props.enableTime) {
-    confirmSelection()
-  }
+  handleChange()
 }
 
 function changeMonth(delta: number) {
@@ -480,18 +500,11 @@ function updateCalendar() {
 
 function confirmSelection() {
   if (selectedDate.value) {
-    let result: string | Date
+    handleChange()
 
-    if (props.enableTime) {
-      const dateTime = new Date(selectedDate.value)
-      dateTime.setHours(selectedHour.value, selectedMinute.value, 0, 0)
-      result = props.format ? formatDateTime(dateTime, selectedHour.value, selectedMinute.value) : dateTime
-    } else {
-      result = props.format ? formatDate(selectedDate.value) : selectedDate.value
-    }
-
-    emit('update:modelValue', result)
-    emit('change', result)
+    modelValue.value = displayValue.value;
+    emit('update:modelValue', modelValue.value)
+    emit('change', modelValue.value)
   }
 
   closePicker()
