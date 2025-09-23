@@ -101,7 +101,8 @@ async function handleSubmit() {
 
   try {
     setNetworkConfig(form.local_server, form.online_server)
-    router.back()
+    // 重新刷新页面
+    window.location.reload()    
   } catch (error: any) {
     errorMessage.value = error.message || '设置失败'
   }
