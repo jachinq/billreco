@@ -2,9 +2,10 @@ import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
 import type { ApiResponse } from '@/types'
 import { getServiceUrl } from './server'
 
+const serverUrl = await getServiceUrl();
 // 创建axios实例
 const request: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || await getServiceUrl() || 'http://localhost:3000/api',
+  baseURL: import.meta.env.VITE_API_BASE_URL || serverUrl || 'http://localhost:3000/api',
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
@@ -111,4 +112,4 @@ class ApiClient {
 }
 
 export const apiClient = new ApiClient()
-export default request
+export default {serverUrl};

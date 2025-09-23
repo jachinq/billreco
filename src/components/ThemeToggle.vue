@@ -14,9 +14,7 @@
           <div class="text-sm text-text-muted">{{ currentThemeDisplay }}</div>
         </div>
       </div>
-      <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-      </svg>
+      <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
     </button>
 
     <!-- 下拉菜单 -->

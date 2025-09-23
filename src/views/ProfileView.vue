@@ -47,9 +47,7 @@
                 <div class="text-sm text-text-muted">管理收支分类</div>
               </div>
             </div>
-            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
+            <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
           </button>
 
 
@@ -68,9 +66,7 @@
                 <div class="text-sm text-text-muted">管理快速新增账单的模板</div>
               </div>
             </div>
-            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
+            <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
           </button>
 
           <button
@@ -88,9 +84,7 @@
                 <div class="text-sm text-text-muted">管理所有的账户</div>
               </div>
             </div>
-            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
+            <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
           </button>
         </div>
       </div>
@@ -116,9 +110,7 @@
                 <div class="text-sm text-text-muted">更改您的登录密码</div>
               </div>
             </div>
-            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
+            <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
           </button>
 
           <button
@@ -136,13 +128,29 @@
                 <div class="text-sm text-text-muted">编辑用户名和邮箱</div>
               </div>
             </div>
-            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
+            <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
           </button>
 
           <ThemeToggle />
 
+          <!-- 网络配置 -->
+          <router-link to="/server"
+            class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
+            @click="exportData">
+            <div class="flex items-center space-x-3">
+              <div class="w-8 h-8 bg-purple-100 rounded-lg flex items-center justify-center">
+                <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+                </svg>
+              </div>
+              <div class="text-left">
+                <div class="font-medium text-text-secondary">网络配置</div>
+                <div class="text-sm text-text-muted">配置后台服务器地址</div>
+              </div>
+            </div>
+            <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
+          </router-link>
 
           <button
             class="w-full flex items-center justify-between p-3 rounded-lg bg-card-primary hover:bg-card-hover-bg transition-colors"
@@ -159,9 +167,7 @@
                 <div class="text-sm text-text-muted">导出所有账单数据</div>
               </div>
             </div>
-            <svg class="w-5 h-5 text-text-muted" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7" />
-            </svg>
+            <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
           </button>
         </div>
       </div>

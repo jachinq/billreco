@@ -11,38 +11,26 @@
         </h2>
         <p class="mt-2 text-sm text-text-secondary">
           一切就绪？
-          <router-link to="/login" class="font-medium text-info-text hover:text-info-hover">
-            返回登录
-          </router-link>
+          <button @click="$router.back()" class="font-medium text-info-text hover:text-info-hover">
+            返回
+          </button>
         </p>
+        <div class="text-sm text-text-muted">
+          <span v-if="request.serverUrl === form.local_server">当前使用环境：内网</span>
+          <span v-else-if="request.serverUrl === form.online_server">当前使用环境：外网</span>
+        </div>
       </div>
 
       <form class="mt-8 space-y-6" @submit.prevent="handleSubmit">
         <div class="space-y-4">
-          <BaseInput
-            v-model="form.local_server"
-            type="text"
-            label="本地服务器地址"
-            placeholder="请输入内网使用的服务器地址"
-            required
-            :error="errors.local_server"
-          />
+          <BaseInput v-model="form.local_server" type="text" label="本地服务器地址" placeholder="请输入内网使用的服务器地址" required
+            :error="errors.local_server" />
 
-          <BaseInput
-            v-model="form.online_server"
-            type="text"
-            label="正式服务器地址"
-            placeholder="请输入外网使用的服务器地址"
-            :error="errors.online_server"
-          />
+          <BaseInput v-model="form.online_server" type="text" label="正式服务器地址" placeholder="请输入外网使用的服务器地址"
+            :error="errors.online_server" />
         </div>
 
-        <BaseButton
-          type="primary"
-          block
-          :loading="authStore.loading"
-          html-type="submit"
-        >
+        <BaseButton type="primary" block :loading="authStore.loading" html-type="submit">
           保存
         </BaseButton>
 
@@ -89,7 +77,7 @@ function validateForm(): boolean {
   let isValid = true
 
   if (!form.local_server.trim()) {
-    errors.local_server = '请输入本地服务器地址'  
+    errors.local_server = '请输入本地服务器地址'
     isValid = false
   }
 
@@ -121,6 +109,7 @@ async function handleSubmit() {
 
 // 引入主题
 import { useThemeStore } from '@/stores'
+import request from '@/utils/request'
 const themeStore = useThemeStore()
 onMounted(() => {
   themeStore.initialize()
