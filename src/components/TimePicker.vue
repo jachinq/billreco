@@ -20,8 +20,8 @@
             <span v-else class="w-full text-center text-sm text-text-muted cursor-pointer select-none">&nbsp;</span>
 
             <!-- 当前小时 -->
-            <input type="number" :min="0" :max="23" v-model="selectedHour" :class="inputClass"
-              @input="() => handleInput(ChangeType.Hour)" />
+            <input :ref="inputHourRef" type="number" :min="0" :max="23" v-model="selectedHour" :class="inputClass"
+              @input="handleInput(ChangeType.Hour)" @focusin="selectAllText" />
 
             <!-- 下一小时 -->
             <span v-if="nexNumber(selectedHour, 24) < 24"
@@ -41,7 +41,8 @@
             <span v-else class="w-full text-center text-sm text-text-muted cursor-pointer select-none">&nbsp;</span>
 
             <!-- 当前分钟 -->
-            <input type="number" :min="0" :max="59" v-model="selectedMinute" :class="inputClass">
+            <input :ref="inputMinuteRef" type="number" :min="0" :max="59" v-model="selectedMinute" :class="inputClass"
+              @input="handleInput(ChangeType.Minute)" @focusin="selectAllText">
 
             <!-- 下一分钟 -->
             <span v-if="nexNumber(selectedMinute, 60, minuteStep) < 60"
@@ -62,7 +63,8 @@
               <span v-else class="w-full text-center text-sm text-text-muted cursor-pointer select-none">&nbsp;</span>
 
               <!-- 当前秒钟 -->
-              <input type="number" :min="0" :max="59" v-model="selectedSecond" :class="inputClass">
+              <input :ref="inputSecondRef" type="number" :min="0" :max="59" v-model="selectedSecond" :class="inputClass"
+                @input="handleInput(ChangeType.Second)" @focusin="selectAllText">
 
               <!-- 下一秒钟 -->
               <span v-if="nexNumber(selectedSecond, 60, secondStep) < 60"
@@ -123,6 +125,9 @@ const emit = defineEmits<{
 
 const inputId = ref(`datepicker-${Math.random().toString(36).substr(2, 9)}`)
 
+const inputHourRef = ref()
+const inputMinuteRef = ref()
+const inputSecondRef = ref()
 
 // 选中的时间
 const selectedHour = ref<string>('')
@@ -259,16 +264,35 @@ function handleMove(event: TouchEvent | WheelEvent, type: ChangeType) {
   confirmSelection()
 }
 
+function selectAllText(event: any) {
+  event.target?.select()
+}
+
 function handleInput(type: ChangeType) {
   switch (type) {
     case ChangeType.Hour:
-      selectedHour.value = formatNum(selectedHour.value)
+      const hour = Number(selectedHour.value)
+      if (hour >= 0 && hour <= 23) {
+        selectedHour.value = formatNum(hour)
+      } else {
+        selectedHour.value = formatNum(23)
+      }
       break
     case ChangeType.Minute:
-      selectedMinute.value = formatNum(selectedHour.value)
+      const minute = Number(selectedMinute.value)
+      if (minute >= 0 && minute <= 59) {
+        selectedMinute.value = formatNum(minute)
+      } else {
+        selectedMinute.value = formatNum(59)
+      }
       break
     case ChangeType.Second:
-      selectedSecond.value = formatNum(selectedHour.value)
+      const second = Number(selectedSecond.value)
+      if (second >= 0 && second <= 59) {
+        selectedSecond.value = formatNum(second)
+      } else {
+        selectedSecond.value = formatNum(59)
+      }
       break
   }
 }

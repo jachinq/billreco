@@ -32,8 +32,7 @@
 
     <!-- 日期选择器弹出层 -->
     <BaseModal :model-value="showPicker">
-      <div ref="pickerRef"
-        @click.stop>
+      <div ref="pickerRef" @click.stop>
         <!-- 年月选择器 -->
         <div class="flex items-center justify-between mb-4">
           <button type="button" class="p-1 hover:bg-secondary rounded" @click="changeMonth(-1)">
@@ -81,7 +80,7 @@
 
         <!-- 时间选择器 -->
         <div>
-          <TimePicker size="sm" @change="handleTimeChange" :hour="selectedHour" :minute="selectedMinute"/>
+          <TimePicker size="sm" @change="handleTimeChange" :hour="selectedHour" :minute="selectedMinute" />
         </div>
 
         <!-- 操作按钮 -->
@@ -101,10 +100,14 @@
             </button>
           </div>
         </div>
+        <!-- 组件本身的错误提示 -->
+         <div class="flex items-end flex-col mt-1">
+           <span v-if="errorSon" class="text-right text-sm text-error-text">{{ errorSon }}</span>
+         </div>
       </div>
     </BaseModal>
 
-    <!-- 错误提示 -->
+    <!-- 父组件展示的错误提示 -->
     <p v-if="error" class="mt-1 text-sm text-error-text">{{ error }}</p>
 
     <!-- 帮助文本 -->
@@ -170,6 +173,7 @@ const pickerRef = ref<HTMLElement>()
 const showPicker = ref(false)
 const focusedInput = ref(false)
 const isOpening = ref(false)
+const errorSon = ref('')
 
 // 当前显示的年月
 const currentYear = ref(new Date().getFullYear())
@@ -212,9 +216,16 @@ const inputClass = computed(() => {
 const modelValue = ref();
 const displayValue = ref();
 const handleChange = () => {
+  errorSon.value = ''
   if (!selectedDate.value) return ''
 
   if (props.enableTime) {
+    if (selectedHour.value) {
+      selectedDate.value.setHours(selectedHour.value)
+    }
+    if (selectedMinute.value) {
+      selectedDate.value.setMinutes(selectedMinute.value)
+    }
     const datetime = formatDateTime(selectedDate.value)
     displayValue.value = datetime.substring(0, datetime.length - 3)
   } else {
@@ -444,18 +455,22 @@ function changeMonth(delta: number) {
   const newDate = new Date(currentYear.value, currentMonth.value + delta, 1)
   currentYear.value = newDate.getFullYear()
   currentMonth.value = newDate.getMonth()
-  displayValue.value = formatDate(newDate)
+  errorSon.value = ''
+  selectedDate.value = null
 }
 
 function updateCalendar() {
+  errorSon.value = ''
   // const day = selectedDate.value?.getDay() || 1;
   // displayValue.value = formatDate(new Date(currentYear.value, currentMonth.value, day))
   // console.log(displayValue.value)
+  selectedDate.value = null
 }
 
 function handleTimeChange(data: any) {
-  // selectedHour.value = data.hour
-  // selectedMinute.value = data.minute
+  errorSon.value = ''
+  selectedHour.value = Number(data.hour)
+  selectedMinute.value = Number(data.minute)
   selectedDate.value?.setHours(data.hour)
   selectedDate.value?.setMinutes(data.minute)
   handleChange()
@@ -469,9 +484,10 @@ function confirmSelection() {
     modelValue.value = displayValue.value + ':00';
     emit('update:modelValue', modelValue.value)
     emit('change', modelValue.value)
+    closePicker()
+  } else {
+    errorSon.value = '请选择日期'
   }
-
-  closePicker()
 }
 
 function closePicker() {
