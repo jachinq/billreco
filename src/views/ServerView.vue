@@ -46,14 +46,12 @@
 
 <script setup lang="ts">
 import { onMounted, reactive, ref } from 'vue'
-import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import type { ServerForm } from '@/types'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import { getNetworkConfig, setNetworkConfig } from '@/utils/server'
 
-const router = useRouter()
 const authStore = useAuthStore()
 
 const errorMessage = ref('')
