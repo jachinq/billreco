@@ -32,6 +32,7 @@ export interface Category {
   children?: Category[]
   created_at: string
   updated_at: string
+  sort: number
 }
 
 // 账单类型
@@ -150,6 +151,7 @@ export interface CategoryForm {
   icon: string
   color: string
   parent_id?: string
+  sort: number
 }
 
 // 模板相关类型

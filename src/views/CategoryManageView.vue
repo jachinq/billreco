@@ -25,7 +25,8 @@
             </div>
           </div>
 
-          <BaseButton type="primary" @click="showAddCategoryModal = true; categoryForm.category_type = activeCategoryType" size="sm">
+          <BaseButton type="primary"
+            @click="showAddCategoryModal = true; categoryForm.category_type = activeCategoryType" size="sm">
             添加分类
           </BaseButton>
         </div>
@@ -222,6 +223,11 @@
             {{ editingCategory ? '保存' : '创建' }}
           </BaseButton>
         </div>
+
+        <!-- 错误信息 -->
+        <div v-if="errorMsg" class="mt-2 text-sm text-error-text">
+          {{ errorMsg }}
+        </div>
       </form>
     </BaseModal>
 
@@ -367,6 +373,11 @@
       <div v-else class="flex justify-center py-8">
         <LoadingSpinner />
       </div>
+
+      <!-- 错误信息 -->
+      <div v-if="errorMsg" class="mt-2 text-sm text-error-text">
+        {{ errorMsg }}
+      </div>
     </BaseModal>
   </div>
 </template>
@@ -394,6 +405,7 @@ const categoryStore = useCategoryStore()
 // 页面状态
 const activeCategoryType = ref<'expense' | 'income'>('expense')
 const activeMenuCategoryId = ref<string | null>(null)
+const errorMsg = ref('');
 
 // 模态框状态
 const showAddCategoryModal = ref(false)
@@ -428,7 +440,8 @@ const categoryForm = ref<CategoryForm>({
   name: '',
   category_type: 'expense',
   icon: '',
-  color: '#FF5722'
+  color: '#FF5722',
+  sort: 0
 })
 
 const categoryFormErrors = ref<Partial<Record<keyof CategoryForm, string>>>({})
@@ -561,7 +574,8 @@ function handleAddSubCategory(parentCategory: Category) {
     category_type: parentCategory.category_type,
     icon: '',
     color: '#FF5722',
-    parent_id: parentCategory.id
+    parent_id: parentCategory.id,
+    sort: 0
   }
   showAddCategoryModal.value = true
   activeMenuCategoryId.value = null
@@ -574,7 +588,8 @@ function handleEditCategory(category: Category) {
     category_type: category.category_type,
     icon: category.icon,
     color: category.color,
-    parent_id: category.parent_id
+    parent_id: category.parent_id,
+    sort: 0
   }
   parentCategoryId.value = category.parent_id || null
   showAddCategoryModal.value = true
@@ -599,8 +614,7 @@ async function handleViewCategoryStats(category: Category) {
     categoryStats.value = stats
   } catch (error) {
     console.error('获取分类统计失败:', error)
-    alert('获取统计信息失败，请重试')
-    showStatsModal.value = false
+    errorMsg.value = String(error)
   }
 }
 
@@ -710,7 +724,7 @@ async function handleSubmitCategory() {
     closeCategoryModal()
   } catch (error) {
     console.error('保存分类失败:', error)
-    alert('保存失败，请重试')
+    errorMsg.value = String(error)
   } finally {
     categorySubmitting.value = false
   }
@@ -724,7 +738,8 @@ function closeCategoryModal() {
     name: '',
     category_type: 'expense',
     icon: '',
-    color: '#FF5722'
+    color: '#FF5722',
+    sort: 0
   }
   categoryFormErrors.value = {}
 }
