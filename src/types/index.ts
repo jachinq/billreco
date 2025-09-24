@@ -130,8 +130,8 @@ export interface RegisterForm {
 export interface BillFormType {
   bill_type: 'expense' | 'income' | 'transfer'
   amount: number | string
-  category_id?: string
-  account_id: string
+  category_id?: string | number
+  account_id: number | string
   target_account_id?: number | string
   description?: string
   date: string

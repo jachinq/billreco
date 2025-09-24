@@ -293,6 +293,10 @@ function validateForm(): boolean {
     form.target_account_id = 0;
   }
 
+  if (form.bill_type === 'transfer') {
+    form.category_id = 0;
+  }
+
   return isValid
 }
 
