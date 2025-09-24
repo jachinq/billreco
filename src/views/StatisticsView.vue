@@ -36,8 +36,16 @@
         </template> -->
       </ChartCard>
 
+      <!-- 支出分类柱状图 -->
+      <!-- <ChartCard title="收入分类对比" type="bar" :data="secondCategoryData" :options="barChartOptions" /> -->
+
+      <!-- 近7天趋势图 -->
+      <ChartCard title="近7天趋势" type="line" :data="trendChartData" :options="lineChartOptions" />
+
+
+      
       <!-- 支出分类饼图 -->
-      <!-- <ChartCard title="支出分类分布" type="doughnut" :data="expenseCategoryData" :options="pieChartOptions">
+      <ChartCard title="支出分类分布" type="doughnut" :data="expenseCategoryData" :options="pieChartOptions">
         <template #legend>
           <div class="grid grid-cols-2 gap-2 text-xs">
             <div v-for="(category, _index) in categoryStats.first.expense" :key="category.categoryId"
@@ -48,17 +56,10 @@
             </div>
           </div>
         </template>
-      </ChartCard> -->
-
-      <!-- 支出分类柱状图 -->
-      <!-- <ChartCard title="收入分类对比" type="bar" :data="secondCategoryData" :options="barChartOptions" /> -->
-
-      <!-- 近7天趋势图 -->
-      <ChartCard title="近7天趋势" type="line" :data="trendChartData" :options="lineChartOptions" />
-
+      </ChartCard>
 
       <!-- 详细分类统计 -->
-      <div class="bg-primary rounded-lg shadow-sm border border-secondary lg:col-span-2">
+      <div class="bg-primary rounded-lg shadow-sm border border-secondary">
         <div class="p-6 border-b border-muted">
           <div class="flex items-center justify-between">
             <h2 class="text-lg font-semibold text-text-secondary">分类详细统计</h2>
@@ -315,7 +316,7 @@ const monthlyTrendData = computed(() => {
   }
 })
 
-/* // 支出分类饼图数据
+ // 支出分类饼图数据
 const expenseCategoryData = computed(() => {
   const expenses = categoryStats.value.first.expense
   if (!expenses) return null
@@ -331,7 +332,7 @@ const expenseCategoryData = computed(() => {
     }]
   }
 })
-// 支出分类直方图数据
+/*// 支出分类直方图数据
 const secondCategoryData = computed(() => {
   const expenses = categoryStats.value.second.expense
   if (!expenses) return null
@@ -466,7 +467,7 @@ const lineChartOptions = {
   },
 }
 
-/* const pieChartOptions = {
+ const pieChartOptions = {
   responsive: true,
   plugins: {
     legend: {
@@ -474,7 +475,7 @@ const lineChartOptions = {
     },
   },
 }
-
+/*
 const barChartOptions = {
   indexAxis: 'y',
   responsive: true,
