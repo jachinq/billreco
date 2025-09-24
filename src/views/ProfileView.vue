@@ -284,7 +284,7 @@ const passwordLoading = ref(false)
 const profileLoading = ref(false)
 
 // 统计数据
-const totalBills = computed(() => billStore.bills.length)
+const totalBills = ref(0)
 const totalAccounts = computed(() => accountStore.accounts.length)
 const totalCategories = computed(() => categoryStore.categories.length)
 const usageDays = computed(() => {
@@ -455,8 +455,9 @@ function resetProfileForm() {
 }
 
 // 初始化
-onMounted(() => {
+onMounted(async () => {
   resetProfileForm()
-  billStore.fetchBills()
+  const result = await billStore.searchBills({page: 1, pageSize: 1})
+  totalBills.value = result.stats.total
 })
 </script>

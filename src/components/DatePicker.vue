@@ -79,7 +79,7 @@
         </div>
 
         <!-- 时间选择器 -->
-        <div>
+        <div v-if="props.enableTime">
           <TimePicker size="sm" @change="handleTimeChange" :hour="selectedHour" :minute="selectedMinute" />
         </div>
 

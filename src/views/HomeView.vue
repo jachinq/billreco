@@ -31,7 +31,7 @@
     <div class="bg-primary rounded-lg shadow-sm border border-secondary transition-colors duration-300">
       <div class="p-4 sm:p-6 border-b border-muted">
         <div class="flex items-center justify-between">
-          <h2 class="text-md sm:text-lg font-semibold text-text-primary transition-colors duration-300">最近账单</h2>
+          <h2 class="text-md sm:text-lg font-semibold text-text-primary transition-colors duration-300">本月账单：{{ billStore.curentMonthBills.length }}个</h2>
           <!-- <router-link to="/bills" class="text-sm text-info-text hover:text-info-hover transition-colors duration-200">
             搜索账单
           </router-link> -->
@@ -41,7 +41,7 @@
       <div class="sm:p-6">
         <LoadingSpinner v-if="billStore.loading" size="sm" text="加载中..." />
 
-        <div v-else-if="billStore.recentBills.length === 0" class="text-center py-8">
+        <div v-else-if="billStore.curentMonthBills.length === 0" class="text-center py-8">
           <div class="text-text-primary mb-2 transition-colors duration-300">
             <svg class="mx-auto h-12 w-12" fill="none" stroke="currentColor" viewBox="0 0 24 24">
               <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -54,8 +54,8 @@
           </BaseButton>
         </div>
 
-        <div v-else>
-          <BillCard v-for="bill in billStore.recentBills.slice(0, 10)" :key="bill.id" :bill="bill"
+        <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3">
+          <BillCard v-for="bill in billStore.curentMonthBills" :key="bill.id" :bill="bill"
             @click="handleBillClick" />
         </div>
       </div>
@@ -155,7 +155,7 @@ function handleEditBill(bill: Bill) {
 onMounted(async () => {
   try {
     await Promise.all([
-      billStore.fetchRecentBills(),
+      billStore.fetchCurrentMonthBills(),
       statisticsStore.fetchOverviewStats(),
     ])
   } catch (error) {

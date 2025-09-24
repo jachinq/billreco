@@ -1,12 +1,13 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { Bill, BillFormType, BillQueryParams, PaginatedResponse } from '@/types'
+import type { Bill, BillFormType, BillQueryParams } from '@/types'
 import * as billApi from '@/api/bill'
+import { getMonthEnd, getMonthStart } from '@/utils'
 
 export const useBillStore = defineStore('bill', () => {
   // 状态
   const bills = ref<Bill[]>([])
-  const recentBills = ref<Bill[]>([])
+  const curentMonthBills = ref<Bill[]>([])
   const loading = ref(false)
   const searchLoading = ref(false)
   const pagination = ref({
@@ -25,30 +26,20 @@ export const useBillStore = defineStore('bill', () => {
     return map
   })
 
-  // 获取账单列表
-  async function fetchBills(params?: BillQueryParams) {
-    loading.value = true
+  // 获取当月账单列表
+  async function fetchCurrentMonthBills() {
     try {
-      const result: PaginatedResponse<Bill> = await billApi.getBills(params)
-      bills.value = result.list
-      pagination.value = {
-        page: result.page,
-        pageSize: result.pageSize,
-        total: result.total,
-        totalPages: result.totalPages
+      const params: BillQueryParams = {
+        startDate: getMonthStart(),
+        endDate: getMonthEnd(),
+        page: 1,
+        pageSize: -1
       }
+      const result = await billApi.searchBills(params)
+      curentMonthBills.value = result.bills
       return result
-    } finally {
-      loading.value = false
-    }
-  }
-
-  // 获取最近账单
-  async function fetchRecentBills(limit = 10) {
-    try {
-      recentBills.value = await billApi.getRecentBills(limit)
     } catch (error) {
-      console.error('获取最近账单失败:', error)
+      console.error('获取当月账单失败:', error)
     }
   }
 
@@ -58,9 +49,9 @@ export const useBillStore = defineStore('bill', () => {
     bills.value.unshift(bill) // 添加到列表开头
     
     // 同时更新最近账单
-    recentBills.value.unshift(bill)
-    if (recentBills.value.length > 10) {
-      recentBills.value = recentBills.value.slice(0, 10)
+    curentMonthBills.value.unshift(bill)
+    if (curentMonthBills.value.length > 10) {
+      curentMonthBills.value = curentMonthBills.value.slice(0, 10)
     }
     
     return bill
@@ -77,9 +68,9 @@ export const useBillStore = defineStore('bill', () => {
     }
     
     // 更新最近账单列表
-    const recentIndex = recentBills.value.findIndex(bill => bill.id === id)
+    const recentIndex = curentMonthBills.value.findIndex(bill => bill.id === id)
     if (recentIndex !== -1) {
-      recentBills.value[recentIndex] = updated
+      curentMonthBills.value[recentIndex] = updated
     }
     
     return updated
@@ -89,21 +80,28 @@ export const useBillStore = defineStore('bill', () => {
   async function deleteBill(id: string) {
     await billApi.deleteBill(id)
     bills.value = bills.value.filter(bill => bill.id !== id)
-    recentBills.value = recentBills.value.filter(bill => bill.id !== id)
+    curentMonthBills.value = curentMonthBills.value.filter(bill => bill.id !== id)
   }
 
   // 批量删除账单
   async function deleteBills(ids: string[]) {
     await billApi.deleteBills(ids)
     bills.value = bills.value.filter(bill => !ids.includes(bill.id))
-    recentBills.value = recentBills.value.filter(bill => !ids.includes(bill.id))
+    curentMonthBills.value = curentMonthBills.value.filter(bill => !ids.includes(bill.id))
   }
 
   // 搜索账单
-  async function searchBills(keyword: string, params?: Partial<BillQueryParams>) {
+  async function searchBills(params?: Partial<BillQueryParams>) {
     searchLoading.value = true
     try {
-      const result = await billApi.searchBills(keyword, params)
+      const result = await billApi.searchBills(params)
+      bills.value = result.bills;
+      pagination.value = {
+        page: params?.page || 1,
+        pageSize: params?.pageSize || 10,
+        total: result.stats.total,
+        totalPages: Math.ceil(result.stats.total / (params?.pageSize || 10))
+      }
       return result
     } finally {
       searchLoading.value = false
@@ -141,18 +139,10 @@ export const useBillStore = defineStore('bill', () => {
     }
   }
 
-  // 更新分页信息
-  function updatePagination(page: number, pageSize?: number) {
-    pagination.value.page = page
-    if (pageSize) {
-      pagination.value.pageSize = pageSize
-    }
-  }
-
   return {
     // 状态
     bills,
-    recentBills,
+    curentMonthBills,
     loading,
     searchLoading,
     pagination,
@@ -161,16 +151,14 @@ export const useBillStore = defineStore('bill', () => {
     billMap,
     
     // 方法
-    fetchBills,
-    fetchRecentBills,
+    searchBills,
+    fetchBillById,
+    fetchCurrentMonthBills,
     createBill,
     updateBill,
     deleteBill,
     deleteBills,
-    searchBills,
     getBillById,
-    fetchBillById,
     clearBills,
-    updatePagination,
   }
 })

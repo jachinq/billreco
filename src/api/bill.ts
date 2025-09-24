@@ -37,7 +37,7 @@ export function getRecentBills(limit = 10): Promise<Bill[]> {
 }
 
 // 搜索账单
-export function searchBills(keyword: string, params?: Partial<BillQueryParams>): Promise<{
+export function searchBills(params?: Partial<BillQueryParams>): Promise<{
   bills: Bill[]
   stats: {
     total: number
@@ -45,7 +45,5 @@ export function searchBills(keyword: string, params?: Partial<BillQueryParams>):
     total_income: number
   }
 }> {
-  return apiClient.get('/bills/search', { 
-    params: { keyword, ...params } 
-  })
+  return apiClient.get('/bills/search', { params })
 }

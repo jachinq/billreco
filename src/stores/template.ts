@@ -154,13 +154,6 @@ export const useTemplateStore = defineStore('template', () => {
     }
   }
 
-  // 更新分页信息
-  function updatePagination(page: number, pageSize?: number) {
-    pagination.value.page = page
-    if (pageSize) {
-      pagination.value.pageSize = pageSize
-    }
-  }
 
   return {
     // 状态
@@ -185,6 +178,5 @@ export const useTemplateStore = defineStore('template', () => {
     fetchTemplateById,
     fetchTemplatesByType,
     clearTemplates,
-    updatePagination,
   }
 })

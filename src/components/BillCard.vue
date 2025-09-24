@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 cursor-pointer hover:bg-card-primary rounded-lg" @click="$emit('click', bill)">
+  <div class="p-4 cursor-pointer bg-card-primary hover:bg-card-secondary" @click="handleClick">
     <div class="flex items-center justify-between">
       <!-- 左侧信息 -->
       <div class="flex items-center space-x-3">
@@ -75,7 +75,7 @@ const props = withDefaults(defineProps<Props>(), {
   showActions: false
 })
 
-defineEmits<{
+const emit = defineEmits<{
   click: [bill: Bill]
   edit: [bill: Bill]
   delete: [bill: Bill]
@@ -93,4 +93,9 @@ const amountColorClass = computed(() => {
       return 'text-gray-600'
   }
 })
+
+function handleClick(e: MouseEvent) {
+  e.stopPropagation()
+  emit('click', props.bill)
+}
 </script>

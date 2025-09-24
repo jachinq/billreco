@@ -82,7 +82,7 @@ async function handleSubmit(form: BillFormType) {
 
     // 刷新相关数据
     await Promise.all([
-      billStore.fetchRecentBills(),
+      billStore.searchBills(),
       accountStore.fetchTotalAssets(),
       statisticsStore.fetchOverviewStats()
     ])

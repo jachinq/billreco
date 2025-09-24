@@ -58,6 +58,8 @@ export interface CategoryStats {
   amount: number
   percentage: number
   color: string
+  bills: Bill[]
+  showDetail?: boolean
 }
 
 export interface MonthlyStats {
@@ -82,8 +84,8 @@ export interface ApiResponse<T = any> {
 
 // 分页类型
 export interface PaginationParams {
-  page: number
-  pageSize: number
+  page?: number
+  pageSize?: number
 }
 
 export interface PaginatedResponse<T> {

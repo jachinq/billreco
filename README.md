@@ -53,13 +53,21 @@
 
 ## 开发
 
-构建应用
+1. 修改 apk 版本号，修改下面配置文件钟的 version 字段
+
+```
+src-tauri\tauri.conf.json
+```
+
+2. 构建应用
 
 ```
 pnpm tauri android build
 ```
 
-手动签名
+构建完后apk包在 `src-tauri\gen\android\app\build\outputs\apk\universal\release` 目录下。
+
+3. 手动签名
 
 先进入到签名工具路径下
 
@@ -71,10 +79,10 @@ cd C:\Users\Jachin\AppData\Local\Android\Sdk\build-tools\36.0.0
 
 
 ```
-apksigner sign --ks upload-keystore.jks --ks-key-alias upload --out app-signed.apk app-universal-release.apk
+.\apksigner.bat sign --ks upload-keystore.jks --ks-key-alias upload --out app-signed.apk app-universal-release-unsigned.apk
 ```
 
-验证签名(可选)
+4. 验证签名(可选)
 
 用到 keytool，先进入都 keytool 的路径下
 

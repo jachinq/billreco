@@ -327,10 +327,7 @@ const accountOptions = computed(() => {
 
 // 搜索账单
 async function handleSearch() {
-  const params: BillQueryParams = {
-    page: searchForm.value.page || 1,
-    pageSize: searchForm.value.pageSize,
-  }
+  const params: BillQueryParams = {}
 
   // 只添加非空的查询参数
   if (searchForm.value.keyword?.trim()) {
@@ -360,21 +357,15 @@ async function handleSearch() {
   try {
     loading.value = true;
     // 使用搜索API
-    const result = await billStore.searchBills(params.keyword || '', params)
+    const result = await billStore.searchBills(params)
     searchStats.value = result.stats
     bills.value = result.bills
     pagination.value = {
       total: result.stats.total,
-      totalPages: Math.ceil(result.stats.total / params.pageSize),
-      page: params.page,
-      pageSize: params.pageSize
+      totalPages: Math.ceil(result.stats.total / (params.pageSize || 10)),
+      page: searchForm.value.page || 1,
+      pageSize: searchForm.value.pageSize || 10
     }
-    // if (params.keyword) {
-    // } else {
-    //   // 使用普通查询API
-    //   await billStore.fetchBills(params)
-    //   searchStats.value = null
-    // }
   } catch (error) {
     console.error('搜索账单失败:', error)
   } finally {

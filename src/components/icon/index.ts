@@ -20,6 +20,7 @@ import CreditIcon from './CreditIcon.vue'
 import InvestIncon from './InvestIcon.vue'
 import TopUpIcon from './TopUpIcon.vue'
 import PlusIcon from './PlusIcon.vue'
+import ArrowUpIcon from './ArrowUpIcon.vue'
 
 // 图标映射对象，方便在模板中使用
 export const iconMap = {
@@ -37,6 +38,7 @@ export const iconMap = {
   sun: SunIcon,
   arrowLeft: ArrowLeftIcon,
   arrowRight: ArrowRightIcon,
+  arrowUp: ArrowUpIcon,
   user: UserIcon,
   alipay: AlipayIcon,
   weixin: WeixinIcon,
