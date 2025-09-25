@@ -1,11 +1,15 @@
 import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
 import type { ApiResponse } from '@/types'
-import { getServiceUrl } from './server'
+import { storage } from '.';
 
 const serverUrl = await getServiceUrl();
+let baseUrl = import.meta.env.VITE_API_BASE_URL || serverUrl || 'http://localhost:3000'
+if (baseUrl?.endsWith('/')) {
+  baseUrl = baseUrl.slice(0, -1)
+}
 // 创建axios实例
 const request: AxiosInstance = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || serverUrl || 'http://localhost:3000/api',
+  baseURL: baseUrl + '/api',
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
@@ -18,7 +22,7 @@ request.interceptors.request.use(
     // 添加token到请求头（排除登录和注册接口）
     const excludeUrls = ['/auth/login', '/auth/register', '/auth/reset-password']
     const isExcluded = excludeUrls.some(url => config.url?.includes(url))
-    
+
     if (!isExcluded) {
       let token = localStorage.getItem('token')
       if (token) {
@@ -38,7 +42,9 @@ request.interceptors.request.use(
 request.interceptors.response.use(
   (response: AxiosResponse<ApiResponse>) => {
     const { code, message, data } = response.data
-    
+
+    // console.log(`请求地址：${response.config.url}`, { code, message, data })
+
     if (code === 200 || code == 0) {
       return data
     } else if (code === 401) {
@@ -53,7 +59,7 @@ request.interceptors.response.use(
   },
   (error) => {
     let message = '网络错误'
-    
+
     if (error.response) {
       const { status } = error.response
       switch (status) {
@@ -83,7 +89,7 @@ request.interceptors.response.use(
     } else if (error.request) {
       message = '网络连接失败'
     }
-    
+
     return Promise.reject(new Error(message))
   }
 )
@@ -109,7 +115,56 @@ class ApiClient {
   patch<T = any>(url: string, data?: any, config?: AxiosRequestConfig): Promise<T> {
     return request.patch(url, data, config)
   }
+
+  async ping(url: string) {
+    const start = Date.now();
+    try {
+      const request: AxiosInstance = axios.create({ timeout: 10000 })
+
+      // 尝试访问一个轻量级接口或资源
+      await request.head(`${url}/ping`);
+      const duration = Date.now() - start;
+
+      // console.log(`访问内网地址 ${internalUrl} 耗时 ${duration}ms`);
+      // 如果响应时间短于阈值（如 1000ms），则认为在内网
+      return {
+        duration,
+        isInner: duration < 1000,
+        error: ''
+      };
+    } catch (e) {
+      console.error(e);
+      const duration = Date.now() - start;
+      return {
+        duration,
+        isInner: false,
+        error: String(e)
+      };
+    }
+  }
+}
+
+interface NetworkConfig {
+  internalUrl: string;
+  externalUrl: string;
+}
+const configItem = 'networkConfig';
+export function getNetworkConfig(): NetworkConfig {
+  return storage.get(configItem) || {
+    internalUrl: 'http://localhost:3000',
+    externalUrl: 'https://billreco.176866.xyz'
+  };
+}
+export function setNetworkConfig(internalUrl: string, externalUrl: string) {
+  storage.set(configItem, { internalUrl, externalUrl });
+}
+async function getServiceUrl() {
+  const config: NetworkConfig = getNetworkConfig();
+  if (!config) throw new Error('未配置网络地址');
+
+  const { isInner } = await apiClient.ping(config.internalUrl);
+  return isInner ? config.internalUrl : config.externalUrl;
 }
 
 export const apiClient = new ApiClient()
-export default {serverUrl};
+export default request;

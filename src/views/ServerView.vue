@@ -15,10 +15,6 @@
             返回
           </button>
         </p>
-        <div class="text-sm text-text-muted">
-          <span v-if="request.serverUrl === form.local_server">当前使用环境：内网</span>
-          <span v-else-if="request.serverUrl === form.online_server">当前使用环境：外网</span>
-        </div>
       </div>
 
       <form class="mt-8 space-y-6" @submit.prevent="handleSubmit">
@@ -28,6 +24,10 @@
 
           <BaseInput v-model="form.online_server" type="text" label="正式服务器地址" placeholder="请输入外网使用的服务器地址"
             :error="errors.online_server" />
+
+          <BaseRadioGroup label="网络环境"
+            :options="[{ label: '内网', value: 'inner' }, { label: '外网', value: 'outer' }, { label: '系统检测', value: 'system' }]"
+            layout="horizontal" @change="handleNetworkChange" />
         </div>
 
         <BaseButton type="primary" block :loading="authStore.loading" html-type="submit">
@@ -40,6 +40,12 @@
         </div>
       </form>
 
+      <div class="flex flex-col">
+        <span>进度：{{ debugInfo.step }}</span>
+        <span v-if="debugInfo.error" class="text-error-text text-sm text-center">出现错误：{{ debugInfo.error }}</span>
+        <span>检测耗时：{{ debugInfo.ping }}ms</span>
+        <span>当前使用地址：{{ request.defaults.baseURL }}</span>
+      </div>
     </div>
   </div>
 </template>
@@ -50,7 +56,7 @@ import { useAuthStore } from '@/stores/auth'
 import type { ServerForm } from '@/types'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseButton from '@/components/BaseButton.vue'
-import { getNetworkConfig, setNetworkConfig } from '@/utils/server'
+import { getNetworkConfig, setNetworkConfig } from '@/utils/request'
 
 const authStore = useAuthStore()
 
@@ -100,7 +106,7 @@ async function handleSubmit() {
   try {
     setNetworkConfig(form.local_server, form.online_server)
     // 重新刷新页面
-    window.location.reload()    
+    window.location.reload()
   } catch (error: any) {
     errorMessage.value = error.message || '设置失败'
   }
@@ -108,9 +114,41 @@ async function handleSubmit() {
 
 // 引入主题
 import { useThemeStore } from '@/stores'
-import request from '@/utils/request'
+import request, { apiClient } from '@/utils/request'
+import BaseRadioGroup from '@/components/BaseRadioGroup.vue'
+
 const themeStore = useThemeStore()
-onMounted(() => {
+const isInner = ref(false)
+const debugInfo = ref<{
+  ping?: number
+  step?: string
+  error?: string
+}>({})
+
+// 网络环境切换
+async function handleNetworkChange(value: string | number) {
+  let url = ''
+  if (value === 'inner' || value === 'system') {
+    url = form.local_server
+  } else if (value === 'outer') {
+    url = form.online_server
+  }
+
+  debugInfo.value.step = '正在检测网络环境...'
+  debugInfo.value.ping = undefined
+  debugInfo.value.error = undefined
+  
+  request.defaults.baseURL = url
+  const result = await apiClient.ping(url)
+  isInner.value = result.isInner
+  debugInfo.value = {
+    ping: result.duration,
+    step: '检测完毕',
+    error: result.error,
+  }
+}
+
+onMounted(async () => {
   themeStore.initialize()
 })
 </script>
