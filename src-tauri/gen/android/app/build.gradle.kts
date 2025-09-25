@@ -17,7 +17,7 @@ android {
     compileSdk = 36
     namespace = "com.jachin.billreco"
     defaultConfig {
-        manifestPlaceholders["usesCleartextTraffic"] = "false"
+        manifestPlaceholders["usesCleartextTraffic"] = "true"
         applicationId = "com.jachin.billreco"
         minSdk = 24
         targetSdk = 36
