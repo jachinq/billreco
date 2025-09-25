@@ -1,10 +1,5 @@
 import { apiClient } from '@/utils/request'
-import type { Bill, BillFormType, BillQueryParams, PaginatedResponse } from '@/types'
-
-// 获取账单列表
-export function getBills(params?: BillQueryParams): Promise<PaginatedResponse<Bill>> {
-  return apiClient.get('/bills', { params })
-}
+import type { Bill, BillFormType, BillQueryParams, TopBill } from '@/types'
 
 // 获取账单详情
 export function getBill(id: string): Promise<Bill> {
@@ -31,9 +26,9 @@ export function deleteBills(ids: string[]): Promise<void> {
   return apiClient.delete('/bills/batch', { data: { ids } })
 }
 
-// 获取最近账单
-export function getRecentBills(limit = 10): Promise<Bill[]> {
-  return apiClient.get('/bills/recent', { params: { limit } })
+// 获取 top 账单
+export function getTopBills(params?: Partial<BillQueryParams>): Promise<TopBill> {
+  return apiClient.get('/bills/top', { params })
 }
 
 // 搜索账单

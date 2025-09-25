@@ -133,7 +133,7 @@
           </div>
 
           <div v-else>
-            <BillCard v-for="bill in bills" :key="bill.id" :bill="bill" :show-actions="true" @click="handleBillClick"
+            <BillCard v-for="bill in bills" :key="bill.id" :bill="bill" :show-actions="true" 
               @edit="handleEditBill" @delete="handleDeleteBill" />
           </div>
         </div>
@@ -144,58 +144,6 @@
       </div>
     </div>
 
-    <!-- 账单详情模态框 -->
-    <BaseModal v-model="showBillDetailModal" title="账单详情" size="md">
-      <div v-if="selectedBill" class="space-y-4">
-        <div class="text-center">
-          <div :class="[
-            'text-3xl font-bold',
-            selectedBill.bill_type === 'expense'
-              ? 'text-error-text'
-              : selectedBill.bill_type === 'income'
-                ? 'text-green-600'
-                : 'text-blue-600'
-          ]">
-            {{ formatAmount(selectedBill.amount) }}
-          </div>
-          <div class="text-sm text-text-muted mt-1">
-            {{ formatDate(selectedBill.date, 'YYYY年MM月DD日') }}
-          </div>
-        </div>
-
-        <div class="space-y-3">
-          <div class="flex justify-between">
-            <span class="text-text-muted">类型</span>
-            <span class="font-medium">{{ getBillTypeName(selectedBill.bill_type) }}</span>
-          </div>
-          <div v-if="selectedBill.category" class="flex justify-between">
-            <span class="text-text-muted">分类</span>
-            <span class="font-medium">{{ selectedBill.category.name }}</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-text-muted">账户</span>
-            <span class="font-medium">{{ selectedBill.account?.name }}</span>
-          </div>
-          <div v-if="selectedBill.target_account" class="flex justify-between">
-            <span class="text-text-muted">转入账户</span>
-            <span class="font-medium">{{ selectedBill.target_account.name }}</span>
-          </div>
-          <div v-if="selectedBill.description" class="flex justify-between">
-            <span class="text-text-muted">备注</span>
-            <span class="font-medium">{{ selectedBill.description }}</span>
-          </div>
-        </div>
-
-        <div class="flex justify-end space-x-3 pt-4 border-t">
-          <BaseButton type="secondary" @click="showBillDetailModal = false">
-            关闭
-          </BaseButton>
-          <BaseButton type="primary" @click="handleEditFromDetail">
-            编辑
-          </BaseButton>
-        </div>
-      </div>
-    </BaseModal>
   </div>
 </template>
 
@@ -206,7 +154,7 @@ import { useBillStore } from '@/stores/bill'
 import { useCategoryStore } from '@/stores/category'
 import { useAccountStore } from '@/stores/account'
 import type { Bill, BillQueryParams } from '@/types'
-import { formatAmount, formatDate, getBillTypeName } from '@/utils'
+import { formatAmount } from '@/utils'
 
 import BillCard from '@/components/BillCard.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
@@ -251,13 +199,9 @@ const pagination = ref({
 
 // 模态框状态
 const showMoreConditionModal = ref(false)
-const showBillDetailModal = ref(false)
 
 // 加载状态
 const deleteLoading = ref(false)
-
-// 选中的账单
-const selectedBill = ref<Bill | null>(null)
 
 // 搜索结果统计
 const searchStats = ref<{
@@ -404,23 +348,9 @@ function handlePageSizeChange() {
   handleSearch()
 }
 
-// 处理账单点击
-function handleBillClick(bill: Bill) {
-  selectedBill.value = bill
-  showBillDetailModal.value = true
-}
-
 // 编辑账单
 function handleEditBill(bill: Bill) {
   router.push(`/bills/edit/${bill.id}`)
-}
-
-// 从详情页编辑
-function handleEditFromDetail() {
-  if (selectedBill.value) {
-    router.push(`/bills/edit/${selectedBill.value.id}`)
-    showBillDetailModal.value = false
-  }
 }
 
 // 删除账单

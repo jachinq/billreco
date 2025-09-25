@@ -26,6 +26,7 @@
             :error="errors.online_server" />
 
           <BaseRadioGroup label="网络环境"
+            model-value="system"
             :options="[{ label: '内网', value: 'inner' }, { label: '外网', value: 'outer' }, { label: '系统检测', value: 'system' }]"
             layout="horizontal" @change="handleNetworkChange" />
         </div>
@@ -56,7 +57,7 @@ import { useAuthStore } from '@/stores/auth'
 import type { ServerForm } from '@/types'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseButton from '@/components/BaseButton.vue'
-import { getNetworkConfig, setNetworkConfig } from '@/utils/request'
+import { formatUrl, getNetworkConfig, setNetworkConfig } from '@/utils/request'
 
 const authStore = useAuthStore()
 
@@ -138,8 +139,8 @@ async function handleNetworkChange(value: string | number) {
   debugInfo.value.ping = undefined
   debugInfo.value.error = undefined
   
-  request.defaults.baseURL = url
-  const result = await apiClient.ping(url)
+  request.defaults.baseURL = formatUrl(url)
+  const result = await apiClient.ping(formatUrl(url))
   isInner.value = result.isInner
   debugInfo.value = {
     ping: result.duration,
@@ -150,5 +151,6 @@ async function handleNetworkChange(value: string | number) {
 
 onMounted(async () => {
   themeStore.initialize()
+  handleNetworkChange('system');
 })
 </script>

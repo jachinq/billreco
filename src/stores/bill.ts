@@ -1,12 +1,13 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { Bill, BillFormType, BillQueryParams } from '@/types'
+import type { Bill, BillFormType, BillQueryParams, TopBill } from '@/types'
 import * as billApi from '@/api/bill'
 import { getMonthEnd, getMonthStart } from '@/utils'
 
 export const useBillStore = defineStore('bill', () => {
   // 状态
   const bills = ref<Bill[]>([])
+  const topBills = ref<TopBill>({expense: [], income: []})
   const curentMonthBills = ref<Bill[]>([])
   const loading = ref(false)
   const searchLoading = ref(false)
@@ -28,6 +29,7 @@ export const useBillStore = defineStore('bill', () => {
 
   // 获取当月账单列表
   async function fetchCurrentMonthBills() {
+    searchLoading.value = true
     try {
       const params: BillQueryParams = {
         startDate: getMonthStart(),
@@ -38,8 +40,8 @@ export const useBillStore = defineStore('bill', () => {
       const result = await billApi.searchBills(params)
       curentMonthBills.value = result.bills
       return result
-    } catch (error) {
-      console.error('获取当月账单失败:', error)
+    } finally {
+      searchLoading.value = false
     }
   }
 
@@ -88,6 +90,12 @@ export const useBillStore = defineStore('bill', () => {
     await billApi.deleteBills(ids)
     bills.value = bills.value.filter(bill => !ids.includes(bill.id))
     curentMonthBills.value = curentMonthBills.value.filter(bill => !ids.includes(bill.id))
+  }
+
+  // 获取top账单
+  async function fetchTopBills(params?: Partial<BillQueryParams>) {
+      const result = await billApi.getTopBills(params);
+      topBills.value = result;
   }
 
   // 搜索账单
@@ -146,6 +154,7 @@ export const useBillStore = defineStore('bill', () => {
     loading,
     searchLoading,
     pagination,
+    topBills,
     
     // 计算属性
     billMap,
@@ -154,6 +163,7 @@ export const useBillStore = defineStore('bill', () => {
     searchBills,
     fetchBillById,
     fetchCurrentMonthBills,
+    fetchTopBills,
     createBill,
     updateBill,
     deleteBill,

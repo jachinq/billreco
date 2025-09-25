@@ -484,69 +484,6 @@ Authorization: Bearer {token}
 
 ## 4. 账单模块 (Bill)
 
-### 4.1 获取账单列表
-
-**请求**
-```http
-GET /bills?page={page}&pageSize={pageSize}&type={type}&categoryId={categoryId}&accountId={accountId}&startDate={startDate}&endDate={endDate}&keyword={keyword}
-Authorization: Bearer {token}
-```
-
-**查询参数**
-- `page` (必需): 页码，从 1 开始
-- `pageSize` (必需): 每页数量
-- `type` (可选): `expense` | `income` | `transfer` - 账单类型
-- `categoryId` (可选): 分类ID
-- `accountId` (可选): 账户ID
-- `startDate` (可选): 开始日期 (YYYY-MM-DD)
-- `endDate` (可选): 结束日期 (YYYY-MM-DD)
-- `keyword` (可选): 搜索关键词
-
-**响应**
-```json
-{
-  "code": 200,
-  "message": "success",
-  "data": {
-    "list": [
-      {
-        "id": "string",
-        "bill_type": "expense",
-        "amount": 100.00,
-        "categoryId": "string",
-        "category": {
-          "id": "string",
-          "name": "餐饮",
-          "category_type": "expense",
-          "icon": "food",
-          "color": "#FF5722"
-        },
-        "accountId": "string",
-        "account": {
-          "id": "string",
-          "name": "招商银行",
-          "account_type": "bank"
-        },
-        "targetAccountId": "string",
-        "targetAccount": {
-          "id": "string",
-          "name": "支付宝",
-          "account_type": "alipay"
-        },
-        "description": "午餐",
-        "date": "2023-01-01",
-        "createdAt": "2023-01-01T00:00:00Z",
-        "updatedAt": "2023-01-01T00:00:00Z"
-      }
-    ],
-    "total": 100,
-    "page": 1,
-    "pageSize": 20,
-    "totalPages": 5
-  }
-}
-```
-
 ### 4.2 获取账单详情
 
 **请求**
@@ -607,16 +544,28 @@ Authorization: Bearer {token}
 }
 ```
 
-### 4.7 获取最近账单
+### 4.7 获取支出收入top账单
 
 **请求**
 ```http
-GET /bills/recent?limit={limit}
+GET /bills/top?limit={limit}
 Authorization: Bearer {token}
 ```
 
 **查询参数**
-- `limit` (可选): 限制数量，默认 10
+- `limit` (可选): 数量，默认 5
+
+**响应**
+```json
+{
+  "code": 200,
+  "message": "success",
+  "data": {
+    "expense": [],
+    "income": []
+  }
+}
+```
 
 ### 4.8 搜索账单
 

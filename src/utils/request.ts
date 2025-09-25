@@ -2,14 +2,11 @@ import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios'
 import type { ApiResponse } from '@/types'
 import { storage } from '.';
 
-const serverUrl = await getServiceUrl();
-let baseUrl = import.meta.env.VITE_API_BASE_URL || serverUrl || 'http://localhost:3000'
-if (baseUrl?.endsWith('/')) {
-  baseUrl = baseUrl.slice(0, -1)
-}
+const baseUrl = import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'
+
 // 创建axios实例
 const request: AxiosInstance = axios.create({
-  baseURL: baseUrl + '/api',
+  baseURL: formatUrl(baseUrl),
   timeout: 10000,
   headers: {
     'Content-Type': 'application/json',
@@ -143,28 +140,40 @@ class ApiClient {
     }
   }
 }
+export const apiClient = new ApiClient()
+
 
 interface NetworkConfig {
   internalUrl: string;
   externalUrl: string;
 }
-const configItem = 'networkConfig';
 export function getNetworkConfig(): NetworkConfig {
-  return storage.get(configItem) || {
+  return storage.get('networkConfig') || {
     internalUrl: 'http://localhost:3000',
     externalUrl: 'https://billreco.176866.xyz'
   };
 }
 export function setNetworkConfig(internalUrl: string, externalUrl: string) {
-  storage.set(configItem, { internalUrl, externalUrl });
+  storage.set('networkConfig', { internalUrl, externalUrl });
 }
 async function getServiceUrl() {
   const config: NetworkConfig = getNetworkConfig();
   if (!config) throw new Error('未配置网络地址');
 
-  const { isInner } = await apiClient.ping(config.internalUrl);
-  return isInner ? config.internalUrl : config.externalUrl;
+  const { isInner } = await apiClient.ping(formatUrl(config.internalUrl));
+  return formatUrl(isInner ? config.internalUrl : config.externalUrl);
 }
 
-export const apiClient = new ApiClient()
+export async function checkNetwork() {
+  const url = await getServiceUrl();
+  request.defaults.baseURL = url;
+}
+
+export function formatUrl(url: string) {
+  if (url.endsWith("/")) {
+    return url + "api"
+  } else {
+    return url + "/api"
+  }
+}
 export default request;

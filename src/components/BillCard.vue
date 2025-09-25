@@ -58,21 +58,80 @@
 
 
   </div>
+
+  <!-- 账单详情模态框 -->
+  <template v-if="clickDetail">
+    <BaseModal v-model="showBillDetailModal" title="账单详情" size="md">
+      <div v-if="bill" class="space-y-4">
+        <div class="text-center">
+          <div :class="[
+            'text-3xl font-bold',
+            bill.bill_type === 'expense'
+              ? 'text-error-text'
+              : bill.bill_type === 'income'
+                ? 'text-success-text'
+                : 'text-info-text'
+          ]">
+            {{ formatAmount(bill.amount) }}
+          </div>
+          <div class="text-sm text-text-secondary mt-1 flex justify-center flex-col">
+            <span>{{ formatDate(bill.date, 'YYYY-MM-DD') }}</span>
+            <span v-if="formatDate(bill.date, 'HH:mm:ss') !== '00:00:00'">{{ formatDate(bill.date,
+              'HH:mm:ss') }}</span>
+          </div>
+        </div>
+
+        <div class="space-y-3">
+          <div class="flex justify-between">
+            <span class="text-text-muted">类型</span>
+            <span class="font-medium">{{ getBillTypeName(bill.bill_type) }}</span>
+          </div>
+          <div v-if="bill.category" class="flex justify-between">
+            <span class="text-text-muted">分类</span>
+            <span class="font-medium">{{ bill.category.name }}</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-text-muted">账户</span>
+            <span class="font-medium">{{ bill.account?.name }}</span>
+          </div>
+          <div v-if="bill.target_account" class="flex justify-between">
+            <span class="text-text-muted">转入账户</span>
+            <span class="font-medium">{{ bill.target_account.name }}</span>
+          </div>
+          <div v-if="bill.description" class="flex justify-between">
+            <span class="text-text-muted">备注</span>
+            <span class="font-medium">{{ bill.description }}</span>
+          </div>
+        </div>
+
+        <div class="flex justify-end space-x-3 pt-4 border-t">
+          <BaseButton type="secondary" @click="showBillDetailModal = false">
+            关闭
+          </BaseButton>
+          <BaseButton type="primary" @click="handleEditBill">
+            编辑
+          </BaseButton>
+        </div>
+      </div>
+    </BaseModal>
+  </template>
 </template>
 
 <script setup lang="ts">
 import { computed } from 'vue'
 import type { Bill } from '@/types'
-import { formatAmount, getRelativeTime, getBillTypeName } from '@/utils'
+import { formatAmount, getRelativeTime, getBillTypeName, formatDate } from '@/utils'
 import CategoryIcon from './CategoryIcon.vue'
 
 interface Props {
   bill: Bill
   showActions?: boolean
+  clickDetail?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  showActions: false
+  showActions: false,
+  clickDetail: true
 })
 
 const emit = defineEmits<{
@@ -97,5 +156,20 @@ const amountColorClass = computed(() => {
 function handleClick(e: MouseEvent) {
   e.stopPropagation()
   emit('click', props.bill)
+  if (props.clickDetail) {
+    showBillDetailModal.value = true
+  }
 }
+
+// 编辑账单
+function handleEditBill() {
+  router.push(`/bills/edit/${props.bill.id}`)
+}
+
+const showBillDetailModal = ref(false)
+import { useRouter } from 'vue-router'
+import { ref } from 'vue'
+import BaseModal from './BaseModal.vue'
+import BaseButton from './BaseButton.vue'
+const router = useRouter()
 </script>

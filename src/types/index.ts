@@ -57,7 +57,7 @@ export interface CategoryStats {
   categoryId: string
   category_name: string
   amount: number
-  percentage: number
+  percentage: string
   color: string
   bills: Bill[]
   showDetail?: boolean
@@ -184,4 +184,9 @@ export interface TemplateFormType {
 export interface TemplateQueryParams extends PaginationParams {
   bill_type?: 'expense' | 'income' | 'transfer'
   keyword?: string
+}
+
+export interface TopBill {
+  expense: Bill[],
+  income: Bill[],
 }

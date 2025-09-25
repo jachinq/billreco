@@ -43,7 +43,7 @@
       <ChartCard title="近7天趋势" type="line" :data="trendChartData" :options="lineChartOptions" />
 
 
-      
+
       <!-- 支出分类饼图 -->
       <ChartCard title="支出分类分布" type="doughnut" :data="expenseCategoryData" :options="pieChartOptions">
         <template #legend>
@@ -84,8 +84,9 @@
           </div>
 
           <div v-else class="space-y-4">
-            <div v-for="category in currentCategoryStats" :key="category.categoryId" class="flex flex-col"
+            <div v-for="category in currentCategoryStats" :key="category.categoryId" class=" relative "
               @click="category.showDetail = !category.showDetail">
+              <!-- <div :style="{width: category.percentage}" class="h-1/2 bg-text-primary/50 absolute top-1/2 left-0"></div> -->
               <div class="flex items-center justify-between p-4 bg-card-primary rounded-lg">
                 <div class="flex items-center space-x-3">
                   <div class="w-4 h-4 rounded-full" :style="{ backgroundColor: category.color }"></div>
@@ -93,14 +94,15 @@
                 </div>
                 <div class="text-right">
                   <div class="font-semibold">{{ formatAmount(category.amount) }}</div>
-                  <div class="text-sm text-gray-500">{{ category.percentage }}</div>
+                  <div class="text-sm text-text-muted">{{ category.percentage }}</div>
                 </div>
               </div>
 
               <div v-if="category.showDetail" class="flex flex-col justify-center p-4  bg-secondary rounded-b-lg">
-                <BillCard v-for="bill in category.bills" :key="bill.id" :bill="bill" @click="handleBillClick" />
+                <BillCard v-for="bill in category.bills" :key="bill.id" :bill="bill" />
                 <div class="w-full flex items-center justify-center py-2 bg-card-primary">
-                  <component :is="iconMap.arrowUp" class="w-6 h-6 sm:w-8 sm:h-8 fill-text-secondary cursor-pointer hover:fill-info-text"/>
+                  <component :is="iconMap.arrowUp"
+                    class="w-6 h-6 sm:w-8 sm:h-8 fill-text-secondary cursor-pointer hover:fill-info-text" />
                 </div>
               </div>
             </div>
@@ -111,22 +113,8 @@
       <!-- 最大支出 -->
       <div class="bg-primary rounded-lg shadow-sm border border-secondary p-6">
         <h3 class="text-lg font-semibold text-text-secondary mb-4">最大支出记录</h3>
-        <div v-if="topExpenses.length > 0" class="space-y-3">
-          <div v-for="(bill, index) in topExpenses" :key="bill.id" class="flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-              <div
-                class="w-6 h-6 bg-error-bg text-error-text rounded-full flex items-center justify-center text-xs font-bold">
-                {{ index + 1 }}
-              </div>
-              <div>
-                <div class="font-medium">{{ bill.category?.name || '未分类' }}</div>
-                <div class="text-xs text-text-muted">{{ formatDate(bill.date, 'MM-DD') }}</div>
-              </div>
-            </div>
-            <div class="text-error-text font-semibold">
-              {{ formatAmount(bill.amount) }}
-            </div>
-          </div>
+        <div v-if="billStore.topBills.expense.length > 0" class="space-y-3">
+          <BillCard v-for="bill in billStore.topBills.expense" :bill="bill" :key="bill.id" />
         </div>
         <div v-else class="text-center text-text-muted py-4">
           暂无支出记录
@@ -136,22 +124,8 @@
       <!-- 最大收入 -->
       <div class="bg-primary rounded-lg shadow-sm border border-secondary p-6">
         <h3 class="text-lg font-semibold text-text-secondary mb-4">最大收入记录</h3>
-        <div v-if="topIncomes.length > 0" class="space-y-3">
-          <div v-for="(bill, index) in topIncomes" :key="bill.id" class="flex items-center justify-between">
-            <div class="flex items-center space-x-3">
-              <div
-                class="w-6 h-6 bg-success-bg text-success-text rounded-full flex items-center justify-center text-xs font-bold">
-                {{ index + 1 }}
-              </div>
-              <div>
-                <div class="font-medium">{{ bill.category?.name || '未分类' }}</div>
-                <div class="text-xs text-text-muted">{{ formatDate(bill.date, 'MM-DD') }}</div>
-              </div>
-            </div>
-            <div class="text-success-text font-semibold">
-              {{ formatAmount(bill.amount) }}
-            </div>
-          </div>
+        <div v-if="billStore.topBills.income.length > 0" class="space-y-3">
+          <BillCard v-for="bill in billStore.topBills.income" :bill="bill" :key="bill.id" />
         </div>
         <div v-else class="text-center text-text-muted py-4">
           暂无收入记录
@@ -160,67 +134,13 @@
     </div>
   </div>
 
-      <!-- 账单详情模态框 -->
-    <BaseModal v-model="showBillDetailModal" title="账单详情" size="md">
-      <div v-if="selectedBill" class="space-y-4">
-        <div class="text-center">
-          <div :class="[
-            'text-3xl font-bold',
-            selectedBill.bill_type === 'expense'
-              ? 'text-error-text'
-              : selectedBill.bill_type === 'income'
-                ? 'text-success-text'
-                : 'text-info-text'
-          ]">
-            {{ formatAmount(selectedBill.amount) }}
-          </div>
-          <div class="text-sm text-text-secondary mt-1 flex justify-center flex-col">
-            <span>{{ formatDate(selectedBill.date, 'YYYY-MM-DD') }}</span>
-            <span v-if="formatDate(selectedBill.date, 'HH:mm:ss') !== '00:00:00'">{{ formatDate(selectedBill.date,
-              'HH:mm:ss') }}</span>
-          </div>
-        </div>
-
-        <div class="space-y-3">
-          <div class="flex justify-between">
-            <span class="text-text-muted">类型</span>
-            <span class="font-medium">{{ getBillTypeName(selectedBill.bill_type) }}</span>
-          </div>
-          <div v-if="selectedBill.category" class="flex justify-between">
-            <span class="text-text-muted">分类</span>
-            <span class="font-medium">{{ selectedBill.category.name }}</span>
-          </div>
-          <div class="flex justify-between">
-            <span class="text-text-muted">账户</span>
-            <span class="font-medium">{{ selectedBill.account?.name }}</span>
-          </div>
-          <div v-if="selectedBill.target_account" class="flex justify-between">
-            <span class="text-text-muted">转入账户</span>
-            <span class="font-medium">{{ selectedBill.target_account.name }}</span>
-          </div>
-          <div v-if="selectedBill.description" class="flex justify-between">
-            <span class="text-text-muted">备注</span>
-            <span class="font-medium">{{ selectedBill.description }}</span>
-          </div>
-        </div>
-
-        <div class="flex justify-end space-x-3 pt-4 border-t">
-          <BaseButton type="secondary" @click="showBillDetailModal = false">
-            关闭
-          </BaseButton>
-          <BaseButton type="primary" @click="handleEditBill">
-            编辑
-          </BaseButton>
-        </div>
-      </div>
-    </BaseModal>
 </template>
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
 import { useStatisticsStore } from '@/stores/statistics'
 import { useBillStore } from '@/stores/bill'
-import { formatAmount, formatDate, getMonthStart, getMonthEnd, getBillTypeName } from '@/utils'
+import { formatAmount, formatDate, getMonthStart, getMonthEnd } from '@/utils'
 import dayjs from 'dayjs'
 
 import ChartCard from '@/components/ChartCard.vue'
@@ -230,15 +150,10 @@ import { useThemeStore } from '@/stores'
 import DatePicker from '@/components/DatePicker.vue'
 import BillCard from '@/components/BillCard.vue'
 import { iconMap } from '@/components/icon'
-import { Bill } from '@/types'
-import { useRouter } from 'vue-router'
-import BaseModal from '@/components/BaseModal.vue'
-import BaseButton from '@/components/BaseButton.vue'
 
 const statisticsStore = useStatisticsStore()
 const billStore = useBillStore()
 const themeStore = useThemeStore();
-const router = useRouter()
 
 
 const selectedPeriod = ref('thisMonth')
@@ -316,7 +231,7 @@ const monthlyTrendData = computed(() => {
   }
 })
 
- // 支出分类饼图数据
+// 支出分类饼图数据
 const expenseCategoryData = computed(() => {
   const expenses = categoryStats.value.first.expense
   if (!expenses) return null
@@ -436,22 +351,6 @@ const trendChartData = computed(() => {
   },
 } */
 
-// 最大支出记录
-const topExpenses = computed(() => {
-  return billStore.bills
-    .filter(bill => bill.bill_type === 'expense')
-    .sort((a, b) => b.amount - a.amount)
-    .slice(0, 5)
-})
-
-// 最大收入记录
-const topIncomes = computed(() => {
-  return billStore.bills
-    .filter(bill => bill.bill_type === 'income')
-    .sort((a, b) => b.amount - a.amount)
-    .slice(0, 5)
-})
-
 // 图表配置
 const lineChartOptions = {
   responsive: true,
@@ -467,7 +366,7 @@ const lineChartOptions = {
   },
 }
 
- const pieChartOptions = {
+const pieChartOptions = {
   responsive: true,
   plugins: {
     legend: {
@@ -548,24 +447,12 @@ async function fetchStatistics(startDate?: string, endDate?: string) {
       statisticsStore.fetchMonthlyStats(), // 月度趋势数据
       statisticsStore.fetchOverviewStats(startDate, endDate), // 概览统计数据
       statisticsStore.fetchTrendData(trendDate), // 近7天趋势
-      billStore.searchBills({ startDate, endDate })
+      billStore.searchBills({ startDate, endDate }),
+      billStore.fetchTopBills({ startDate, endDate, page: 1, pageSize: 5 }),
     ])
   } catch (error) {
     console.error('获取统计数据失败:', error)
   }
-}
-
-const selectedBill = ref<Bill | null>(null)
-const showBillDetailModal = ref(false)
-
-// 处理账单点击
-function handleBillClick(bill: Bill) {
-  selectedBill.value = bill
-  showBillDetailModal.value = true
-}
-// 编辑账单
-function handleEditBill() {
-  router.push(`/bills/edit/${selectedBill.value?.id}`)
 }
 
 // 监听激活选项卡变化
