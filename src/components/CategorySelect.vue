@@ -22,8 +22,8 @@
               ? 'border-info-border bg-info-bg text-info-text'
               : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
           ]" @click="selectParent(category.id)">
-            <div class="text-lg mb-1">{{ category.icon || '图' }}</div>
-            <span class="text-xs">{{ category.name }}</span>
+            <div class="text-sm sm:text-lg mb-1">{{ category.icon || '图' }}</div>
+            <span class="text-xs sm:text-sm">{{ category.name }}</span>
           </button>
         </div>
       </div>
@@ -31,15 +31,15 @@
       <!-- 二级分类选择 -->
       <div class="flex-1" v-if="childCategories.length > 0">
         <div class="text-xs text-gray-500 mb-2">二级分类</div>
-        <div class="grid gap-2 grid-cols-5">
+        <div class="grid gap-2 grid-cols-6">
           <button v-for="category in childCategories" :key="category.id" type="button" :class="[
             'p-1 border rounded-lg text-sm font-medium transition-colors text-center',
             selectedChildId === category.id
               ? 'border-info-border bg-info-bg text-info-text'
               : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
           ]" @click="selectChild(category.id)">
-            <div class="text-lg mb-1">{{ category.icon }}</div>
-            <div>{{ category.name }}</div>
+            <div class="text-sm sm:text-lg mb-1">{{ category.icon }}</div>
+            <div class="text-xs sm:text-sm">{{ category.name }}</div>
           </button>
         </div>
         <!-- <div v-else class="text-gray-400 text-sm text-center py-8 border border-gray-200 rounded-lg">
