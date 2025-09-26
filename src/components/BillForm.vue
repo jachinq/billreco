@@ -33,19 +33,15 @@
       required :error="errors.categoryId" />
 
     <!-- 金额 -->
-    <div class="flex flex-col">
+    <!-- <div class="flex flex-col">
       <div class="flex gap-2 items-center justify-between">
         <input
           class="flex-2 block w-full border border-muted rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
           v-model="form.amount" type="number" placeholder="请输入金额" step="0.01"/>
-        <BaseButton type="text" class="cursor-pointer" html-type="button" @click="showCaculator = !showCaculator">计算器
-        </BaseButton>
       </div>
-    </div>
+    </div> -->
+    <Calculator :initial-value="form.amount" :precision="2" @result="handleResult"/>
     <span v-if="errors.amount" class="ml-1 text-sm text-error-text">{{ errors.amount }}</span>
-
-    <Calculator v-if="showCaculator" :initial-value="form.amount" :precision="2" @result="handleResult"
-      @cancel="showCaculator = false" />
 
     <template v-if="form.bill_type === 'transfer'">
       <!-- 账户选择 -->
@@ -307,10 +303,8 @@ function clearErrors() {
   })
 }
 
-const showCaculator = ref(false);
 function handleResult(value: number) {
   form.amount = value;
-  showCaculator.value = false;
 }
 
 const authStore = useAuthStore();
