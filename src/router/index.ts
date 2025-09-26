@@ -16,6 +16,7 @@ const CategoryManageView = () => import('@/views/CategoryManageView.vue')
 const AccountManageView = () => import('@/views/AccountManageView.vue')
 const TemplateManageView = () => import('@/views/TemplateManageView.vue')
 const ServerView = () => import('@/views/ServerView.vue')
+const CategoryStatView = () => import('@/views/CategoryStatView.vue')
 
 const routes = [
   {
@@ -137,6 +138,14 @@ const routes = [
     component: TemplateManageView,
     meta: {
       title: '模板管理'
+    }
+  },
+  {
+    path: '/category-stats',
+    name: 'CategoryStat',
+    component: CategoryStatView,
+    meta: {
+      title: '分类统计'
     }
   },
 ]

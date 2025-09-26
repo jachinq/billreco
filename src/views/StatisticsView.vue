@@ -48,7 +48,7 @@
       <ChartCard title="支出分类分布" type="doughnut" :data="expenseCategoryData" :options="pieChartOptions">
         <template #legend>
           <div class="grid grid-cols-2 gap-2 text-xs">
-            <div v-for="(category, _index) in categoryStats.first.expense" :key="category.categoryId"
+            <div v-for="category in categoryStats.first.expense" :key="category.category_id"
               class="flex items-center space-x-2">
               <div class="w-3 h-3 rounded-full" :style="{ backgroundColor: category.color }"></div>
               <span class="truncate">{{ category.category_name }}</span>
@@ -84,27 +84,9 @@
           </div>
 
           <div v-else class="space-y-4">
-            <div v-for="category in currentCategoryStats" :key="category.categoryId" class=" relative "
+            <div v-for="category in currentCategoryStats" :key="category.category_id" class=" relative "
               @click="category.showDetail = !category.showDetail">
-              <!-- <div :style="{width: category.percentage}" class="h-1/2 bg-text-primary/50 absolute top-1/2 left-0"></div> -->
-              <div class="flex items-center justify-between p-4 bg-card-primary rounded-lg">
-                <div class="flex items-center space-x-3">
-                  <div class="w-4 h-4 rounded-full" :style="{ backgroundColor: category.color }"></div>
-                  <span class="font-medium">{{ category.category_name }}</span>
-                </div>
-                <div class="text-right">
-                  <div class="font-semibold">{{ formatAmount(category.amount) }}</div>
-                  <div class="text-sm text-text-muted">{{ category.percentage }}</div>
-                </div>
-              </div>
-
-              <div v-if="category.showDetail" class="flex flex-col justify-center p-4  bg-secondary rounded-b-lg">
-                <BillCard v-for="bill in category.bills" :key="bill.id" :bill="bill" />
-                <div class="w-full flex items-center justify-center py-2 bg-card-primary">
-                  <component :is="iconMap.arrowUp"
-                    class="w-6 h-6 sm:w-8 sm:h-8 fill-text-secondary cursor-pointer hover:fill-info-text" />
-                </div>
-              </div>
+              <StatDetailCard :category="category" :type="activeTab"/>
             </div>
           </div>
         </div>
@@ -149,7 +131,7 @@ import BaseSelect from '@/components/BaseSelect.vue'
 import { useThemeStore } from '@/stores'
 import DatePicker from '@/components/DatePicker.vue'
 import BillCard from '@/components/BillCard.vue'
-import { iconMap } from '@/components/icon'
+import StatDetailCard from '@/components/StatDetailCard.vue'
 
 const statisticsStore = useStatisticsStore()
 const billStore = useBillStore()

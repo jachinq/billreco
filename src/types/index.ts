@@ -54,7 +54,8 @@ export interface Bill {
 
 // 统计相关类型
 export interface CategoryStats {
-  categoryId: string
+  parent_category_id: number
+  category_id: number
   category_name: string
   amount: number
   percentage: string
