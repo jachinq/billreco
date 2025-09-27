@@ -30,7 +30,8 @@
 
     <div v-if="form.bill_type === 'transfer'" class="px-2 sm:px-4 flex gap-4 items-center justify-center">
       <!-- 账户选择 -->
-      <div class="w-32 h-32 bg-card-primary hover:bg-card-primary/50 active:bg-card-primary/70 rounded-2xl px-4 py-2 text-sm text-text-primary cursor-pointer flex items-center justify-center"
+      <div
+        class="w-32 h-32 bg-card-primary hover:bg-card-primary/50 active:bg-card-primary/70 rounded-2xl px-4 py-2 text-sm text-text-primary cursor-pointer flex items-center justify-center"
         @click="showAccountModal = true">
         <span>{{ displayAccount || '无账户' }}</span>
       </div>
@@ -38,7 +39,8 @@
       <component :is="iconMap.arrowRight" class="w-8 h-8 fill-text-secondary" />
 
       <!-- 转入账户 (转账时显示) -->
-      <div class="w-32 h-32 bg-card-primary hover:bg-card-primary/50 active:bg-card-primary/70 rounded-2xl px-4 py-2 text-sm text-text-primary cursor-pointer flex items-center justify-center"
+      <div
+        class="w-32 h-32 bg-card-primary hover:bg-card-primary/50 active:bg-card-primary/70 rounded-2xl px-4 py-2 text-sm text-text-primary cursor-pointer flex items-center justify-center"
         @click="showTargetAccountModal = true">
         <span>{{ displayTargetAccount || '无账户' }}</span>
       </div>
@@ -130,7 +132,7 @@
 
 <script setup lang="ts">
 
-import { reactive, computed, watch, ref, onMounted } from 'vue'
+import { reactive, computed, watch, ref } from 'vue'
 import { useCategoryStore } from '@/stores/category'
 import { useAccountStore } from '@/stores/account'
 import type { Bill, BillFormType, Template } from '@/types'
@@ -234,6 +236,7 @@ const targetAccountOptions = computed(() => {
 
 // 监听账单类型变化，清空分类选择
 watch(() => form.bill_type, () => {
+  if (isEdit.value) return // 编辑场景下不允许修改账单类型
   form.category_id = ''
   categorySelection.value = {}
   clearErrors()
@@ -254,47 +257,46 @@ watch(() => form.account_id, () => {
 
 watch(() => props.bill, (newBill) => {
   // 初始化表单数据
-  if (newBill) {
-    const oldData: BillFormType = {
-      bill_type: newBill.bill_type,
-      amount: newBill.amount,
-      category_id: newBill.category_id || '',
-      account_id: newBill.account_id,
-      target_account_id: newBill.target_account_id || '',
-      description: newBill.description || '',
-      date: newBill.date
-    };
-    Object.assign(form, oldData)
+  if (!newBill) return
 
-    // 初始化分类选择状态
-    if (newBill.category_id) {
-      const category = categoryStore.getCategoryById(newBill.category_id)
-      console.log('init category selection', newBill.category_id, category)
-      if (category) {
-        if (category.parent_id) {
-          // 如果是二级分类
-          categorySelection.value = {
-            parentId: category.parent_id,
-            childId: category.id
-          }
-        } else {
-          // 如果是一级分类
-          categorySelection.value = {
-            parentId: category.id
-          }
+  const oldData: BillFormType = {
+    bill_type: newBill.bill_type,
+    amount: newBill.amount,
+    category_id: newBill.category_id || '',
+    account_id: newBill.account_id,
+    target_account_id: newBill.target_account_id || '',
+    description: newBill.description || '',
+    date: newBill.date
+  };
+  Object.assign(form, oldData)
+
+  // 初始化分类选择状态
+  if (newBill.category) {
+    const category = newBill.category
+    if (category) {
+      if (category.parent_id) {
+        // 如果是二级分类
+        categorySelection.value = {
+          parentId: category.parent_id,
+          childId: category.id
         }
       } else {
-        console.log('category not found', newBill.category_id, categoryStore.categoryMap)
+        // 如果是一级分类
+        categorySelection.value = {
+          parentId: category.id
+        }
       }
     } else {
-      // 清空分类选择
-      categorySelection.value = {}
+      console.log('category not found', newBill.category, categoryStore.categoryMap)
     }
-
-    console.log('bill changed', form, newBill, categorySelection.value)
-
+  } else {
+    // 清空分类选择
+    categorySelection.value = {}
   }
-}, { immediate: true, deep: true })
+
+  // console.log('bill changed', { form, newBill, category: categorySelection.value })
+
+}, { immediate: true })
 
 // 表单验证
 function validateForm(): boolean {
@@ -423,11 +425,6 @@ function applyTemplate(template: Template | null) {
   // 不设置时间，保持当前时间
   // 不设置备注，让用户自己填写
 }
-
-onMounted(() => {
-  accountStore.fetchAccounts()
-  categoryStore.fetchCategories()
-})
 
 // 提交表单
 function handleSubmit() {

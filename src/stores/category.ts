@@ -7,15 +7,17 @@ export const useCategoryStore = defineStore('category', () => {
   // 状态
   const categories = ref<Category[]>([])
   const loading = ref(false)
+  const init = ref(false) // 是否已初始化
 
   // 计算属性
-  const categoryMap = computed(() => {
-    const map = new Map<string, Category>()
+  const categoryMap = ref(new Map<string, Category>())
+
+  function mapCategory() {
     categories.value.forEach(category => {
-      map.set(category.id, category)
+      categoryMap.value.set(category.id, category)
     })
-    return map
-  })
+    console.log('categoryMap done', categoryMap.value)
+  }
 
   const expenseCategories = computed(() => {
     return categories.value.filter(cat => cat.category_type === 'expense')
@@ -55,9 +57,12 @@ export const useCategoryStore = defineStore('category', () => {
 
   // 获取分类列表
   async function fetchCategories(type?: 'expense' | 'income') {
+    if (init.value) return // 已初始化，无需重复请求
     loading.value = true
     try {
       categories.value = await categoryApi.getCategories(type)
+      mapCategory()
+      init.value = true // 标记已初始化
       // console.log('获取分类列表成功', categories.value)
     } finally {
       loading.value = false
@@ -67,23 +72,22 @@ export const useCategoryStore = defineStore('category', () => {
   // 创建分类
   async function createCategory(form: CategoryForm) {
     await categoryApi.createCategory(form)
+    init.value = false // 标记未初始化
     await fetchCategories()
   }
 
   // 更新分类
   async function updateCategory(id: string, form: Partial<CategoryForm>) {
-    const updated = await categoryApi.updateCategory(id, form)
-    const index = categories.value.findIndex(category => category.id === id)
-    if (index !== -1) {
-      categories.value[index] = updated
-    }
-    return updated
+    await categoryApi.updateCategory(id, form)
+    init.value = false // 标记未初始化
+    await fetchCategories()
   }
 
   // 删除分类
   async function deleteCategory(id: string) {
     await categoryApi.deleteCategory(id)
-    categories.value = categories.value.filter(category => category.id !== id)
+    init.value = false // 标记未初始化
+    await fetchCategories()
   }
 
   // 根据ID获取分类

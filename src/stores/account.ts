@@ -7,6 +7,7 @@ export const useAccountStore = defineStore('account', () => {
   // 状态
   const accounts = ref<Account[]>([])
   const loading = ref(false)
+  const init = ref(false) // 是否初始化完成
   const totalAssets = ref(0)
 
   // 计算属性
@@ -31,9 +32,11 @@ export const useAccountStore = defineStore('account', () => {
 
   // 获取账户列表
   async function fetchAccounts() {
+    if (init.value) return
     loading.value = true
     try {
       accounts.value = await accountApi.getAccounts()
+      init.value = true
     } finally {
       loading.value = false
     }
@@ -55,6 +58,7 @@ export const useAccountStore = defineStore('account', () => {
   async function createAccount(form: AccountFormType) {
     const account = await accountApi.createAccount(form)
     accounts.value.push(account)
+    init.value = false
     return account
   }
 
@@ -65,6 +69,7 @@ export const useAccountStore = defineStore('account', () => {
     if (index !== -1) {
       accounts.value[index] = updated
     }
+    init.value = false
     return updated
   }
 
@@ -72,6 +77,7 @@ export const useAccountStore = defineStore('account', () => {
   async function deleteAccount(id: string) {
     await accountApi.deleteAccount(id)
     accounts.value = accounts.value.filter(account => account.id !== id)
+    init.value = false
   }
 
   // 根据ID获取账户

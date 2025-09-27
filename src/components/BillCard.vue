@@ -1,5 +1,5 @@
 <template>
-  <div class="p-4 cursor-pointer bg-card-primary hover:bg-card-secondary" @click="handleClick">
+  <div class="p-4 cursor-pointer bg-card-primary hover:bg-card-secondary select-none" @click="handleClick">
     <div class="flex items-center justify-between">
       <!-- 左侧信息 -->
       <div class="flex items-center space-x-3">
@@ -9,26 +9,13 @@
         <!-- 账单信息 -->
         <div class="flex-1 min-w-0">
           <div class="flex items-center space-x-2">
-            <h3 class="text-sm font-medium text-text-primary truncate">
+            <h3 class="text-base sm:text-lg font-medium text-text-primary truncate">
               {{ bill.category?.name || getBillTypeName(bill.bill_type) }}
             </h3>
           </div>
 
-          <div class="mt-1 flex items-center space-x-2 text-xs text-text-muted">
-            <!-- 账户信息 -->
-            <span v-if="bill.account">{{ bill.account.name }}</span>
-
-            <!-- 转账目标账户 -->
-            <template v-if="bill.bill_type === 'transfer' && bill.target_account">
-              <span>→</span>
-              <span>{{ bill.target_account.name }}</span>
-            </template>
-
-
-          </div>
-
           <!-- 备注 -->
-          <p v-if="bill.description" class="mt-1 text-xs text-text-muted truncate">
+          <p v-if="bill.description" class="mt-1 text-xs sm:text-sm text-text-muted truncate">
             {{ bill.description }}
           </p>
         </div>
@@ -42,16 +29,18 @@
           <span>{{ formatAmount(bill.amount) }}</span>
         </div>
 
-        <span class="text-xs text-text-muted">{{ getRelativeTime(bill.date) }}</span>
+        <span v-if="showDate" class="text-xs text-text-muted">{{ getRelativeTime(bill.date) }}</span>
 
-        <!-- 操作按钮 -->
-        <div v-if="showActions" class="flex justify-end space-x-2">
-          <button class="text-info-text hover:text-info-hover text-sm" @click.stop="$emit('edit', bill)">
-            编辑
-          </button>
-          <button class="text-error-text hover:text-error-hover text-sm" @click.stop="$emit('delete', bill)">
-            删除
-          </button>
+
+        <!-- 账户信息 -->
+        <div class="mt-1 flex items-center space-x-2 text-xs text-text-muted">
+          <span v-if="bill.account">{{ bill.account.name }}</span>
+
+          <!-- 转账目标账户 -->
+          <template v-if="bill.bill_type === 'transfer' && bill.target_account">
+            <span>→</span>
+            <span>{{ bill.target_account.name }}</span>
+          </template>
         </div>
       </div>
     </div>
@@ -108,6 +97,9 @@
           <BaseButton type="secondary" @click="showBillDetailModal = false">
             关闭
           </BaseButton>
+          <BaseButton type="danger" @click="handleDeleteBill">
+            删除
+          </BaseButton>
           <BaseButton type="primary" @click="handleEditBill">
             编辑
           </BaseButton>
@@ -123,15 +115,25 @@ import type { Bill } from '@/types'
 import { formatAmount, getRelativeTime, getBillTypeName, formatDate } from '@/utils'
 import CategoryIcon from './CategoryIcon.vue'
 
+import { useRouter } from 'vue-router'
+import { ref } from 'vue'
+import BaseModal from './BaseModal.vue'
+import BaseButton from './BaseButton.vue'
+import { $confirm } from '@/utils/confirm'
+import { useBillStore } from '@/stores'
+
+const router = useRouter()
+const billStore = useBillStore()
+
 interface Props {
   bill: Bill
-  showActions?: boolean
   clickDetail?: boolean
+  showDate?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
-  showActions: false,
-  clickDetail: true
+  clickDetail: true,
+  showDate: true
 })
 
 const emit = defineEmits<{
@@ -139,6 +141,10 @@ const emit = defineEmits<{
   edit: [bill: Bill]
   delete: [bill: Bill]
 }>()
+
+// 加载状态
+const deleteLoading = ref(false)
+const showBillDetailModal = ref(false)
 
 const amountColorClass = computed(() => {
   switch (props.bill.bill_type) {
@@ -166,10 +172,32 @@ function handleEditBill() {
   router.push(`/bills/edit/${props.bill.id}`)
 }
 
-const showBillDetailModal = ref(false)
-import { useRouter } from 'vue-router'
-import { ref } from 'vue'
-import BaseModal from './BaseModal.vue'
-import BaseButton from './BaseButton.vue'
-const router = useRouter()
+// 删除账单
+async function handleDeleteBill() {
+
+  const confirmText = "确定要删除这条账单吗？此操作不可恢复。"
+
+  const confirmed = await $confirm({
+    title: '删除分类',
+    message: confirmText,
+    type: 'danger',
+    confirmText: '删除',
+    cancelText: '取消'
+  })
+
+  if (!confirmed) {
+    return
+  }
+
+  // 确认删除
+  deleteLoading.value = true
+  try {
+    await billStore.deleteBill(props.bill.id)
+    emit('delete', props.bill)
+  } catch (error) {
+    console.error('删除账单失败:', error)
+  } finally {
+    deleteLoading.value = false
+  }
+}
 </script>

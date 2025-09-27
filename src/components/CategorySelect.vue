@@ -13,16 +13,13 @@
     <!-- 分类选择容器 -->
     <div class="flex flex-col gap-2 sm:gap-4">
       <!-- 一级分类选择 -->
-      <div class="flex-1 bg-primary rounded-lg">
-        <!-- <div class="text-xs text-text-muted mb-2">一级分类</div> -->
-        <div class="grid gap-2 grid-cols-5 p-2 sm:p-6">
-          <button v-for="category in parentCategories" :key="category.id" type="button"
-            class="rounded-lg py-2 text-sm font-medium transition-colors text-center text-text-secondary cursor-pointer hover:bg-info-bg/50 active:bg-info-bg/70"
-            :class="[selectedParentId === category.id ? 'bg-info-bg' : '']" @click="selectParent(category.id)">
-            <div class="text-sm sm:text-lg mb-1">{{ category.icon || '图' }}</div>
-            <span class="text-xs sm:text-sm">{{ category.name }}</span>
-          </button>
-        </div>
+      <div class="grid gap-2 grid-cols-5">
+        <button v-for="category in parentCategories" :key="category.id" type="button"
+          class="rounded-lg py-2 text-sm font-medium transition-colors text-center text-text-secondary cursor-pointer hover:bg-info-bg/50 active:bg-info-bg/70"
+          :class="[selectedParentId === category.id ? 'bg-info-bg' : 'bg-primary']" @click="selectParent(category.id)">
+          <div class="text-sm sm:text-lg mb-1">{{ category.icon || '图' }}</div>
+          <span class="text-xs sm:text-sm">{{ category.name }}</span>
+        </button>
       </div>
 
       <!-- 二级分类选择 -->
@@ -67,7 +64,7 @@ import { ref, computed, watch, onMounted } from 'vue'
 import { useCategoryStore } from '@/stores/category'
 
 interface Props {
-  modelValue?: {
+  modelValue: {
     parentId?: string
     childId?: string
   }
@@ -171,6 +168,7 @@ watch(() => props.modelValue, (newValue) => {
     selectedParentId.value = undefined
     selectedChildId.value = undefined
   }
+  // console.log('modelValue changed', { newValue, selectedParentId, selectedChildId })
 }, { immediate: true, deep: true })
 
 // 监听一级分类变化，如果选中的子分类不在新的子分类列表中，清空子分类选择
@@ -182,9 +180,7 @@ watch(childCategories, (newChildren) => {
 })
 
 // 组件挂载时获取分类数据
-onMounted(() => {
-  if (categoryStore.categories.length === 0) {
-    categoryStore.fetchCategories()
-  }
+onMounted(async () => {
+  await categoryStore.fetchCategories()
 })
 </script>

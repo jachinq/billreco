@@ -10,7 +10,6 @@
         </button>
         <div>
           <h1 class="text-md sm:text-lg font-bold text-text-primary">新增账单</h1>
-          <p class="text-xs sm:text-sm text-text-secondary">记录一笔新的收入、支出或转账</p>
         </div>
       </div>
       <BaseButton size="sm" @click="useTemplate = true">
@@ -28,6 +27,7 @@
 </template>
 
 <script setup lang="ts">
+
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useBillStore } from '@/stores/bill'

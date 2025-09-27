@@ -2,41 +2,24 @@
   <div class="space-y-4 sm:space-y-6">
     <!-- 本月统计卡片 -->
     <div
-      class="flex flex-col gap-4 sm:flex-row sm:justify-between bg-primary rounded-lg shadow-sm border border-secondary p-6 transition-colors duration-300">
-      <div class="flex flex-col">
-        <span class="text-text-secondary font-medium text-md sm:text-lg">
-          本月结余
-          <span v-if="isNegativeBalance">🤣</span>
-          <span v-else>🎉 </span>
+      class="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-4">
+
+      <div v-for="item in stats" class="flex flex-col items-center bg-primary py-2 sm:py-4 rounded-lg">
+        <span class="text-text-secondary font-medium text-sm sm:text-md">{{ item.label }}</span>
+        <span class="font-bold text-lg sm:text-2xl" :class="item.textColor">
+          {{ item.value }}
         </span>
-        <span class='font-bold text-xl sm:text-3xl'
-          :class="isNegativeBalance ? 'text-error-text' : 'text-success-text'">{{
-            formatAmount(statisticsStore.overviewStats.balance) }}</span>
       </div>
-      <div class="grid grid-cols-2 gap-6">
-        <div class="flex flex-col items-center">
-          <span class="text-text-secondary font-medium text-sm sm:text-md">本月支出</span>
-          <span class="font-bold text-lg sm:text-2xl text-error-text">{{
-            formatAmount(statisticsStore.overviewStats.expense) }}</span>
-        </div>
-        <div class="flex flex-col items-center">
-          <span class="text-text-secondary font-medium text-sm sm:text-md">本月收入</span>
-          <span class="font-bold text-lg sm:text-2xl text-success-text">{{
-            formatAmount(statisticsStore.overviewStats.income) }}</span>
-        </div>
-      </div>
+
     </div>
 
     <!-- 最近账单 -->
     <div class="bg-primary rounded-lg shadow-sm border border-secondary transition-colors duration-300">
-      <div class="p-4 sm:p-6 border-b border-muted">
+      <!-- <div class="p-4 sm:p-6 border-b border-muted">
         <div class="flex items-center justify-between">
           <h2 class="text-md sm:text-lg font-semibold text-text-primary transition-colors duration-300">本月账单：{{ billStore.curentMonthBills.length }}个</h2>
-          <!-- <router-link to="/bills" class="text-sm text-info-text hover:text-info-hover transition-colors duration-200">
-            搜索账单
-          </router-link> -->
         </div>
-      </div>
+      </div> -->
 
       <div class="sm:p-6">
         <LoadingSpinner v-if="billStore.searchLoading" size="sm" text="加载中..." />
@@ -54,10 +37,11 @@
           </BaseButton>
         </div>
 
-        <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3">
-          <BillCard v-for="bill in billStore.curentMonthBills" :key="bill.id" :bill="bill"
-            @click="handleBillClick" />
-        </div>
+        <!-- <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3"> -->
+        <!-- <BillCard v-for="bill in billStore.curentMonthBills" :key="bill.id" :bill="bill"
+            @click="handleBillClick" /> -->
+        <BillList :bills="billStore.curentMonthBills" />
+        <!-- </div> -->
       </div>
     </div>
 
@@ -65,31 +49,46 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed, onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useBillStore } from '@/stores/bill'
 import { useStatisticsStore } from '@/stores/statistics'
-import type { Bill } from '@/types'
 import { formatAmount } from '@/utils'
-import BillCard from '@/components/BillCard.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import BaseButton from '@/components/BaseButton.vue'
+import BillList from '@/components/BillList.vue'
 
 const router = useRouter()
 const billStore = useBillStore()
 const statisticsStore = useStatisticsStore()
 
-const showBillDetailModal = ref(false)
-const selectedBill = ref<Bill | null>(null)
-
 // 本月结余是否为负数
 const isNegativeBalance = computed(() => statisticsStore.overviewStats.balance < 0)
 
-// 处理账单点击
-function handleBillClick(bill: Bill) {
-  selectedBill.value = bill
-  showBillDetailModal.value = true
-}
+const stats = computed(() => {
+  return [
+    {
+      label: '本月结余' + (isNegativeBalance.value ? '🤣' : '🎉'),
+      value: formatAmount(statisticsStore.overviewStats.balance),
+      textColor: isNegativeBalance.value ? 'text-error-text' : 'text-success-text'
+    },
+    {
+      label: '本月账单',
+      value: billStore.curentMonthBills.length + '个',
+      textColor: 'text-info-text'
+    },
+    {
+      label: '本月支出',
+      value: formatAmount(statisticsStore.overviewStats.expense),
+      textColor: 'text-error-text'
+    },
+    {
+      label: '本月收入',
+      value: formatAmount(statisticsStore.overviewStats.income),
+      textColor: 'text-success-text'
+    },
+  ]
+})
 
 // 页面初始化
 onMounted(async () => {

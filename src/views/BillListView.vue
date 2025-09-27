@@ -132,10 +132,7 @@
             <p class="text-text-muted mb-4">没有找到符合条件的账单</p>
           </div>
 
-          <div v-else>
-            <BillCard v-for="bill in bills" :key="bill.id" :bill="bill" :show-actions="true" 
-              @edit="handleEditBill" @delete="handleDeleteBill" />
-          </div>
+          <BillList v-else :bills="bills" @refresh="handleSearch"/>
         </div>
 
         <!-- 分页 -->
@@ -151,14 +148,14 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted, watch } from 'vue'
-import { useRouter, useRoute } from 'vue-router'
+import { useRoute } from 'vue-router'
 import { useBillStore } from '@/stores/bill'
 import { useCategoryStore } from '@/stores/category'
 import { useAccountStore } from '@/stores/account'
 import type { Bill, BillQueryParams } from '@/types'
 import { formatAmount } from '@/utils'
 
-import BillCard from '@/components/BillCard.vue'
+import BillList from '@/components/BillList.vue'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import BaseModal from '@/components/BaseModal.vue'
 import BaseButton from '@/components/BaseButton.vue'
@@ -166,12 +163,10 @@ import BaseInput from '@/components/BaseInput.vue'
 import BaseSelect from '@/components/BaseSelect.vue'
 import BaseRadioGroup from '@/components/BaseRadioGroup.vue'
 import BasePagination from '@/components/BasePagination.vue'
-import { $confirm } from '@/utils/confirm'
 import { iconMap } from '@/components/icon'
 import DatePicker from '@/components/DatePicker.vue'
 import BackToTop from '@/components/BackToTop.vue'
 
-const router = useRouter()
 const route = useRoute()
 const billStore = useBillStore()
 const categoryStore = useCategoryStore()
@@ -203,9 +198,6 @@ const pagination = ref({
 
 // 模态框状态
 const showMoreConditionModal = ref(false)
-
-// 加载状态
-const deleteLoading = ref(false)
 
 // 搜索结果统计
 const searchStats = ref<{
@@ -352,41 +344,6 @@ function handlePageSizeChange() {
   searchForm.value.pageSize = Number(pageSize.value)
   searchForm.value.page = 1
   handleSearch()
-}
-
-// 编辑账单
-function handleEditBill(bill: Bill) {
-  router.push(`/bills/edit/${bill.id}`)
-}
-
-// 删除账单
-async function handleDeleteBill(bill: Bill) {
-
-  const confirmText = "确定要删除这条账单吗？此操作不可恢复。"
-
-  const confirmed = await $confirm({
-    title: '删除分类',
-    message: confirmText,
-    type: 'danger',
-    confirmText: '删除',
-    cancelText: '取消'
-  })
-
-  if (!confirmed) {
-    return
-  }
-
-  // 确认删除
-  deleteLoading.value = true
-  try {
-    await billStore.deleteBill(bill.id)
-    // 重新搜索
-    await handleSearch()
-  } catch (error) {
-    console.error('删除账单失败:', error)
-  } finally {
-    deleteLoading.value = false
-  }
 }
 
 // 监听分页大小变化

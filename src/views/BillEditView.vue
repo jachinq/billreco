@@ -63,11 +63,13 @@ import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import { getBillTypeColor, getBillTypeName } from '@/utils'
 import { BILL_TYPES } from '@/utils/constants'
+import { useCategoryStore } from '@/stores'
 
 const router = useRouter()
 const route = useRoute()
 const billStore = useBillStore()
 const accountStore = useAccountStore()
+const categoryStore = useCategoryStore()
 const statisticsStore = useStatisticsStore()
 
 const bill = ref<Bill | null>(null)
@@ -135,9 +137,14 @@ async function fetchBillDetail() {
   }
 }
 
-onMounted(() => {
+onMounted(async() => {
   if (billId) {
-    fetchBillDetail()
+    // 编辑的时候，需要先获取旧账单数据、账户和分类数据
+    await Promise.all([
+      fetchBillDetail(),
+      accountStore.fetchAccounts(),
+      categoryStore.fetchCategories()
+    ])
   } else {
     // 没有账单ID，返回账单列表
     router.push('/bills')
