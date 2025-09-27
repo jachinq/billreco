@@ -1,69 +1,76 @@
 <template>
-  <div class="bg-primary rounded-lg shadow-sm border border-secondary">
+  <div class="rounded-lg shadow-sm grid p-0 m-0 box-border" v-click-outside="() => focusedInput = false">
     <!-- 键盘提示 -->
     <div v-if="showTips" class="text-xs text-text-secondary p-2 border-b border-secondary">
       💡 支持键盘输入：数字键、+/-、回车(=)、退格、ESC/C(清空)
     </div>
 
     <!-- 显示屏 -->
-    <div class="mb-2">
-      <div class="bg-card-primary rounded-lg border border-card-secondary flex justify-end items-center">
-        <!-- 计算表达式 -->
-        <div class="text-lg text-text-primary px-4 py-2">
-          <span class="text-error-text">
-            {{ expressionShow }}
-          </span>
-          <!-- <span v-if="expressionShow === ''" class="text-error-text">{{ displayValue }}</span>-->
-          <span v-if="expressionShow === ''" class="text-text-muted text-sm">请输入金额</span>
-        </div>
+    <div class="rounded-md border border-card-muted flex justify-end items-center"
+      :class="[focusedInput ? ' outline-none ring-1 ring-offset-0 ring-info-text border-info-text ' : '']"
+      @click="focusedInput = true">
+      <!-- 计算表达式 -->
+      <div class="text-lg text-text-primary px-4 py-2">
+        <span class="text-error-text">
+          {{ expressionShow }}
+        </span>
+        <span v-if="expressionShow === ''" class="text-text-muted text-sm select-none">请输入金额</span>
       </div>
     </div>
 
-    <!-- 按钮区域 -->
-    <div class="grid grid-cols-4 gap-2">
+    <slot name="before">
+      <!-- 前置内容 -->
+    </slot>
 
+    <!-- 按钮区域 -->
+    <div class="grid grid-cols-4 gap-2 mt-2">
       <!-- 数字按钮和运算符 -->
       <button v-for="btn in buttons" :key="btn.value" :class="btn.class"
         @click.stop.prevent="() => btn.onClick && btn.onClick(btn.value)">
         {{ btn.label }}
       </button>
+      <button
+        class="py-3 px-4 bg-info-bg hover:bg-info-bg/50 active:bg-info-bg/80 text-text-secondary rounded-lg font-medium transition-colors cursor-pointer"
+        @click.stop.prevent="calculate">
+        {{ confirmLabel }}
+      </button>
     </div>
 
-    <!-- 结果确认按钮 -->
-    <!-- <div v-if="showConfirm" class="mt-3 flex space-x-2 justify-center">
-      <BaseButton type="secondary" size="sm" @click="cancelResult">
-        取消
-      </BaseButton>
-      <BaseButton type="primary" size="sm" @click="confirmResult">
-        确认使用结果
-      </BaseButton>
-    </div> -->
+    <slot name="after">
+      <!-- 后置内容 -->
+    </slot>
   </div>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, onMounted, onUnmounted, watch } from 'vue'
 // import BaseButton from './BaseButton.vue'
 
 interface Props {
   initialValue?: string | number
   precision?: number // 小数位精度
   showTips?: boolean
+  confirmLabel?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
   initialValue: '0',
   precision: 2,
-  showTips: false
+  showTips: false,
+  confirmLabel: '完成'
 })
 
 const emit = defineEmits<{
   result: [value: number]
-  cancel: []
+  confirm: []
+  input: [value: string]
 }>()
 
 // 状态管理
-const expressionShow = ref('')
+const expressionShow = ref(String(props.initialValue))
+const focusedInput = ref(true)
+const isCalculating = ref(false)
+const confirmLabel = ref(props.confirmLabel) // 计算按钮文字
 
 interface Button {
   value: string
@@ -93,23 +100,17 @@ const buttons: Button[] = [
   { value: 'clear', label: '清空', type: 'clear' },
   { value: '0', label: '0', type: 'number' },
   { value: '.', label: '.', type: 'number' },
-  { value: '=', label: '=', type: 'confirm' },
+  // { value: '=', label: confirmLabel, type: 'confirm' },
 
 ]
 
 buttons.forEach(btn => {
   if (btn.type === 'number' || btn.type === 'operator') {
-    btn.class = 'py-3 px-4 rounded-lg font-medium transition-colors bg-card-primary hover:bg-card-primary/50 text-text-primary cursor-pointer'
+    btn.class = 'py-3 px-4 rounded-lg font-medium transition-colors active:bg-card-secondary hover:bg-card-secondary/50 text-text-primary cursor-pointer'
     btn.onClick = (value: string) => {
       handleInput(value, btn.type)
     }
   }
-  // if (btn.type === 'number') {
-  //   btn.class += 'bg-gray-50 hover:bg-gray-100 text-gray-900'
-  // } 
-  // else if (btn.type === 'operator') {
-  //   btn.class += 'bg-orange-100 hover:bg-orange-200 text-orange-700'
-  // }
   if (btn.type === 'clear') {
     // col-span-2
     btn.class = 'py-3 px-4 bg-error-bg hover:bg-error-hover text-error-text rounded-lg font-medium transition-colors'
@@ -129,25 +130,32 @@ buttons.forEach(btn => {
 
 // 处理输入
 function handleInput(value: string, type: string) {
+  focusedInput.value = true
   if (type === 'number') {
     handleNumberInput(value)
   } else {
+    confirmLabel.value = '='
+    isCalculating.value = true
     handleOperatorInput(value as '+' | '-')
   }
+  emit('input', expressionShow.value)
 }
 
 // 处理数字输入
 function handleNumberInput(value: string) {
-
-  const {f, s, onlyOne} = parseNumber();
+  const { f, s, onlyOne } = parseNumber();
+  // 只有第一个数字，并且超过了小数位，禁止输入
   if (onlyOne && !canInputNumber(String(f))) {
     return
   } else {
+    // 有第二个数字，并且超过了小数位，禁止输入
     if (!canInputNumber(String(s))) {
       return
     }
   }
-
+  if (expressionShow.value === '0') {
+    expressionShow.value = ''
+  }
   expressionShow.value += value
 }
 
@@ -168,34 +176,49 @@ function handleOperatorInput(op: '+' | '-') {
 
 // 计算结果
 function calculate() {
+  // 触发输入事件
+  emit('input', expressionShow.value);
+
   if (expressionShow.value.length <= 0) {
     console.log('express is empty')
     return
   }
   if (expressionShow.value.endsWith('+') || expressionShow.value.endsWith('-')) {
-    console.log('not compelete express', expressionShow.value)
-    return
+    expressionShow.value += '0'
   }
   try {
     const { f, s, op, onlyOne } = parseNumber()
+    let result = 0;
     if (onlyOne) {
+      result = f
+    } else {
+      switch (op) {
+        case '+':
+          result = f + s
+          break
+        case '-':
+          result = f - s
+          break
+      }
+      // 处理精度
+      result = Math.round(result * Math.pow(10, props.precision)) / Math.pow(10, props.precision)
+    }
+    console.log('cal result', result, { f, s, op })
+
+
+    // 更新显示为计算结果
+    expressionShow.value = String(result)
+
+    // 如果是计算完成，则触发结果事件
+    if (!isCalculating.value) {
+      emit('result', result)
+      emit('confirm')
       return
     }
 
-    let result = 0;
-    switch (op) {
-      case '+':
-        result = f + s
-        break
-      case '-':
-        result = f - s
-        break
-    }
-    // 处理精度
-    result = Math.round(result * Math.pow(10, props.precision)) / Math.pow(10, props.precision)
-
-    // 重置运算符和前值
-    expressionShow.value = String(result)
+    // 处理为完成状态
+    confirmLabel.value = props.confirmLabel
+    isCalculating.value = false
     emit('result', result)
   } catch (e) { // 不是数字
     console.error('cal error number', e);
@@ -207,14 +230,24 @@ function calculate() {
 
 // 清除
 function clear() {
+  isCalculating.value = false
+  confirmLabel.value = props.confirmLabel
   expressionShow.value = ''
   emit('result', 0)
+  emit('input', expressionShow.value)
 }
 
 // 删除最后一位
 function deleteLast() {
   if (expressionShow.value.length > 0) {
     expressionShow.value = expressionShow.value.slice(0, -1)
+  }
+  const { f, onlyOne } = parseNumber();
+  if (onlyOne) {
+    isCalculating.value = false
+    confirmLabel.value = props.confirmLabel
+    emit('input', expressionShow.value)
+    emit('result', f)
   }
 }
 
@@ -267,6 +300,9 @@ function parseNumber() {
 
 // 处理键盘事件
 function handleKeyDown(event: KeyboardEvent) {
+  if (!focusedInput.value) {
+    return
+  }
   // 阻止默认行为，避免影响其他组件
   event.preventDefault()
   event.stopPropagation()
@@ -275,19 +311,19 @@ function handleKeyDown(event: KeyboardEvent) {
 
   // 数字键 0-9
   if (/^[0-9]$/.test(key)) {
-    handleNumberInput(key)
+    handleInput(key, 'number')
   }
   // 小数点
   else if (key === '.' || key === ',') {
-    handleNumberInput('.')
+    handleInput('.', 'number')
   }
   // 加号
   else if (key === '+') {
-    handleOperatorInput('+')
+    handleInput('+', 'operator')
   }
   // 减号
   else if (key === '-') {
-    handleOperatorInput('-')
+    handleInput('-', 'operator')
   }
   // 等号或回车
   else if (key === '=' || key === 'Enter') {
@@ -316,4 +352,8 @@ onMounted(() => {
 onUnmounted(() => {
   document.removeEventListener('keydown', handleKeyDown)
 })
+
+watch(() => props.initialValue, (value) => {
+  expressionShow.value = String(value)
+}, { immediate: true })
 </script>

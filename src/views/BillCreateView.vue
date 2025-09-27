@@ -18,11 +18,10 @@
       </BaseButton>
     </div>
 
-    <div class="max-w-6xl sm:mx-auto bg-background p-0 sm:p-6">
-      <!-- 表单区域 -->
-      <div class="bg-card-primary rounded-lg shadow-sm border border-card-secondary py-6 px-4">
-        <BillForm :loading="loading" :error="error" @submit="handleSubmit" @cancel="handleCancel" :use-template="useTemplate"
-          @close-template="() => useTemplate = false" />
+    <div class="flex flex-col justify-center items-center w-full">
+      <div class="min-w-full sm:min-w-3xl p-0 sm:px-6">
+        <BillForm :loading="loading" :error="error" @submit="handleSubmit" @cancel="handleCancel"
+          :use-template="useTemplate" @close-template="() => useTemplate = false" />
       </div>
     </div>
   </div>

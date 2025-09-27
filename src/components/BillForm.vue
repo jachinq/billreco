@@ -1,9 +1,9 @@
 <template>
-  <form @submit.prevent="handleSubmit" class="space-y-6">
+  <form>
     <!-- 账单类型 -->
-    <div>
-      <label class="block text-sm font-medium text-text-secondary mb-2">账单类型</label>
-      <div class="grid grid-cols-3 gap-3" v-if="!isEdit">
+    <div class="px-2 sm:px-4">
+      <!-- <label class="block text-sm font-medium text-text-secondary mb-2">账单类型</label> -->
+      <div v-if="!isEdit" class="grid grid-cols-3 gap-3 mb-4">
         <button v-for="type in billTypes" :key="type.value" type="button" :class="[
           'p-1 border rounded-lg text-sm font-medium transition-colors cursor-pointer',
           form.bill_type === type.value
@@ -15,7 +15,7 @@
         </button>
       </div>
       <!-- 编辑场景下，不允许修改账单类型 -->
-      <div v-else v-for="type in billTypes">
+      <!-- <div v-else v-for="type in billTypes">
         <button v-if="type.value === form.bill_type" :key="type.value" type="button" :class="[
           'p-2 border rounded-lg text-sm font-medium transition-colors cursor-pointer',
           form.bill_type === type.value
@@ -25,63 +25,103 @@
           <span class="mr-1">{{ type.icon }}</span>
           <span>{{ type.label }}</span>
         </button>
+      </div> -->
+    </div>
+
+    <div v-if="form.bill_type === 'transfer'" class="px-2 sm:px-4 flex gap-4 items-center justify-center">
+      <!-- 账户选择 -->
+      <div class="w-32 h-32 bg-card-primary hover:bg-card-primary/50 active:bg-card-primary/70 rounded-2xl px-4 py-2 text-sm text-text-primary cursor-pointer flex items-center justify-center"
+        @click="showAccountModal = true">
+        <span>{{ displayAccount || '无账户' }}</span>
+      </div>
+
+      <component :is="iconMap.arrowRight" class="w-8 h-8 fill-text-secondary" />
+
+      <!-- 转入账户 (转账时显示) -->
+      <div class="w-32 h-32 bg-card-primary hover:bg-card-primary/50 active:bg-card-primary/70 rounded-2xl px-4 py-2 text-sm text-text-primary cursor-pointer flex items-center justify-center"
+        @click="showTargetAccountModal = true">
+        <span>{{ displayTargetAccount || '无账户' }}</span>
       </div>
     </div>
 
     <!-- 分类选择 (支出和收入时显示) -->
-    <CategorySelect v-if="form.bill_type !== 'transfer'" v-model="categorySelection" :type="form.bill_type" label="分类"
-      required :error="errors.categoryId" />
-
-    <!-- 金额 -->
-    <!-- <div class="flex flex-col">
-      <div class="flex gap-2 items-center justify-between">
-        <input
-          class="flex-2 block w-full border border-muted rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-          v-model="form.amount" type="number" placeholder="请输入金额" step="0.01"/>
-      </div>
-    </div> -->
-    <Calculator :initial-value="form.amount" :precision="2" @result="handleResult"/>
-    <span v-if="errors.amount" class="ml-1 text-sm text-error-text">{{ errors.amount }}</span>
-
-    <template v-if="form.bill_type === 'transfer'">
-      <!-- 账户选择 -->
-      <BaseRadioGroup v-model="form.account_id" :options="accountOptions" label="转出账户" placeholder="请选择账户" required
-        :error="errors.accountId" variant="card" layout="horizontal" size="sm" />
-
-      <!-- 转入账户 (转账时显示) -->
-        <BaseRadioGroup v-model="form.target_account_id" :options="targetAccountOptions" label="转入账户" placeholder="请选择账户" required
-        :error="errors.accountId" variant="card" layout="horizontal" size="sm" />
-    </template>
-    <template v-else>
-      <BaseRadioGroup v-model="form.account_id" :options="accountOptions" label="账户" placeholder="请选择账户" required
-        :error="errors.accountId" variant="card" layout="horizontal" size="sm" />
-    </template>
-
-    <!-- 时间 -->
-    <DatePicker v-model="form.date" label="时间" required :error="errors.date" :clearable="false" :enable-time="true"
-      placeholder="请选择日期" />
-
-    <!-- 备注 -->
-    <div>
-      <input type="text" v-model="form.description"
-        class="block w-full border border-muted rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
-        placeholder="备注"></input>
-    </div>
-
-    <!-- 提交按钮 -->
-    <div class="flex justify-end space-x-3">
-      <BaseButton type="secondary" @click="$emit('cancel')">
-        取消
-      </BaseButton>
-      <BaseButton type="primary" html-type="submit" :loading="loading">
-        {{ isEdit ? '更新' : '保存' }}
-      </BaseButton>
+    <div class="px-2 sm:px-4">
+      <CategorySelect v-if="form.bill_type !== 'transfer'" v-model="categorySelection" :type="form.bill_type" required
+        :error="errors.categoryId" />
     </div>
 
     <!-- 错误信息 -->
-    <span v-if="props.error" class="text-sm text-error-text"> {{ props.error }}</span>
+    <div class="grid px-2 sm:px-4 text-sm text-error-text">
+      <span v-if="props.error"> {{ props.error }}</span>
+      <span v-if="errors.amount">{{ errors.amount }}</span>
+      <span v-if="errors.date"> {{ errors.date }}</span>
+      <span v-if="form.bill_type !== 'transfer' && errors.accountId"> {{
+        errors.accountId
+      }}</span>
+    </div>
+
+    <!-- 金额 -->
+    <div class="px-2 sm:px-4 mt-2 mb-6">
+      <Calculator :initial-value="form.amount" :precision="2" :confirm-label="isEdit ? '更新' : '完成'"
+        @result="handleResult" @confirm="handleSubmit" @input="errors.amount = ''">
+        <template #before>
+          <!-- 备注 -->
+          <div class="rounded-md px-4 py-2 text-sm text-text-primary" @click="showDescriptionModal = true">
+            <span class="cursor-pointer break-keep">{{ displayDescription }}</span>
+          </div>
+
+          <!-- 更多填写项 -->
+          <div class="flex gap-2">
+            <!-- 时间 -->
+            <div class="bg-card-primary rounded-md px-4 py-2 text-sm text-text-primary cursor-pointer"
+              @click="showDatePicker = true">
+              <DatePicker v-model="form.date" required :error="errors.date" :clearable="false" :enable-time="true"
+                placeholder="请选择日期" :custom-show="true" :show="showDatePicker" @close="showDatePicker = false">
+                <template #show>
+                  <span>{{ displayDate }}</span>
+                </template>
+              </DatePicker>
+            </div>
+            <!-- 支出/收入账户 -->
+            <div class="bg-card-primary rounded-md px-4 py-2 text-sm text-text-primary cursor-pointer"
+              @click="showAccountModal = true">
+              <span>{{ displayAccount || '无账户' }}</span>
+            </div>
+          </div>
+        </template>
+      </Calculator>
+    </div>
   </form>
 
+  <!-- 账户弹窗 -->
+  <BaseModal :model-value="showAccountModal" title="账户选择" @close="showAccountModal = false">
+    <BaseRadioGroup v-model="form.account_id" :options="accountOptions" label="账户" placeholder="请选择账户" required
+      :error="errors.accountId" variant="card" layout="vertical" size="md"
+      @change="showAccountModal = false; errors.accountId = ''" />
+  </BaseModal>
+
+  <!-- 转入账户弹窗 -->
+  <BaseModal :model-value="showTargetAccountModal" title="转入账户选择" @close="showTargetAccountModal = false">
+    <BaseRadioGroup v-model="form.target_account_id" :options="targetAccountOptions" label="账户" placeholder="请选择账户"
+      required :error="errors.targetAccountId" variant="card" layout="vertical" size="md"
+      @change="showTargetAccountModal = false; errors.targetAccountId = ''" />
+  </BaseModal>
+
+  <!-- 备注弹窗 -->
+  <BaseModal :model-value="showDescriptionModal" title="备注" @close="showDescriptionModal = false"
+    :close-on-backdrop="true">
+    <div class="grid gap-2">
+      <textarea v-auto-select auto-select v-model="form.description" :rows="5"
+        class="block w-full text-sm sm:text-base border border-muted rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
+        placeholder="填写备注"></textarea>
+      <div class="grid grid-cols-2 gap-2">
+        <BaseButton type="danger" size="sm" @click="form.description = ''">清空</BaseButton>
+        <BaseButton type="primary" size="sm" @click="showDescriptionModal = false">关闭</BaseButton>
+      </div>
+    </div>
+  </BaseModal>
+
+  <!-- 模板弹窗 -->
   <BaseModal :model-value="useTemplate" title="模板选择" @close="$emit('closeTemplate')" :close-on-backdrop="true">
     <TemplateSelect v-model="selectedTemplate" :bill-type="form.bill_type" placeholder="选择一个模板快速填充表单"
       :show-details="false" />
@@ -89,11 +129,12 @@
 </template>
 
 <script setup lang="ts">
+
 import { reactive, computed, watch, ref, onMounted } from 'vue'
 import { useCategoryStore } from '@/stores/category'
 import { useAccountStore } from '@/stores/account'
 import type { Bill, BillFormType, Template } from '@/types'
-import { getTodayDateTime, isValidAmount } from '@/utils'
+import { formatDate, getTodayDateTime, isToday, isValidAmount } from '@/utils'
 import BaseButton from './BaseButton.vue'
 import CategorySelect from './CategorySelect.vue'
 import { useAuthStore } from '@/stores'
@@ -103,6 +144,7 @@ import DatePicker from './DatePicker.vue'
 import TemplateSelect from './TemplateSelect.vue'
 import BaseModal from './BaseModal.vue'
 import { BILL_TYPES } from '@/utils/constants'
+import { iconMap } from './icon'
 
 interface Props {
   bill?: Bill
@@ -127,6 +169,21 @@ const categoryStore = useCategoryStore()
 const accountStore = useAccountStore()
 
 const isEdit = computed(() => !!props.bill)
+
+const showDatePicker = ref(false)
+const showAccountModal = ref(false)
+const showTargetAccountModal = ref(false)
+const showDescriptionModal = ref(false)
+const displayDate = computed(() => isToday(form.date) ? '今天·' + formatDate(form.date, "HH:mm") : formatDate(form.date, "MM-DD HH:mm"))
+const displayAccount = computed(() => accountOptions.value.find(option => option.value === form.account_id)?.label)
+const displayTargetAccount = computed(() => targetAccountOptions.value.find(option => option.value === form.target_account_id)?.label)
+const displayDescription = computed(() => {
+  if (!form.description) {
+    return '无备注'
+  }
+  const limit = 32
+  return form.description.length > limit ? form.description.substring(0, 32) + '...' : form.description
+})
 
 // 表单数据
 const defaultForm: BillFormType = {
@@ -259,6 +316,9 @@ function validateForm(): boolean {
   // 验证账户
   if (!form.account_id) {
     errors.accountId = '请选择账户'
+    if (form.bill_type === 'transfer') {
+      errors.targetAccountId = '请选择转出账户'
+    }
     isValid = false
   }
 

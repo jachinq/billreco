@@ -12,32 +12,29 @@
             </button>
             <div>
               <h1 class="text-md sm:text-xl font-semibold text-text-primary">模板管理</h1>
-              <p class="text-xs sm:text-sm text-text-secondary">管理您的账单模板</p>
             </div>
           </div>
 
           <BaseButton type="primary" @click="handleEditTemplate(null)" size="sm">
-            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-            </svg>
-            添加模板
+            添加
           </BaseButton>
         </div>
       </div>
     </div>
 
     <!-- 主要内容区域 -->
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <div class="max-w-7xl mx-auto px-2 sm:px-4 lg:px-8 py-2 sm:py-6">
       <!-- 模板类型切换和搜索 -->
-      <div class="bg-primary rounded-lg shadow-sm border border-secondary p-6 mb-6">
-        <div class="flex items-center justify-between mb-4 sm:flex-col">
+      <div class="bg-primary rounded-lg shadow-sm border border-secondary p-2 sm:p-6 space-y-2 sm:space-y-4">
+
+        <div class="flex items-center justify-between gap-2">
           <!-- <h2 class="text-lg font-semibold text-text-secondary">模板列表</h2> -->
-          <div class="flex items-center space-x-4">
+          <div class="grid sm:flex items-center gap-2 sm:gap-4">
             
             <BaseInput v-model="searchKeyword" @input="handleSearch" placeholder="搜索模板" />
 
             <!-- 类型筛选 -->
-            <div class="flex space-x-2">
+            <div class="space-x-2">
               <button
                 v-for="type in templateTypes"
                 :key="type.value"

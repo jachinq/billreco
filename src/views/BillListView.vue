@@ -141,6 +141,8 @@
         <!-- 分页 -->
         <BasePagination :current-page="pagination.page" :page-size="pagination.pageSize" :total="pagination.total"
           :total-pages="pagination.totalPages" @page-change="handlePageChange" />
+
+        <BackToTop v-if="bills.length > 0" />
       </div>
     </div>
 
@@ -167,17 +169,19 @@ import BasePagination from '@/components/BasePagination.vue'
 import { $confirm } from '@/utils/confirm'
 import { iconMap } from '@/components/icon'
 import DatePicker from '@/components/DatePicker.vue'
+import BackToTop from '@/components/BackToTop.vue'
 
 const router = useRouter()
 const route = useRoute()
 const billStore = useBillStore()
 const categoryStore = useCategoryStore()
 const accountStore = useAccountStore()
+const defaultPageSize = 50; // 默认分页大小
 
 // 搜索表单
 const searchForm = ref<BillQueryParams>({
   page: 1,
-  pageSize: 20,
+  pageSize: defaultPageSize,
   keyword: '',
   bill_type: undefined,
   categoryId: '',
@@ -189,10 +193,10 @@ const searchForm = ref<BillQueryParams>({
 const loading = ref(false);
 
 // 分页
-const pageSize = ref(20)
+const pageSize = ref(defaultPageSize)
 const pagination = ref({
   page: 1,
-  pageSize: 20,
+  pageSize: defaultPageSize,
   total: 0,
   totalPages: 0
 })
@@ -295,7 +299,9 @@ async function handleSearch() {
   if (searchForm.value.date_range) {
     params.date_range = searchForm.value.date_range
   }
-
+  
+  params.page = searchForm.value.page
+  params.pageSize = searchForm.value.pageSize
   console.log('搜索参数:', params, searchForm.value)
 
   try {

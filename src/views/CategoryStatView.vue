@@ -38,16 +38,13 @@
         <div class="p-2 sm:p-6 space-y-4">
           <div v-for="category in secondCategoryStatList" :key="category.category_id" class="relative"
             @click="category.showDetail = !category.showDetail">
-            <StatDetailCard :category="category" :enable-detail="false" :type="type" />
+            <StatDetailCard :category="category" :type="type" />
           </div>
         </div>
       </div>
 
       <BillCard v-for="bill in categoryStat?.bills" :key="bill.id" :bill="bill" />
-      <div class="w-full flex items-center justify-center py-2 bg-card-primary">
-        <component :is="iconMap.arrowUp" @click="backToTop"
-          class="w-6 h-6 sm:w-8 sm:h-8 fill-text-secondary cursor-pointer hover:fill-info-text" />
-      </div>
+        <BackToTop />
 
     </div>
 
@@ -56,42 +53,40 @@
 
 <script setup lang="ts">
 
-
-
-
 import { iconMap } from '@/components/icon'
 import BillCard from '@/components/BillCard.vue'
-import { computed } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { useStatisticsStore } from '@/stores'
 import { useRoute } from 'vue-router'
 import { formatAmount } from '@/utils'
 import StatDetailCard from '@/components/StatDetailCard.vue'
-
+import BackToTop from '@/components/BackToTop.vue'
 
 const statisticsStore = useStatisticsStore();
 const route = useRoute()
 
-const categoryId = Number(route.query.id)
-const type = route.query.type as 'expense' | 'income'
+const categoryId = ref(0)
+const type = ref(route.query.type as 'expense' | 'income')
+const level = ref(route.query.level as 'first' | 'second' || 'first')
 
 const categoryStat = computed(() => {
-  const stat = statisticsStore.categoryStats.first[type].find(item => item.category_id === categoryId)
-  console.log('stat', categoryId, stat, statisticsStore.categoryStats.first.expense)
+  const stat = statisticsStore.categoryStats[level.value]?.[type.value]?.find(item => item.category_id === categoryId.value)
+  console.log('stat', {level, type, categoryId, find: stat}, statisticsStore.categoryStats)
   return stat
 })
 
 const secondCategoryStatList = computed(() => {
-  const list = statisticsStore.categoryStats.second[type].filter(item => item.parent_category_id === categoryId)
-  console.log('secondCategoryStat', categoryId, list)
+  if (!level.value) return [] // 只有一级分类才显示二级分类排行
+  const list = statisticsStore.categoryStats.second[type.value].filter(item => item.parent_category_id === categoryId.value)
+  // console.log('secondCategoryStat', categoryId, list)
   return list
 })
 
-function backToTop() {
-  // 开启丝滑滚动
-  window.scrollTo({
-    top: 0,
-    behavior: 'smooth'
-  })
-}
+watch(() => route.query, (query) => {
+  // console.log('query change', query)
+  categoryId.value = Number(query.id)
+  type.value = query.type as 'expense' | 'income'
+  level.value = query.level as 'first' | 'second' || 'first'
+}, {immediate: true})
 
 </script>

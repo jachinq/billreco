@@ -266,6 +266,7 @@ function handleMove(event: TouchEvent | WheelEvent, type: ChangeType) {
 
 function selectAllText(event: any) {
   event.target?.select()
+  emit('focus', event)
 }
 
 function handleInput(type: ChangeType) {

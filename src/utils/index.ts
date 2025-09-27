@@ -14,6 +14,11 @@ export function formatDate(date: string | Date, format = 'YYYY-MM-DD'): string {
   return dayjs(date).format(format)
 }
 
+// 判断是否为今天
+export function isToday(date: string | Date): boolean {
+  return dayjs().format('YYYY-MM-DD') === dayjs(date).format('YYYY-MM-DD')
+}
+
 // 获取今天的日期字符串
 export function getToday(): string {
   return dayjs().format('YYYY-MM-DD')
@@ -126,6 +131,14 @@ export function getBillTypeName(type: string): string {
     transfer: '转账'
   }
   return typeMap[type] || '未知'
+}
+export function getBillTypeColor(type: string): string {
+  const typeMap: Record<string, string> = {
+    expense: 'text-error-text',
+    income: 'text-success-text',
+    transfer: 'text-info-text'
+  }
+  return typeMap[type] || 'text-text-primary'
 }
 
 // 计算百分比

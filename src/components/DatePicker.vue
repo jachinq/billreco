@@ -6,8 +6,10 @@
       <span v-if="required" class="text-error-text">*</span>
     </label>
 
+    <slot name="show" v-if="customShow"></slot>
+
     <!-- 输入框 -->
-    <div class="relative">
+    <div v-if="!customShow">
       <input ref="inputRef" :id="inputId" type="text" v-model="modelValue" :placeholder="placeholder"
         :disabled="disabled" :readonly="readonly" :class="inputClass" @click="handleInputClick"
         @focus="handleInputFocus" @blur="handleInputBlur" @keydown="handleKeydown" />
@@ -33,54 +35,60 @@
     <!-- 日期选择器弹出层 -->
     <BaseModal :model-value="showPicker">
       <div ref="pickerRef" @click.stop>
-        <!-- 年月选择器 -->
-        <div class="flex items-center justify-between mb-4">
-          <button type="button" class="p-1 hover:bg-secondary rounded" @click="changeMonth(-1)">
-            <component :is="iconMap.arrowLeft" class="w-4 h-4" />
-          </button>
+        <template v-if="!hideDate">
+          <!-- 年月选择器 -->
+          <div class="flex items-center justify-between mb-4">
+            <button type="button" class="p-1 hover:bg-secondary rounded" @click="changeMonth(-1)">
+              <component :is="iconMap.arrowLeft" class="w-4 h-4" />
+            </button>
 
-          <div class="flex items-center space-x-2">
-            <select v-model="currentYear"
-              class="text-sm border border-muted rounded px-2 py-1 focus:outline-none focus:border-info-border"
-              @change="updateCalendar">
-              <option v-for="year in yearOptions" :key="year" :value="year" class="bg-primary text-text-secondary">
-                {{ year }}年
-              </option>
-            </select>
+            <div class="flex items-center space-x-2">
+              <select v-model="currentYear"
+                class="text-sm border border-muted rounded px-2 py-1 focus:outline-none focus:border-info-border"
+                @change="updateCalendar">
+                <option v-for="year in yearOptions" :key="year" :value="year" class="bg-primary text-text-secondary">
+                  {{ year }}年
+                </option>
+              </select>
 
-            <select v-model="currentMonth"
-              class="text-sm border border-muted rounded px-2 py-1 focus:outline-none focus:border-info-border"
-              @change="updateCalendar">
-              <option v-for="(month, index) in monthNames" :key="index" :value="index"
-                class="bg-primary text-text-secondary">
-                {{ month }}
-              </option>
-            </select>
+              <select v-model="currentMonth"
+                class="text-sm border border-muted rounded px-2 py-1 focus:outline-none focus:border-info-border"
+                @change="updateCalendar">
+                <option v-for="(month, index) in monthNames" :key="index" :value="index"
+                  class="bg-primary text-text-secondary">
+                  {{ month }}
+                </option>
+              </select>
+            </div>
+
+            <button type="button" class="p-1 hover:bg-secondary rounded" @click="changeMonth(1)">
+              <component :is="iconMap.arrowRight" class="w-4 h-4" />
+            </button>
           </div>
 
-          <button type="button" class="p-1 hover:bg-secondary rounded" @click="changeMonth(1)">
-            <component :is="iconMap.arrowRight" class="w-4 h-4" />
-          </button>
-        </div>
-
-        <!-- 星期标题 -->
-        <div class="grid grid-cols-7 gap-1 ">
-          <div v-for="day in weekDays" :key="day" class="text-center text-xs font-medium text-text-muted py-2">
-            {{ day }}
+          <!-- 星期标题 -->
+          <div class="grid grid-cols-7 gap-1 ">
+            <div v-for="day in weekDays" :key="day" class="text-center text-xs font-medium text-text-muted py-2">
+              {{ day }}
+            </div>
           </div>
-        </div>
 
-        <!-- 日期网格 -->
-        <div class="grid grid-cols-7 gap-1 ">
-          <button v-for="date in calendarDates" :key="`${date.year}-${date.month}-${date.date}`" type="button"
-            :class="getDateClass(date)" @click="selectDate(date)">
-            {{ date.date }}
-          </button>
+          <!-- 日期网格 -->
+          <div class="grid grid-cols-7 gap-1 ">
+            <button v-for="date in calendarDates" :key="`${date.year}-${date.month}-${date.date}`" type="button"
+              :class="getDateClass(date)" @click="selectDate(date)">
+              {{ date.date }}
+            </button>
+          </div>
+        </template>
+        <div v-else class="grid gap-2">
+          <span class="text-sm sm:text-base font-medium text-text-secondary">选择日期</span>
+          <span class="text-info-text" @click="hideDate = false">{{ displayValue?.substring(0, 10) || '请选择日期' }}</span>
         </div>
 
         <!-- 时间选择器 -->
         <div v-if="props.enableTime">
-          <TimePicker size="sm" @change="handleTimeChange" :hour="selectedHour" :minute="selectedMinute" />
+          <TimePicker size="sm" @change="handleTimeChange" :hour="selectedHour" :minute="selectedMinute" @focus="hideDate=true"/>
         </div>
 
         <!-- 操作按钮 -->
@@ -101,9 +109,9 @@
           </div>
         </div>
         <!-- 组件本身的错误提示 -->
-         <div class="flex items-end flex-col mt-1">
-           <span v-if="errorSon" class="text-right text-sm text-error-text">{{ errorSon }}</span>
-         </div>
+        <div class="flex items-end flex-col mt-1">
+          <span v-if="errorSon" class="text-right text-sm text-error-text">{{ errorSon }}</span>
+        </div>
       </div>
     </BaseModal>
 
@@ -147,6 +155,8 @@ interface Props {
   size?: 'sm' | 'md' | 'lg'
   minDate?: string | Date
   maxDate?: string | Date
+  customShow?: boolean
+  show?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
@@ -157,7 +167,9 @@ const props = withDefaults(defineProps<Props>(), {
   required: false,
   clearable: true,
   enableTime: false,
-  size: 'md'
+  size: 'md',
+  customShow: false,
+  show: false
 })
 
 const emit = defineEmits<{
@@ -165,6 +177,7 @@ const emit = defineEmits<{
   change: [value: string | Date | null]
   focus: [event: FocusEvent]
   blur: [event: FocusEvent]
+  close: []
 }>()
 
 const inputId = ref(`datepicker-${Math.random().toString(36).substr(2, 9)}`)
@@ -174,6 +187,7 @@ const showPicker = ref(false)
 const focusedInput = ref(false)
 const isOpening = ref(false)
 const errorSon = ref('')
+const hideDate = ref(false)
 
 // 当前显示的年月
 const currentYear = ref(new Date().getFullYear())
@@ -491,7 +505,12 @@ function confirmSelection() {
 }
 
 function closePicker() {
-  showPicker.value = false
+  if (props.customShow) {
+    console.log("???")
+    emit("close")
+  } else {
+    showPicker.value = false
+  }
 }
 
 function handleClickOutside(event: MouseEvent) {
@@ -505,8 +524,10 @@ function handleClickOutside(event: MouseEvent) {
     return
   }
 
-  // 点击在外部，关闭选择器
-  closePicker()
+  if (!props.customShow) {
+    // 点击在外部，关闭选择器
+    closePicker()
+  }
 }
 
 // 监听器
@@ -525,6 +546,12 @@ watch(() => props.modelValue, (newValue) => {
   }
   handleChange()
   modelValue.value = displayValue.value;
+}, { immediate: true })
+
+watch(() => props.show, (newValue) => {
+  if (props.customShow) {
+    showPicker.value = newValue
+  }
 }, { immediate: true })
 
 onMounted(() => {

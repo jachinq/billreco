@@ -28,7 +28,7 @@
     </div>
 
     <!-- 模板列表 -->
-    <div v-else class="grid grid-cols-4 sm:grid-cols-2 gap-2">
+    <div v-else class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 lg:grid-cols-6  gap-2">
       <button v-for="template in filteredTemplates" :key="template.id" type="button"
         class="w-full text-left px-3 py-2 hover:bg-muted focus:bg-muted focus:outline-none border border-card-secondary rounded-md"
         @click="handleSelect(template)">

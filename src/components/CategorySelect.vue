@@ -11,17 +11,14 @@
     </label>
 
     <!-- 分类选择容器 -->
-    <div class="flex flex-col gap-2">
+    <div class="flex flex-col gap-2 sm:gap-4">
       <!-- 一级分类选择 -->
-      <div class="flex-1">
-        <div class="text-xs text-text-muted mb-2">一级分类</div>
-        <div class="grid gap-2 grid-cols-5">
-          <button v-for="category in parentCategories" :key="category.id" type="button" :class="[
-            'p-1 border rounded-lg text-sm font-medium transition-colors text-center',
-            selectedParentId === category.id
-              ? 'border-info-border bg-info-bg text-info-text'
-              : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
-          ]" @click="selectParent(category.id)">
+      <div class="flex-1 bg-primary rounded-lg">
+        <!-- <div class="text-xs text-text-muted mb-2">一级分类</div> -->
+        <div class="grid gap-2 grid-cols-5 p-2 sm:p-6">
+          <button v-for="category in parentCategories" :key="category.id" type="button"
+            class="rounded-lg py-2 text-sm font-medium transition-colors text-center text-text-secondary cursor-pointer hover:bg-info-bg/50 active:bg-info-bg/70"
+            :class="[selectedParentId === category.id ? 'bg-info-bg' : '']" @click="selectParent(category.id)">
             <div class="text-sm sm:text-lg mb-1">{{ category.icon || '图' }}</div>
             <span class="text-xs sm:text-sm">{{ category.name }}</span>
           </button>
@@ -29,15 +26,12 @@
       </div>
 
       <!-- 二级分类选择 -->
-      <div class="flex-1" v-if="childCategories.length > 0">
-        <div class="text-xs text-gray-500 mb-2">二级分类</div>
-        <div class="grid gap-2 grid-cols-6">
-          <button v-for="category in childCategories" :key="category.id" type="button" :class="[
-            'p-1 border rounded-lg text-sm font-medium transition-colors text-center',
-            selectedChildId === category.id
-              ? 'border-info-border bg-info-bg text-info-text'
-              : 'border-secondary bg-primary text-text-secondary hover:bg-muted'
-          ]" @click="selectChild(category.id)">
+      <div class="flex-1 bg-primary rounded-lg" v-if="childCategories.length > 0">
+        <!-- <div class="text-xs text-gray-500 mb-2">二级分类</div> -->
+        <div class="grid gap-2 grid-cols-5 p-2 sm:p-6">
+          <button v-for="category in childCategories" :key="category.id" type="button"
+            class="rounded-lg py-2 text-sm font-medium transition-colors text-center text-text-secondary cursor-pointer hover:bg-info-bg/50 active:bg-info-bg/70"
+            :class="[selectedChildId === category.id ? 'bg-info-bg' : '']" @click="selectChild(category.id)">
             <div class="text-sm sm:text-lg mb-1">{{ category.icon }}</div>
             <div class="text-xs sm:text-sm">{{ category.name }}</div>
           </button>
@@ -49,16 +43,16 @@
     </div>
 
     <!-- 当前选择显示 -->
-    <div v-if="selectedDisplay" class="flex justify-between text-sm text-text-muted bg-primary rounded p-2">
+    <div v-if="selectedDisplay" class="flex justify-between text-sm text-text-muted rounded">
       已选择：{{ selectedDisplay }}
 
       <!-- 清空选择按钮 -->
-      <div v-if="selectedParentId || selectedChildId" class="flex justify-end">
+      <!-- <div v-if="selectedParentId || selectedChildId" class="flex justify-end">
         <button type="button" class="text-sm text-text-secondary hover:text-text-muted underline cursor-pointer"
           @click="clearSelection">
           清空选择
         </button>
-      </div>
+      </div> -->
     </div>
 
 
@@ -151,12 +145,12 @@ function selectChild(childId: string) {
   emitChange()
 }
 
-// 清空选择
-function clearSelection() {
-  selectedParentId.value = undefined
-  selectedChildId.value = undefined
-  emitChange()
-}
+// // 清空选择
+// function clearSelection() {
+//   selectedParentId.value = undefined
+//   selectedChildId.value = undefined
+//   emitChange()
+// }
 
 // 发出变化事件
 function emitChange() {

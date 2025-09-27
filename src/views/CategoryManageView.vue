@@ -124,7 +124,7 @@
               <!-- 子分类操作按钮 -->
               <div class="flex items-center space-x-2">
 
-                <div class="relative">
+                <div class="relative" >
                   <BaseButton type="secondary" size="sm" @click="toggleCategoryMenu(child.id)">
                     <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20">
                       <path
@@ -398,9 +398,11 @@ import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import CategoryIcon from '@/components/CategoryIcon.vue'
 import { iconMap } from '@/components/icon'
 import BaseRadioGroup from '@/components/BaseRadioGroup.vue'
+import { useStatisticsStore } from '@/stores'
 
 const router = useRouter()
 const categoryStore = useCategoryStore()
+const statisticsStore = useStatisticsStore()
 
 // 页面状态
 const activeCategoryType = ref<'expense' | 'income'>('expense')
@@ -518,43 +520,6 @@ const selectedTransferCategory = computed(() => {
   return categoryStore.getCategoryById(transferToCategoryId.value)
 })
 
-// 初始化
-onMounted(async () => {
-  console.log('组件挂载，开始获取分类数据')
-  try {
-    await categoryStore.fetchCategories()
-    console.log('分类数据获取完成:', categoryStore.categories)
-  } catch (error) {
-    console.error('获取分类数据失败:', error)
-  }
-
-  // 点击外部关闭菜单
-  document.addEventListener('click', handleClickOutside)
-})
-
-onUnmounted(() => {
-  document.removeEventListener('click', handleClickOutside)
-})
-
-// 监听分类类型切换
-watch(activeCategoryType, (newType, oldType) => {
-  console.log('分类类型切换:', { from: oldType, to: newType })
-  console.log('当前分类数据:', categoryStore.categories)
-})
-
-// 监听categoryStore.categories的变化
-watch(
-  () => categoryStore.categories,
-  (newCategories, oldCategories) => {
-    console.log('categoryStore.categories数据变化:', {
-      old: oldCategories?.length,
-      new: newCategories?.length,
-      data: newCategories
-    })
-  },
-  { deep: true, immediate: true }
-)
-
 // 方法
 function handleClickOutside(event: Event) {
   const target = event.target as HTMLElement
@@ -605,17 +570,21 @@ function handleViewCategoryBills(category: Category) {
 }
 
 async function handleViewCategoryStats(category: Category) {
-  try {
-    showStatsModal.value = true
-    categoryStats.value = null
-    activeMenuCategoryId.value = null
+  // try {
+  //   showStatsModal.value = true
+  //   categoryStats.value = null
+  //   activeMenuCategoryId.value = null
 
-    const stats = await categoryApi.getCategoryStatDetail(category.id)
-    categoryStats.value = stats
-  } catch (error) {
-    console.error('获取分类统计失败:', error)
-    errorMsg.value = String(error)
-  }
+  //   const stats = await categoryApi.getCategoryStatDetail(category.id)
+  //   categoryStats.value = stats
+  // } catch (error) {
+  //   console.error('获取分类统计失败:', error)
+  //   errorMsg.value = String(error)
+  // }
+  const parentId = category.parent_id || 0;
+  const level = parentId === 0 ? 'first' : 'second';
+  const url = `/category-stats?id=${category.id}&type=${category.category_type}&level=${level}`
+  router.push(url)
 }
 
 function handleTransferBills(category: Category) {
@@ -743,4 +712,44 @@ function closeCategoryModal() {
   }
   categoryFormErrors.value = {}
 }
+
+// 监听分类类型切换
+watch(activeCategoryType, (newType, oldType) => {
+  console.log('分类类型切换:', { from: oldType, to: newType })
+  console.log('当前分类数据:', categoryStore.categories)
+})
+
+// 监听categoryStore.categories的变化
+watch(
+  () => categoryStore.categories,
+  (newCategories, oldCategories) => {
+    console.log('categoryStore.categories数据变化:', {
+      old: oldCategories?.length,
+      new: newCategories?.length,
+      data: newCategories
+    })
+  },
+  { deep: true, immediate: true }
+)
+
+// 初始化
+onMounted(async () => {
+  console.log('组件挂载，开始获取分类数据')
+  try {
+    await categoryStore.fetchCategories()
+    console.log('分类数据获取完成:', categoryStore.categories)
+  } catch (error) {
+    console.error('获取分类数据失败:', error)
+  }
+
+  statisticsStore.fetchCategoryStats(undefined, undefined, true) // 分类统计数据
+  statisticsStore.fetchCategoryStats(); // 分类统计数据
+
+  // 点击外部关闭菜单
+  document.addEventListener('click', handleClickOutside)
+})
+
+onUnmounted(() => {
+  document.removeEventListener('click', handleClickOutside)
+})
 </script>
