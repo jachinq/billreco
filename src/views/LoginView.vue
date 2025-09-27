@@ -105,6 +105,7 @@ import { useAuthStore } from '@/stores/auth'
 import type { LoginForm } from '@/types'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseButton from '@/components/BaseButton.vue'
+import { storage } from '@/utils'
 
 const router = useRouter()
 const authStore = useAuthStore()
@@ -185,13 +186,7 @@ function fillDemoAccount() {
   form.password = 'demo123'
 }
 
-// 引入主题
-import { useThemeStore } from '@/stores'
-import { storage } from '@/utils'
-const themeStore = useThemeStore()
 onMounted(() => {
-  themeStore.initialize()
-
   if (storage.get('username')) {
     form.username = storage.get('username') || ''
     rememberMe.value = true

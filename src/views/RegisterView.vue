@@ -92,7 +92,7 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
 import type { RegisterForm } from '@/types'
@@ -194,11 +194,4 @@ async function handleRegister() {
     loading.value = false
   }
 }
-
-// 引入主题
-import { useThemeStore } from '@/stores'
-const themeStore = useThemeStore()
-onMounted(() => {
-  themeStore.initialize()
-})
 </script>

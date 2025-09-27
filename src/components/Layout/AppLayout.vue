@@ -98,12 +98,10 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { RouterLink, useRouter } from 'vue-router'
-import { useThemeStore } from '@/stores/theme'
 import BaseButton from '@/components/BaseButton.vue'
 import { iconMap, type IconType } from '@/components/icon'
 
 const router = useRouter()
-const themeStore = useThemeStore()
 
 const showUserMenu = ref(false)
 
@@ -137,8 +135,6 @@ function handleClickOutside(event: MouseEvent) {
 
 onMounted(() => {
   document.addEventListener('click', handleClickOutside)
-  // 初始化主题
-  themeStore.initialize()
 })
 
 onUnmounted(() => {

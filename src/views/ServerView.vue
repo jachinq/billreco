@@ -25,8 +25,7 @@
           <BaseInput v-model="form.online_server" type="text" label="正式服务器地址" placeholder="请输入外网使用的服务器地址"
             :error="errors.online_server" />
 
-          <BaseRadioGroup label="网络环境"
-            model-value="system"
+          <BaseRadioGroup label="网络环境" model-value="system"
             :options="[{ label: '内网', value: 'inner' }, { label: '外网', value: 'outer' }, { label: '系统检测', value: 'system' }]"
             layout="horizontal" @change="handleNetworkChange" />
         </div>
@@ -52,16 +51,24 @@
 </template>
 
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { reactive, ref } from 'vue'
 import { useAuthStore } from '@/stores/auth'
 import type { ServerForm } from '@/types'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import { formatUrl, getNetworkConfig, setNetworkConfig } from '@/utils/request'
+import request, { apiClient } from '@/utils/request'
+import BaseRadioGroup from '@/components/BaseRadioGroup.vue'
 
 const authStore = useAuthStore()
 
 const errorMessage = ref('')
+const isInner = ref(false)
+const debugInfo = ref<{
+  ping?: number
+  step?: string
+  error?: string
+}>({})
 
 const defaultConfig = getNetworkConfig();
 // 表单数据
@@ -113,19 +120,6 @@ async function handleSubmit() {
   }
 }
 
-// 引入主题
-import { useThemeStore } from '@/stores'
-import request, { apiClient } from '@/utils/request'
-import BaseRadioGroup from '@/components/BaseRadioGroup.vue'
-
-const themeStore = useThemeStore()
-const isInner = ref(false)
-const debugInfo = ref<{
-  ping?: number
-  step?: string
-  error?: string
-}>({})
-
 // 网络环境切换
 async function handleNetworkChange(value: string | number) {
   let url = ''
@@ -138,7 +132,7 @@ async function handleNetworkChange(value: string | number) {
   debugInfo.value.step = '正在检测网络环境...'
   debugInfo.value.ping = undefined
   debugInfo.value.error = undefined
-  
+
   request.defaults.baseURL = formatUrl(url)
   const result = await apiClient.ping(formatUrl(url))
   isInner.value = result.isInner
@@ -148,9 +142,4 @@ async function handleNetworkChange(value: string | number) {
     error: result.error,
   }
 }
-
-onMounted(async () => {
-  themeStore.initialize()
-  handleNetworkChange('system');
-})
 </script>
