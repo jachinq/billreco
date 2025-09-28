@@ -36,12 +36,8 @@
             添加第一笔账单
           </BaseButton>
         </div>
-
-        <!-- <div v-else class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 sm:gap-3"> -->
-        <!-- <BillCard v-for="bill in billStore.curentMonthBills" :key="bill.id" :bill="bill"
-            @click="handleBillClick" /> -->
-        <BillList :bills="billStore.curentMonthBills" />
-        <!-- </div> -->
+        
+        <BillList v-else :bills="billStore.curentMonthBills" />
       </div>
     </div>
 

@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref } from 'vue'
-import type { MonthlyStats, TrendData, CategoryStats } from '@/types'
+import type { MonthlyStats, TrendData, CategoryStats, MonthlyAccetStats } from '@/types'
 import * as statisticsApi from '@/api/statistics'
 
 export const useStatisticsStore = defineStore('statistics', () => {
@@ -12,6 +12,7 @@ export const useStatisticsStore = defineStore('statistics', () => {
     balance: 0,
     bill_count: 0,
   })
+  const monthlyAccetsStats = ref<MonthlyAccetStats[]>([])
   const monthlyStats = ref<MonthlyStats[]>([])
   const trendData = ref<TrendData[]>([])
   const categoryStats = ref<{
@@ -151,6 +152,18 @@ export const useStatisticsStore = defineStore('statistics', () => {
     }
   }
 
+  // 获取月度资产统计
+  async function getMonthlyAssetStats(): Promise<MonthlyAccetStats[]> {
+    loading.value = true
+    try {
+      const data = await statisticsApi.getMonthlyAssetStats()
+      monthlyAccetsStats.value = data
+      return data
+    } finally {
+      loading.value = false
+    }
+  }
+
   return {
     // 状态
     loading,
@@ -158,6 +171,7 @@ export const useStatisticsStore = defineStore('statistics', () => {
     monthlyStats,
     trendData,
     categoryStats,
+    monthlyAccetsStats,
 
     // 方法
     fetchOverviewStats,
@@ -168,5 +182,6 @@ export const useStatisticsStore = defineStore('statistics', () => {
     refreshAllStats,
     calculateChange,
     formatChartData,
+    getMonthlyAssetStats,
   }
 })

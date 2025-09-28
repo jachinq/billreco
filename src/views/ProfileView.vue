@@ -256,7 +256,6 @@
 import { ref, computed, reactive, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '@/stores/auth'
-import { useBillStore } from '@/stores/bill'
 import { useAccountStore } from '@/stores/account'
 import { useCategoryStore } from '@/stores/category'
 import { formatDate, isValidEmail } from '@/utils'
@@ -267,12 +266,13 @@ import BaseModal from '@/components/BaseModal.vue'
 import BaseInput from '@/components/BaseInput.vue'
 import { iconMap } from '@/components/icon'
 import ThemeToggle from '@/components/ThemeToggle.vue'
+import { useStatisticsStore } from '@/stores'
 
 const router = useRouter()
 const authStore = useAuthStore()
-const billStore = useBillStore()
 const accountStore = useAccountStore()
 const categoryStore = useCategoryStore()
+const statisticsStore = useStatisticsStore()
 
 // 模态框状态
 const showPasswordModal = ref(false)
@@ -284,7 +284,7 @@ const passwordLoading = ref(false)
 const profileLoading = ref(false)
 
 // 统计数据
-const totalBills = ref(0)
+const totalBills = computed(() => statisticsStore.overviewStats.bill_count)
 const totalAccounts = computed(() => accountStore.accounts.length)
 const totalCategories = computed(() => categoryStore.categories.length)
 const usageDays = computed(() => {
@@ -455,9 +455,11 @@ function resetProfileForm() {
 }
 
 // 初始化
-onMounted(async () => {
+onMounted(() => {
   resetProfileForm()
-  const result = await billStore.searchBills({page: 1, pageSize: 1})
-  totalBills.value = result.stats.total
+  categoryStore.fetchCategories()
+  accountStore.fetchAccounts()
+  statisticsStore.fetchOverviewStats()
+  
 })
 </script>

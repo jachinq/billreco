@@ -45,3 +45,7 @@ export function getYearlyStats(year?: number): Promise<{
   const params = year ? { year } : {}
   return apiClient.get('/statistics/yearly', { params })
 }
+
+export function getMonthlyAssetStats() {
+  return apiClient.get('/statistics/assets')
+}

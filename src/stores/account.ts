@@ -44,13 +44,14 @@ export const useAccountStore = defineStore('account', () => {
 
   // 获取总资产
   async function fetchTotalAssets() {
+    loading.value = true
     try {
       const result = await accountApi.getTotalAssets()
       totalAssets.value = result.total
       // 同时更新账户列表
       accounts.value = result.accounts
-    } catch (error) {
-      console.error('获取总资产失败:', error)
+    } finally {
+      loading.value = false
     }
   }
 

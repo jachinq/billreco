@@ -21,6 +21,16 @@ export interface Account {
   updated_at: string
 }
 
+// 账户类型记录
+export interface AccountRecord {
+  id: string
+  name: string
+  description?: string
+  balance: number
+  date: string
+  created_at: string
+}
+
 // 分类类型
 export interface Category {
   id: string
@@ -69,6 +79,12 @@ export interface MonthlyStats {
   expense: number
   income: number
   balance: number
+}
+
+export interface MonthlyAccetStats {
+  month: string
+  balance: number
+  accounts: AccountRecord[]
 }
 
 export interface TrendData {

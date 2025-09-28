@@ -36,15 +36,16 @@
         </div>
 
         <div class="p-2 sm:p-6 space-y-4">
-          <div v-for="category in secondCategoryStatList" :key="category.category_id" class="relative"
+          <div v-for="category in secondCategoryStatList" :key="category.category_id"
             @click="category.showDetail = !category.showDetail">
             <StatDetailCard :category="category" :type="type" />
           </div>
         </div>
       </div>
 
-      <BillCard v-for="bill in categoryStat?.bills" :key="bill.id" :bill="bill" />
-        <BackToTop />
+      <div>
+        <BillList :bills="categoryStat?.bills || []" />
+      </div>
 
     </div>
 
@@ -54,13 +55,12 @@
 <script setup lang="ts">
 
 import { iconMap } from '@/components/icon'
-import BillCard from '@/components/BillCard.vue'
 import { computed, ref, watch } from 'vue'
 import { useStatisticsStore } from '@/stores'
 import { useRoute } from 'vue-router'
 import { formatAmount } from '@/utils'
 import StatDetailCard from '@/components/StatDetailCard.vue'
-import BackToTop from '@/components/BackToTop.vue'
+import BillList from '@/components/BillList.vue'
 
 const statisticsStore = useStatisticsStore();
 const route = useRoute()

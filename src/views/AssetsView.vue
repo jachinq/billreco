@@ -40,16 +40,11 @@
 
     <!-- 账户列表 -->
     <div class="bg-primary rounded-lg shadow-sm border border-secondary">
-      <div class="p-4 sm:p-6 border-b border-card-secondary">
-        <div class="flex items-center justify-between">
-          <h2 class="text-md sm:text-lg font-semibold text-text-primary">账户</h2>
-          <div class="flex items-center space-x-2">
-            <!-- 搜索 -->
-            <BaseInput v-model="searchQuery" type="text" placeholder="搜索账户..." size="sm" clearable />
-            <!-- 筛选 -->
-            <BaseSelect v-model="filterType" :options="accountTypeFilterOptions" size="sm" />
-          </div>
-        </div>
+      <div class="p-4 sm:p-6 border-b border-card-secondary flex items-center justify-between">
+        <!-- 搜索 -->
+        <BaseInput v-model="searchQuery" type="text" placeholder="搜索账户" size="sm" clearable />
+        <!-- 筛选 -->
+        <BaseSelect v-model="filterType" :options="accountTypeFilterOptions" size="sm" />
       </div>
 
       <div class="p-2 sm:p-6">
@@ -81,7 +76,7 @@
       <ChartCard title="账户资产分布" type="doughnut" :data="assetDistributionData" :options="pieChartOptions">
         <template #legend>
           <div class="grid grid-cols-1 gap-2 text-sm">
-            <div v-for="account in accountStore.accounts" :key="account.id" class="flex items-center justify-between">
+            <div v-for="account in accountStore.accounts.sort((a, b) => b.balance - a.balance)" :key="account.id" class="flex items-center justify-between">
               <div class="flex items-center space-x-2">
                 <div class="w-3 h-3 rounded-full" :style="{ backgroundColor: account.color }"></div>
                 <span>{{ account.name }}</span>
@@ -197,8 +192,8 @@ const assetDistributionData = computed(() => {
 // 余额趋势数据（示例数据）
 const balanceTrendData = computed(() => {
   // 这里应该从后端获取历史余额数据
-  const labels = ['1月', '2月', '3月', '4月', '5月', '6月']
-  const data = [10000, 12000, 11500, 13000, 14500, accountStore.totalAssets]
+  const labels = statisticsStore.monthlyAccetsStats.map(item => item.month)
+  const data = statisticsStore.monthlyAccetsStats.map(item => item.balance)
 
   return {
     labels,
@@ -283,5 +278,6 @@ async function handleDeleteAccount(account: Account) {
 onMounted(() => {
   accountStore.fetchTotalAssets()
   statisticsStore.fetchOverviewStats()
+  statisticsStore.getMonthlyAssetStats()
 })
 </script>
