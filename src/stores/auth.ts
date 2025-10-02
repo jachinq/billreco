@@ -57,7 +57,7 @@ export const useAuthStore = defineStore('auth', () => {
       return userData
     } catch (error) {
       // 如果获取用户信息失败，清除token
-      logout()
+      // logout()
       throw error
     } finally {
       loading.value = false

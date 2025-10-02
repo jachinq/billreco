@@ -47,7 +47,7 @@
                 <div class="text-sm text-text-muted">管理收支分类</div>
               </div>
             </div>
-            <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
+            <component :is="iconMap.arrowRight" class="w-5 h-5 fill-text-muted" />
           </button>
 
 
@@ -66,7 +66,7 @@
                 <div class="text-sm text-text-muted">管理快速新增账单的模板</div>
               </div>
             </div>
-            <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
+            <component :is="iconMap.arrowRight" class="w-5 h-5 fill-text-muted" />
           </button>
 
           <button
@@ -84,7 +84,7 @@
                 <div class="text-sm text-text-muted">管理所有的账户</div>
               </div>
             </div>
-            <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
+            <component :is="iconMap.arrowRight" class="w-5 h-5 fill-text-muted" />
           </button>
         </div>
       </div>
@@ -110,7 +110,7 @@
                 <div class="text-sm text-text-muted">更改您的登录密码</div>
               </div>
             </div>
-            <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
+            <component :is="iconMap.arrowRight" class="w-5 h-5 fill-text-muted" />
           </button>
 
           <button
@@ -128,7 +128,7 @@
                 <div class="text-sm text-text-muted">编辑用户名和邮箱</div>
               </div>
             </div>
-            <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
+            <component :is="iconMap.arrowRight" class="w-5 h-5 fill-text-muted" />
           </button>
 
           <ThemeToggle />
@@ -149,7 +149,7 @@
                 <div class="text-sm text-text-muted">配置后台服务器地址</div>
               </div>
             </div>
-            <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
+            <component :is="iconMap.arrowRight" class="w-5 h-5 fill-text-muted" />
           </router-link>
 
           <button
@@ -167,7 +167,7 @@
                 <div class="text-sm text-text-muted">导出所有账单数据</div>
               </div>
             </div>
-            <component :is="iconMap.arrowRight" class="w-5 h-5 text-text-muted" />
+            <component :is="iconMap.arrowRight" class="w-5 h-5 fill-text-muted" />
           </button>
         </div>
       </div>

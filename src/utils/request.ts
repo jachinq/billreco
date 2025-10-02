@@ -116,7 +116,8 @@ class ApiClient {
   async ping(url: string) {
     const start = Date.now();
     try {
-      const request: AxiosInstance = axios.create({ timeout: 10000 })
+      const timeout = 10000; // 超时时间，内网不应该超过 1s 都未响应的
+      const request: AxiosInstance = axios.create({ timeout }) 
 
       // 尝试访问一个轻量级接口或资源
       await request.head(`${url}/ping`);
@@ -126,7 +127,7 @@ class ApiClient {
       // 如果响应时间短于阈值（如 1000ms），则认为在内网
       return {
         duration,
-        isInner: duration < 1000,
+        isInner: duration < timeout,
         error: ''
       };
     } catch (e) {

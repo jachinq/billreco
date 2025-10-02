@@ -49,7 +49,7 @@ import { computed, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useBillStore } from '@/stores/bill'
 import { useStatisticsStore } from '@/stores/statistics'
-import { formatAmount } from '@/utils'
+import { formatAmount, getMonthEnd, getMonthStart } from '@/utils'
 import LoadingSpinner from '@/components/LoadingSpinner.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import BillList from '@/components/BillList.vue'
@@ -89,9 +89,10 @@ const stats = computed(() => {
 // 页面初始化
 onMounted(async () => {
   try {
+    // 加载本月账单
     await Promise.all([
       billStore.fetchCurrentMonthBills(),
-      statisticsStore.fetchOverviewStats(),
+      statisticsStore.fetchOverviewStats(getMonthStart(), getMonthEnd()),
     ])
   } catch (error) {
     console.error('初始化数据失败:', error)

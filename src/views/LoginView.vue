@@ -1,5 +1,10 @@
 <template>
-  <div class="min-h-screen flex items-center justify-center bg-primary py-12 px-4 sm:px-6 lg:px-8">
+<div v-if="networkChecking" class="min-h-screen flex items-center justify-center bg-primary py-12 px-4 sm:px-6 lg:px-8 flex-col">
+  <span>检查网络环境中，请稍候...</span>
+  <LoadingSpinner/>
+</div>
+
+  <div v-else class="min-h-screen flex items-center justify-center bg-primary py-12 px-4 sm:px-6 lg:px-8">
     <div class="max-w-md w-full space-y-8">
       <!-- 头部 -->
       <div class="text-center">
@@ -106,9 +111,12 @@ import type { LoginForm } from '@/types'
 import BaseInput from '@/components/BaseInput.vue'
 import BaseButton from '@/components/BaseButton.vue'
 import { storage } from '@/utils'
+import { checkNetwork } from '@/utils/request'
+import LoadingSpinner from '@/components/LoadingSpinner.vue'
 
 const router = useRouter()
 const authStore = useAuthStore()
+const networkChecking = ref(false)
 
 const errorMessage = ref('')
 const rememberMe = ref(false)
@@ -186,10 +194,20 @@ function fillDemoAccount() {
   form.password = 'demo123'
 }
 
-onMounted(() => {
+onMounted(async () => {
   if (storage.get('username')) {
     form.username = storage.get('username') || ''
     rememberMe.value = true
+  }
+
+  networkChecking.value = true
+  await checkNetwork()
+  networkChecking.value = false
+
+  // 有的话则直接发起登录请求
+  if (authStore.token) {
+    await authStore.initialize()
+    router.push('/')
   }
 })
 </script>
