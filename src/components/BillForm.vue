@@ -64,7 +64,7 @@
 
     <!-- 金额 -->
     <div class="px-2 sm:px-4 mt-2 mb-6">
-      <Calculator :initial-value="form.amount" :precision="2" :confirm-label="isEdit ? '更新' : '完成'"
+      <Calculator :initial-value="form.amount" :precision="2" :loading="loading" :confirm-label="isEdit ? '更新' : '完成'"
         @result="handleResult" @confirm="handleSubmit" @input="errors.amount = ''">
         <template #before>
           <!-- 备注 -->

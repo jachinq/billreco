@@ -139,7 +139,6 @@
         <BasePagination :current-page="pagination.page" :page-size="pagination.pageSize" :total="pagination.total"
           :total-pages="pagination.totalPages" @page-change="handlePageChange" />
 
-        <BackToTop v-if="bills.length > 0" />
       </div>
     </div>
 
@@ -165,7 +164,6 @@ import BaseRadioGroup from '@/components/BaseRadioGroup.vue'
 import BasePagination from '@/components/BasePagination.vue'
 import { iconMap } from '@/components/icon'
 import DatePicker from '@/components/DatePicker.vue'
-import BackToTop from '@/components/BackToTop.vue'
 
 const route = useRoute()
 const billStore = useBillStore()

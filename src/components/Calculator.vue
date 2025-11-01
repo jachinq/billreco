@@ -30,9 +30,14 @@
         {{ btn.label }}
       </button>
       <button
-        class="py-3 px-4 bg-info-bg hover:bg-info-bg/50 active:bg-info-bg/80 text-text-secondary rounded-lg font-medium transition-colors cursor-pointer"
+        class="py-3 px-4 bg-info-bg hover:bg-info-bg/50 active:bg-info-bg/70 text-text-secondary rounded-lg font-medium transition-colors cursor-pointer flex items-center justify-center"
         @click.stop.prevent="calculate">
-        {{ confirmLabel }}
+        <template v-if="loading">
+          <div class="animate-spin rounded-full border-current border-t-transparent" :style="{width: '1em', height: '1em', borderWidth: '2px'}"></div>
+        </template>
+        <template v-else>
+          {{ confirmLabel }}
+        </template>
       </button>
     </div>
 
@@ -51,13 +56,15 @@ interface Props {
   precision?: number // 小数位精度
   showTips?: boolean
   confirmLabel?: string
+  loading?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
   initialValue: '0',
   precision: 2,
   showTips: false,
-  confirmLabel: '完成'
+  confirmLabel: '完成',
+  loading: false
 })
 
 const emit = defineEmits<{
