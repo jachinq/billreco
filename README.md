@@ -67,6 +67,10 @@ pnpm tauri android build
 
 构建完后apk包在 `src-tauri\gen\android\app\build\outputs\apk\universal\release` 目录下。
 
+如：
+
+E:\code\rust\tauri\billreco\src-tauri\gen\android\app\build\outputs\apk\universal\release
+
 3. 手动签名
 
 先进入到签名工具路径下

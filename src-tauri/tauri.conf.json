@@ -1,7 +1,7 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
   "productName": "billreco",
-  "version": "1.2.5",
+  "version": "1.2.6",
   "identifier": "com.jachin.billreco",
   "build": {
     "beforeDevCommand": "pnpm dev",

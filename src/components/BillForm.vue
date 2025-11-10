@@ -98,7 +98,7 @@
   <!-- 账户弹窗 -->
   <BaseModal :model-value="showAccountModal" title="账户选择" @close="showAccountModal = false">
     <BaseRadioGroup v-model="form.account_id" :options="accountOptions" label="账户" placeholder="请选择账户" required
-      :error="errors.accountId" variant="card" layout="vertical" size="md"
+      :error="errors.accountId" variant="button" layout="vertical" size="md"
       @change="showAccountModal = false; errors.accountId = ''" />
   </BaseModal>
 
@@ -117,8 +117,8 @@
         class="block w-full text-sm sm:text-base border border-muted rounded-md shadow-sm px-3 py-2 focus:outline-none focus:ring-1 focus:ring-blue-500 focus:border-blue-500"
         placeholder="填写备注"></textarea>
       <div class="grid grid-cols-2 gap-2">
-        <BaseButton type="danger" size="sm" @click="form.description = ''">清空</BaseButton>
-        <BaseButton type="primary" size="sm" @click="showDescriptionModal = false">关闭</BaseButton>
+        <BaseButton type="danger" size="sm" @click="form.description = '';showDescriptionModal = false">清空</BaseButton>
+        <BaseButton type="primary" size="sm" @click="showDescriptionModal = false">确认</BaseButton>
       </div>
     </div>
   </BaseModal>
@@ -132,7 +132,7 @@
 
 <script setup lang="ts">
 
-import { reactive, computed, watch, ref } from 'vue'
+import { reactive, computed, watch, ref, onMounted } from 'vue'
 import { useCategoryStore } from '@/stores/category'
 import { useAccountStore } from '@/stores/account'
 import type { Bill, BillFormType, Template } from '@/types'
@@ -304,7 +304,7 @@ function validateForm(): boolean {
   let isValid = true
 
   // 验证金额
-  if (!form.amount || !isValidAmount(form.amount)) {
+  if (!form.amount || !isValidAmount(form.amount) || form.amount === 0) {
     errors.amount = '请输入有效的金额'
     isValid = false
   }
@@ -432,4 +432,9 @@ function handleSubmit() {
     emit('submit', { ...form })
   }
 }
+
+onMounted(() => {
+  accountStore.fetchAccounts()
+  categoryStore.fetchCategories()
+})
 </script>

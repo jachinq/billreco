@@ -48,7 +48,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onUnmounted, watch } from 'vue'
+import { ref, onMounted, onUnmounted, watch, nextTick } from 'vue'
 // import BaseButton from './BaseButton.vue'
 
 interface Props {
@@ -132,7 +132,7 @@ buttons.forEach(btn => {
     btn.onClick = calculate
   }
 
-  btn.class += ' cursor-pointer'
+  btn.class += ' cursor-pointer select-none'
 })
 
 // 处理输入
@@ -160,8 +160,24 @@ function handleNumberInput(value: string) {
       return
     }
   }
-  if (expressionShow.value === '0') {
-    expressionShow.value = ''
+
+  // 处理输入小数点
+  if (value === '.') {
+    // 判断第一个数字是否还能输入小数点
+    if (onlyOne && String(f).indexOf('.') != -1) {
+      return
+    }
+    // 判断第二个数字是否还能输入小数点
+    if (!onlyOne && String(s).indexOf('.') != -1) {
+      return
+    }
+  }
+
+  // 处理输入0
+  if (value === '0') {
+    if (expressionShow.value === '0') {
+      return
+    }
   }
   expressionShow.value += value
 }
@@ -178,7 +194,9 @@ function handleOperatorInput(op: '+' | '-') {
   if (exp.indexOf('+') > 0 || exp.indexOf('-') > 0) {
     calculate()
   }
-  expressionShow.value += op
+  nextTick(() => {
+    expressionShow.value = expressionShow.value + op
+  })
 }
 
 // 计算结果
@@ -188,6 +206,7 @@ function calculate() {
 
   if (expressionShow.value.length <= 0) {
     console.log('express is empty')
+    emit('result', 0)
     return
   }
   if (expressionShow.value.endsWith('+') || expressionShow.value.endsWith('-')) {
@@ -296,13 +315,15 @@ function parseNumber() {
     }
     const nums = exp.split(op);
     console.log('cal split', nums)
-    const f = Number((isMinus + nums[0]).trim());
-    const s = Number(nums[1].trim());
+    const fStr = isMinus + nums[0];
+    const sStr = nums[1];
+    const f = Number(fStr);
+    const s = Number(sStr);
     return {
-      f, s, op, onlyOne: false
+      f, s, op, onlyOne: false, fStr, sStr
     }
   }
-  return { f: num, s: 0, op: '', onlyOne: true }
+  return { f: num, s: 0, op: '', onlyOne: true, fStr: String(num), sStr: '' }
 }
 
 // 处理键盘事件
@@ -332,8 +353,17 @@ function handleKeyDown(event: KeyboardEvent) {
   else if (key === '-') {
     handleInput('-', 'operator')
   }
-  // 等号或回车
-  else if (key === '=' || key === 'Enter') {
+  // 等号
+  else if (key === '=') {
+    calculate()
+  }
+  // 回车
+  else if (key === 'Enter') {
+    if (confirmLabel.value === '=') {
+      isCalculating.value = true
+    } else {
+      isCalculating.value = false
+    }
     calculate()
   }
   // 退格键
