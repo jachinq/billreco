@@ -39,6 +39,11 @@ export function getMonthEnd(): string {
   return dayjs().endOf('month').format('YYYY-MM-DD')
 }
 
+// 获取本月最后一天
+export function addDay(date: string | Date, days: number): string {
+  return dayjs(date).add(days, 'day').format('YYYY-MM-DD')
+}
+
 // 获取相对时间
 export function getRelativeTime(date: string | Date): string {
   const now = dayjs()

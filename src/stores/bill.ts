@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { Bill, BillFormType, BillQueryParams, TopBill } from '@/types'
 import * as billApi from '@/api/bill'
-import { getMonthEnd, getMonthStart } from '@/utils'
+import { addDay, getMonthEnd, getMonthStart } from '@/utils'
 
 export const useBillStore = defineStore('bill', () => {
   // 状态
@@ -33,7 +33,7 @@ export const useBillStore = defineStore('bill', () => {
     try {
       const params: BillQueryParams = {
         startDate: getMonthStart(),
-        endDate: getMonthEnd(),
+        endDate: addDay(getMonthEnd(), 1),
         page: 1,
         pageSize: -1
       }
