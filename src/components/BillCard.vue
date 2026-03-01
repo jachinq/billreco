@@ -2,12 +2,12 @@
   <div class="p-4 cursor-pointer bg-card-primary hover:bg-card-secondary select-none" @click="handleClick">
     <div class="flex items-center justify-between">
       <!-- 左侧信息 -->
-      <div class="flex items-center space-x-3">
+      <div class="flex items-center space-x-3 flex-1 min-w-0">
         <!-- 分类图标 -->
         <CategoryIcon :category="bill.category" />
 
         <!-- 账单信息 -->
-        <div class="flex-1 min-w-0">
+        <div class="flex-1 min-w-0 max-w-[60%]">
           <div class="flex items-center space-x-2">
             <h3 class="text-base sm:text-lg font-medium text-text-primary truncate">
               {{ bill.category?.name || getBillTypeName(bill.bill_type) }}
@@ -15,14 +15,14 @@
           </div>
 
           <!-- 备注 -->
-          <p v-if="bill.description" class="mt-1 text-xs sm:text-sm text-text-muted truncate">
+          <p v-if="bill.description" class="mt-1 text-xs sm:text-sm text-text-muted line-clamp-2">
             {{ bill.description }}
           </p>
         </div>
       </div>
 
       <!-- 右侧金额 -->
-      <div class="text-right flex flex-col items-end">
+      <div class="text-right flex flex-col items-end shrink-0">
 
         <div :class="['text-sm sm:text-lg font-semibold flex gap-1 items-center', amountColorClass]">
           <span class="text-xs text-text-muted">{{ getBillTypeName(bill.bill_type) }}</span>

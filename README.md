@@ -46,14 +46,9 @@
 前后端分离的项目，封装一个单独的工具来统一管理对后端接口的请求，接口为  restful 风格。
 
 
-
-
-
-
-
 ## 开发
 
-1. 修改 apk 版本号，修改下面配置文件钟的 version 字段
+1. 修改 apk 版本号，修改下面配置文件中的 version 字段
 
 ```
 src-tauri\tauri.conf.json
@@ -64,6 +59,14 @@ src-tauri\tauri.conf.json
 ```
 pnpm tauri android build
 ```
+
+如果编译失败，提示
+
+```
+Creation symbolic link is not allowed for this system.
+```
+
+表明是权限不够，使用管理员权限重新执行编译命令即可。
 
 构建完后apk包在 `src-tauri\gen\android\app\build\outputs\apk\universal\release` 目录下。
 
@@ -102,3 +105,10 @@ keytool -printcert -jarfile app-signed.apk
 
 
 
+
+## 更新日志
+
+v1.2.7
+
+- 优化账单备注过长导致布局挤压问题
+- 修复主页每月月末当天的账单不显示的问题
