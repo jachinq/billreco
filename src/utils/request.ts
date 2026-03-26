@@ -116,7 +116,7 @@ class ApiClient {
   async ping(url: string) {
     const start = Date.now();
     try {
-      const timeout = 10000; // 超时时间，内网不应该超过 1s 都未响应的
+      const timeout = 500; // 超时时间，内网不应该超过 1s 都未响应的
       const request: AxiosInstance = axios.create({ timeout }) 
 
       // 尝试访问一个轻量级接口或资源
