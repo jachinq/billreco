@@ -118,6 +118,12 @@ export function isValidAmount(amount: string | number): boolean {
   return !isNaN(num)
 }
 
+// 验证金额为大于 0 的有限数值（账单金额、模板金额使用；账户余额允许负数，请用 isValidAmount）
+export function isPositiveAmount(amount: string | number): boolean {
+  const num = typeof amount === 'string' ? parseFloat(amount) : amount
+  return Number.isFinite(num) && num > 0
+}
+
 // 深度克隆0
 export function deepClone<T>(obj: T): T {
   return JSON.parse(JSON.stringify(obj))

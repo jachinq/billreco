@@ -178,8 +178,16 @@ async function handleDeleteAccount(account: Account) {
   if (confirmed) {
     try {
       await accountStore.deleteAccount(account.id)
-    } catch (error) {
+    } catch (error: any) {
       console.error('删除账户失败:', error)
+      // 例如账户仍有关联账单时，服务端会拒绝删除并返回原因
+      await $confirm({
+        title: '删除失败',
+        message: error?.message || '删除账户失败，请稍后重试',
+        type: 'warning',
+        confirmText: '知道了',
+        showCancel: false
+      })
     }
   }
 }

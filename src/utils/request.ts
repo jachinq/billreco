@@ -59,29 +59,36 @@ request.interceptors.response.use(
 
     if (error.response) {
       const { status } = error.response
+      // 优先使用服务端返回的具体错误信息
+      const serverMessage: string | undefined = error.response.data?.message
       switch (status) {
         case 400:
-          message = '请求参数错误'
+          message = serverMessage || '请求参数错误'
           break
         case 401:
-          message = '未授权，请重新登录'
-          localStorage.removeItem('token')
-          window.location.href = '/login'
-          break
-        case 403:
-          message = '没有权限访问'
-          break
-        case 404:
-          message = '请求的资源不存在'
-          break
-        case 500:
-          message = '服务器内部错误'
-          if (error.response.data) {
-            message = error.response.data.message
+          if (error.config?.url?.includes('/auth/login')) {
+            // 登录失败（用户名或密码错误），不是登录过期，留在登录页展示错误
+            message = serverMessage || '用户名或密码错误'
+          } else {
+            message = '未授权，请重新登录'
+            localStorage.removeItem('token')
+            window.location.href = '/login'
           }
           break
+        case 403:
+          message = serverMessage || '没有权限访问'
+          break
+        case 404:
+          message = serverMessage || '请求的资源不存在'
+          break
+        case 409:
+          message = serverMessage || '数据冲突'
+          break
+        case 500:
+          message = serverMessage || '服务器内部错误'
+          break
         default:
-          message = `请求失败: ${status}`
+          message = serverMessage || `请求失败: ${status}`
       }
     } else if (error.request) {
       message = '网络连接失败'

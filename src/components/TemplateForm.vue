@@ -133,7 +133,7 @@ import { reactive, computed, watch, ref } from 'vue'
 import { useCategoryStore } from '@/stores/category'
 import { useAccountStore } from '@/stores/account'
 import type { Template, TemplateFormType } from '@/types'
-import { isValidAmount } from '@/utils'
+import { isPositiveAmount } from '@/utils'
 import BaseInput from './BaseInput.vue'
 import BaseSelect from './BaseSelect.vue'
 import BaseButton from './BaseButton.vue'
@@ -310,8 +310,8 @@ function validateForm(): boolean {
   }
 
   // 验证金额（如果填写了）
-  if (form.amount && !isValidAmount(form.amount)) {
-    errors.amount = '请输入有效的金额'
+  if (form.amount && !isPositiveAmount(form.amount)) {
+    errors.amount = '请输入大于 0 的金额'
     isValid = false
   }
 

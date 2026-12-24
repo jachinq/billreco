@@ -136,7 +136,7 @@ import { reactive, computed, watch, ref, onMounted } from 'vue'
 import { useCategoryStore } from '@/stores/category'
 import { useAccountStore } from '@/stores/account'
 import type { Bill, BillFormType, Template } from '@/types'
-import { formatDate, getTodayDateTime, isToday, isValidAmount } from '@/utils'
+import { formatDate, getTodayDateTime, isToday, isPositiveAmount } from '@/utils'
 import BaseButton from './BaseButton.vue'
 import CategorySelect from './CategorySelect.vue'
 import { useAuthStore } from '@/stores'
@@ -304,8 +304,8 @@ function validateForm(): boolean {
   let isValid = true
 
   // 验证金额
-  if (!form.amount || !isValidAmount(form.amount) || form.amount === 0) {
-    errors.amount = '请输入有效的金额'
+  if (!form.amount || !isPositiveAmount(form.amount)) {
+    errors.amount = '请输入大于 0 的金额'
     isValid = false
   }
 
