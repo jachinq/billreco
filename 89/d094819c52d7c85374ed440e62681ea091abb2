@@ -1,0 +1,24 @@
+src/components/BillForm.vue
+  h_265aca826d0575 139,307-308
+src/components/TemplateForm.vue
+  h_265aca826d0575 136,313-314
+src/utils/index.ts
+  h_265aca826d0575 121-126
+src/utils/request.ts
+  h_265aca826d0575 62-63,66,69-76,79,82-85,88,91
+src/views/AccountManageView.vue
+  h_265aca826d0575 181,183-190
+src/views/AssetsView.vue
+  h_265aca826d0575 268,270-277
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "89d094819c52d7c85374ed440e62681ea091abb2",
+  "prompts": {},
+  "humans": {
+    "h_265aca826d0575": {
+      "author": "Jachin <jachinq@163.com>"
+    }
+  }
+}
