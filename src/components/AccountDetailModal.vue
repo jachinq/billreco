@@ -39,6 +39,9 @@
         <BaseButton type="secondary" @click="handleClose">
           关闭
         </BaseButton>
+        <BaseButton type="secondary" @click="handleViewFlows">
+          查看流水
+        </BaseButton>
         <BaseButton type="primary" @click="handleEdit">
           编辑
         </BaseButton>
@@ -48,6 +51,7 @@
 </template>
 
 <script setup lang="ts">
+import { useRouter } from 'vue-router';
 import { iconMap, IconType } from './icon';
 import { Account } from '@/types';
 import { formatAmount, formatDate, getAccountTypeName } from '@/utils';
@@ -76,9 +80,18 @@ const emit = defineEmits<{
   edit: [account: Account | undefined]
 }>()
 
+const router = useRouter()
+
 function handleClose() {
   emit('update:modelValue', false)
   emit('close')
+}
+
+function handleViewFlows() {
+  if (!props.account) return
+  const accountId = props.account.id
+  handleClose()
+  router.push({ path: '/flows', query: { accountId: String(accountId) } })
 }
 
 function handleEdit() {

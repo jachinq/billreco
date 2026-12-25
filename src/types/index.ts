@@ -31,6 +31,69 @@ export interface AccountRecord {
   created_at: string
 }
 
+// 账户流水类型
+export type AccountFlowType = 'opening' | 'bill' | 'reversal' | 'adjust' | 'migration'
+
+// 流水审查页账户信息（含已归档状态）
+export interface FlowAccountInfo {
+  id: number
+  name: string
+  account_type: string
+  balance: number
+  color: string
+  description: string
+  archived: boolean
+}
+
+// 流水关联的账单摘要
+export interface AccountFlowBillSummary {
+  bill_type: 'expense' | 'income' | 'transfer'
+  category_name?: string | null
+  description: string
+  /** 0 正常，1 已作废 */
+  status: number
+}
+
+// 单条账户流水
+export interface AccountFlow {
+  id: number
+  account_id: number
+  account_name: string
+  account_archived: boolean
+  seq: number
+  flow_type: AccountFlowType
+  amount: number
+  balance_before: number
+  balance_after: number
+  bill_id?: number | null
+  bill_summary?: AccountFlowBillSummary | null
+  reversal_of?: number | null
+  biz_date: string
+  source: 'normal' | 'migration'
+  remark: string
+  created_at: string
+}
+
+// 账户流水查询参数
+export interface AccountFlowQueryParams extends PaginationParams {
+  accountId?: string | number
+  flowType?: AccountFlowType | 'all' | ''
+  source?: 'normal' | 'migration' | 'all' | ''
+  billId?: string | number
+  startDate?: string
+  endDate?: string
+  keyword?: string
+}
+
+// 账户流水审查响应
+export interface AccountFlowsResponse {
+  selected_account: FlowAccountInfo | null
+  chain_issues: string[]
+  accounts: FlowAccountInfo[]
+  flows: AccountFlow[]
+  total: number
+}
+
 // 分类类型
 export interface Category {
   id: string

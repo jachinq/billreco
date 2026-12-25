@@ -1,5 +1,10 @@
 import { apiClient } from '@/utils/request'
-import type { Account, AccountFormType } from '@/types'
+import type {
+  Account,
+  AccountFlowQueryParams,
+  AccountFlowsResponse,
+  AccountFormType,
+} from '@/types'
 
 // 获取账户列表
 export function getAccounts(): Promise<Account[]> {
@@ -34,4 +39,11 @@ export function getAccountBalance(id: string): Promise<{ balance: number }> {
 // 获取所有账户总资产
 export function getTotalAssets(): Promise<{ total: number; accounts: Account[] }> {
   return apiClient.get('/accounts/assets')
+}
+
+// 获取账户流水列表（支持单账户或全账户审查）
+export function getAccountFlows(
+  params?: AccountFlowQueryParams
+): Promise<AccountFlowsResponse> {
+  return apiClient.get('/flows', { params })
 }

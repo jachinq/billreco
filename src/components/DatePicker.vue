@@ -9,7 +9,7 @@
     <slot name="show" v-if="customShow"></slot>
 
     <!-- 输入框 -->
-    <div v-if="!customShow">
+    <div v-if="!customShow" class="relative">
       <input ref="inputRef" :id="inputId" type="text" v-model="modelValue" :placeholder="placeholder"
         :disabled="disabled" :readonly="readonly" :class="inputClass" @click="handleInputClick"
         @focus="handleInputFocus" @blur="handleInputBlur" @keydown="handleKeydown" />

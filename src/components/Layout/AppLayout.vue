@@ -45,7 +45,11 @@
                 搜索账单
               </router-link>
             </div>
-            <div v-else-if="title == '资产管理'">
+            <div v-else-if="title == '资产管理'" class="flex items-center gap-3">
+              <router-link to="/flows"
+                class="text-sm text-info-text hover:text-info-hover transition-colors duration-200">
+                账户流水
+              </router-link>
               <router-link to="/account-manage"
                 class="text-sm text-info-text hover:text-info-hover transition-colors duration-200">
                 账户管理

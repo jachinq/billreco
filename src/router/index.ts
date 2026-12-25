@@ -14,6 +14,7 @@ const AssetsView = () => import('@/views/AssetsView.vue')
 const ProfileView = () => import('@/views/ProfileView.vue')
 const CategoryManageView = () => import('@/views/CategoryManageView.vue')
 const AccountManageView = () => import('@/views/AccountManageView.vue')
+const AccountFlowView = () => import('@/views/AccountFlowView.vue')
 const TemplateManageView = () => import('@/views/TemplateManageView.vue')
 const ServerView = () => import('@/views/ServerView.vue')
 const CategoryStatView = () => import('@/views/CategoryStatView.vue')
@@ -130,6 +131,14 @@ const routes = [
     component: AccountManageView,
     meta: {
       title: '账户管理'
+    }
+  },
+  {
+    path: '/flows',
+    name: 'AccountFlows',
+    component: AccountFlowView,
+    meta: {
+      title: '账户流水'
     }
   },
   {

@@ -14,9 +14,14 @@
             </div>
           </div>
 
-          <BaseButton type="primary" @click="handleCreateAccount" size="sm">
-            新增账户
-          </BaseButton>
+          <div class="flex items-center gap-2">
+            <BaseButton type="secondary" @click="router.push('/flows')" size="sm">
+              账户流水
+            </BaseButton>
+            <BaseButton type="primary" @click="handleCreateAccount" size="sm">
+              新增账户
+            </BaseButton>
+          </div>
         </div>
       </div>
     </div>
@@ -88,7 +93,7 @@
 
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
-import { useRoute } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAccountStore } from '@/stores/account'
 import type { Account, AccountFormType } from '@/types'
 import { $confirm } from '@/utils/confirm'
@@ -104,6 +109,7 @@ import AccountDetailModal from '@/components/AccountDetailModal.vue'
 import { ACCOUNT_TYPES } from '@/utils/constants'
 
 const route = useRoute()
+const router = useRouter()
 const accountStore = useAccountStore()
 
 const showAccountForm = ref(false)
