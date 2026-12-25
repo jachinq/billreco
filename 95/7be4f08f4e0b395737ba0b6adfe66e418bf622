@@ -1,0 +1,19 @@
+src/views/AccountFlowView.vue
+  s_7f5ff4b41c0c50::t_373c68d2548f4e 1-706
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "957be4f08f4e0b395737ba0b6adfe66e418bf622",
+  "prompts": {},
+  "sessions": {
+    "s_7f5ff4b41c0c50": {
+      "agent_id": {
+        "tool": "codex",
+        "id": "01a2a706-f80b-75b3-a0d4-60dd7bd8d75b",
+        "model": "gpt-6.3-astra"
+      },
+      "human_author": "Jachin <jachinq@163.com>"
+    }
+  }
+}
